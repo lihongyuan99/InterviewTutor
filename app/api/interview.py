@@ -8,27 +8,46 @@
 - GET  /interview/progress 查看学习进度与复习队列
 """
 
+import asyncio
 import json
+import logging
+from typing import Literal
 import os
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel, ConfigDict, Field
 
+from app.core.llm_factory import ModelConfigurationError
+from app.core.tutor_options import TutorOptions, tutor_catalog, validate_tutor_options
 from app.interview.models import AnswerRequest, StartRequest
 from app.interview import learn, workflow
 from app.interview.report_store import get_report, list_reports
 from app.knowledge.snapshot import snapshot_manager
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 @router.post("/start")
 async def start(request: StartRequest):
-    return await workflow.start_session(request)
+    if request.snapshot_id and not request.question_id:
+        raise HTTPException(422, "指定题库版本时必须指定练习题。")
+    if request.question_id and request.mode != "practice":
+        raise HTTPException(422, "仅专项刷题支持指定题目")
+    try:
+        return await workflow.start_session(request)
+    except workflow.QuestionUnavailableError as exc:
+        raise HTTPException(404, str(exc)) from exc
 
 
 @router.post("/answer")
 async def answer(request: AnswerRequest):
-    return await workflow.submit_answer(request)
+    try:
+        return await workflow.submit_answer(request)
+    except workflow.SubmissionConflict as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except workflow.GradingUnavailable as exc:
+        raise HTTPException(503, str(exc)) from exc
 
 
 @router.post("/review")
@@ -50,7 +69,8 @@ async def end_session(request: dict):
     session_id = str(request.get("session_id") or "")
     if not session_id:
         raise HTTPException(status_code=400, detail="缺少 session_id")
-    return workflow.end_session(session_id)
+    async with workflow.session_action(session_id):
+        return workflow.end_session(session_id)
 
 
 @router.post("/ask")
@@ -60,22 +80,76 @@ async def ask(request: dict):
     return await learn.ask(query, dimension=dimension)
 
 
-@router.post("/ask/stream")
-async def ask_stream(request: dict):
-    """学习模式问答流式接口（SSE）。
+class LearnModelSelection(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    revision: str = Field(pattern=r"^[a-f0-9]{32}$")
+    model_id: str = Field(min_length=1, max_length=200)
 
-    事件序列：stage(retrieving) -> stage(generating) -> token* -> done。
-    前端据此区分「检索中」与「生成中」两个阶段。
-    """
-    query = request.get("query", "")
-    dimension = request.get("dimension")
+
+class LearnRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str = Field(min_length=1, max_length=4000)
+    dimension: str | None = Field(default=None, max_length=100)
+    goal_id: str | None = Field(default=None, max_length=128)
+    question_id: str | None = Field(default=None, min_length=1, max_length=180)
+    snapshot_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$")
+    source_file: str | None = Field(default=None, max_length=350)
+    model_selection: LearnModelSelection | None = None
+    evidence_mode: Literal["standard", "focused"] = "standard"
+
+
+@router.get("/ask/options")
+async def ask_options():
+    catalog = await tutor_catalog()
+    return {"revision": catalog.revision, "default_model": catalog.default_model, "exact_questions": True, "focused_evidence": True,
+            "models": [{"id": model.id, "name": model.name} for model in catalog.models]}
+
+
+@router.post("/ask/stream")
+async def ask_stream(request: LearnRequest):
+    """Knowledge Q&A, with a model override restricted to this answer."""
+    if not request.query.strip():
+        raise HTTPException(422, "请输入要学习的问题。")
+    exact_question = None
+    if request.question_id:
+        try:
+            question, pinned_id = await asyncio.to_thread(
+                learn.resolve_exact_question, request.question_id, request.snapshot_id,
+            )
+        except FileNotFoundError as exc:
+            raise HTTPException(410, "所选题库版本已不可用，请返回题库重新选题。") from exc
+        if not question or (request.source_file and question.source_file != request.source_file):
+            raise HTTPException(404, "该版本没有这道题，请返回题库重新选题。")
+        exact_question = (question, pinned_id)
+    elif request.snapshot_id:
+        try:
+            snapshot_manager.resolve(request.snapshot_id)
+        except FileNotFoundError as exc:
+            raise HTTPException(410, "所选题库版本已不可用，请返回题库重新选题。") from exc
+    model = None
+    if request.model_selection:
+        try:
+            model = await validate_tutor_options(TutorOptions(**request.model_selection.model_dump()))
+        except ValueError as exc:
+            raise HTTPException(409, detail=str(exc)) from exc
 
     async def event_stream():
         try:
-            async for event in learn.ask_stream(query, dimension=dimension):
+            async for event in learn.ask_stream(
+                request.query, dimension=request.dimension, model_selection=model,
+                exact_question=exact_question, snapshot_id=request.snapshot_id, source_file=request.source_file,
+                evidence_mode=request.evidence_mode,
+            ):
                 yield f"data: {json.dumps(event, ensure_ascii=False)}\n\n"
-        except Exception as e:
-            yield f"data: {json.dumps({'type': 'error', 'message': str(e)}, ensure_ascii=False)}\n\n"
+        except FileNotFoundError:
+            message = "所选题库版本已不可用，请返回题库重新选题。"
+            yield f"data: {json.dumps({'type': 'error', 'message': message}, ensure_ascii=False)}\n\n"
+        except ModelConfigurationError as exc:
+            yield f"data: {json.dumps({'type': 'error', 'message': str(exc)}, ensure_ascii=False)}\n\n"
+        except Exception as exc:
+            logger.warning("Knowledge answer interrupted: %s", type(exc).__name__)
+            message = "讲解没完成。请重试，或在高级设置检查模型服务。"
+            yield f"data: {json.dumps({'type': 'error', 'message': message}, ensure_ascii=False)}\n\n"
 
     return StreamingResponse(
         event_stream(),

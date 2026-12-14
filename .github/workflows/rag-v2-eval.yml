@@ -1,0 +1,26 @@
+name: RAG v2 evaluator safety
+on:
+  pull_request:
+    paths:
+      - 'scripts/eval_rag_v2.py'
+      - 'scripts/rag_eval_*v2.py'
+      - 'scripts/check_rag_v2.sh'
+      - 'tests/test_eval_rag_v2.py'
+      - 'data/evals/rag/v2/**'
+      - '.github/workflows/rag-v2-eval.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-v2:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+          cache: pip
+          cache-dependency-path: scripts/rag-eval-requirements.txt
+      - run: python -m pip install -r scripts/rag-eval-requirements.txt
+      - run: bash scripts/check_rag_v2.sh

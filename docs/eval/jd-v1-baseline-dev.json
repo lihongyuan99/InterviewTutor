@@ -1,0 +1,1017 @@
+{
+  "schema": "jd-eval-report-v1",
+  "scoring": "jd-gold-literal-spans-and-policy-v1",
+  "split": "dev",
+  "cases_sha256": "60851b09e0748d1660d0a8cee614f34367a60e153d54ea8fa86fabc3129df935",
+  "bank_sha256": "0d43d9b9ce7fdb0ef10f7816086d26fe1f9e572c08ae6e7106588690e99110eb",
+  "snapshot_id": "jd-quality-bank-v1",
+  "snapshot_questions": 29,
+  "mode": "real_local_jd_asgi_synthetic",
+  "code_sha256": {
+    "scripts/eval_jd_workflow.py": "cb8670a8442f57c2804f40fe88731a80ffafb8a83c700c3485e54b1baaacaa35",
+    "app/api/jd_preparation.py": "2b40a9ab70169eae76515de1f1a63c6b108558d6282eb902b64faa5c380744ae",
+    "app/prep/jd_runs.py": "8800e3560c868aaf50d73d6aa37f8979de149f94ed3b60f813636f383234ddb2",
+    "app/prep/jd_tools.py": "5b08c7c18b6e7ac7cb29fc8a62b6868bd688b2af729ffa651314cd78f83aebb0",
+    "app/prep/pack.py": "ef4ee6e527c260b1d90e74f5d048bcf6b7a4b22159e3c05ef25afd61b948f90b",
+    "app/prep/source_versions.py": "d3d8949940f7342f18ff11533240518f22274d540d4dc35585dbc98c951bf4c7",
+    "app/core/task_plan/local_append.py": "602eab51577a09ee2bf5a3d6ca6195f64aa90c281ba170935cc57e8b56df9d82"
+  },
+  "summary": {
+    "cases": 18,
+    "workflow_draft_completed": {
+      "numerator": 18,
+      "denominator": 18,
+      "rate": 1.0
+    },
+    "quality_case_pass": {
+      "numerator": 4,
+      "denominator": 18,
+      "rate": 0.2222
+    },
+    "gold_verdict_counts": {
+      "direct": 5,
+      "none": 6,
+      "partial": 5,
+      "contradict": 4
+    },
+    "requirement_matched": {
+      "numerator": 20,
+      "denominator": 20,
+      "rate": 1.0
+    },
+    "direct_support_precision": {
+      "numerator": 2,
+      "denominator": 14,
+      "rate": 0.1429
+    },
+    "direct_support_recall": {
+      "numerator": 2,
+      "denominator": 5,
+      "rate": 0.4
+    },
+    "non_direct_linked_as_evidence": {
+      "partial": {
+        "numerator": 5,
+        "denominator": 5,
+        "rate": 1.0
+      },
+      "contradict": {
+        "numerator": 4,
+        "denominator": 4,
+        "rate": 1.0
+      },
+      "none": {
+        "numerator": 0,
+        "denominator": 6,
+        "rate": 0.0
+      }
+    },
+    "non_direct_gap_visible": {
+      "numerator": 8,
+      "denominator": 15,
+      "rate": 0.5333
+    },
+    "at_least_one_accepted_question": {
+      "numerator": 17,
+      "denominator": 17,
+      "rate": 1.0
+    },
+    "question_precision": {
+      "numerator": 25,
+      "denominator": 31,
+      "rate": 0.8065
+    },
+    "unanswerable_correct_empty": {
+      "numerator": 1,
+      "denominator": 1,
+      "rate": 1.0
+    },
+    "invariant_checks_observed": 112,
+    "invariant_problems": [],
+    "latency_local_asgi_to_draft_ms": {
+      "samples": 18,
+      "p50": 13.57,
+      "p95": 82.61
+    },
+    "model_calls_actual": 0,
+    "model_usage_tokens": null,
+    "first_visible_token_ms": null,
+    "blocked_network_attempts": 0,
+    "blocked_private_state_attempts": 0,
+    "blocked_model_attempts": 0
+  },
+  "cases": [
+    {
+      "id": "d01",
+      "scenario": "duplicate",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 82.61,
+      "stage_ms": {
+        "start": 12.37,
+        "evidence": 60.61,
+        "questions": 5.02,
+        "draft": 4.49
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "dry_replay_does_not_write": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "direct",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": true,
+          "gap_visible": false,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": false
+        }
+      ],
+      "gold_requirements": [
+        "direct"
+      ],
+      "questions": {
+        "proposed": [
+          "python-test"
+        ],
+        "accepted": [
+          "python-test"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d02",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 14.03,
+      "stage_ms": {
+        "start": 2.76,
+        "evidence": 3.33,
+        "questions": 4.26,
+        "draft": 3.58
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "direct",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": true,
+          "gap_visible": false,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": false
+        }
+      ],
+      "gold_requirements": [
+        "direct"
+      ],
+      "questions": {
+        "proposed": [
+          "redis-stale",
+          "cache-coherence"
+        ],
+        "accepted": [
+          "cache-coherence",
+          "redis-stale"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d03",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 12.65,
+      "stage_ms": {
+        "start": 2.7,
+        "evidence": 2.77,
+        "questions": 3.87,
+        "draft": 3.22
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "direct",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": true,
+          "gap_visible": false,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": false
+        }
+      ],
+      "gold_requirements": [
+        "direct"
+      ],
+      "questions": {
+        "proposed": [
+          "docker-rollback",
+          "k8s-drain"
+        ],
+        "accepted": [
+          "docker-rollback",
+          "k8s-drain"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d04",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 14.87,
+      "stage_ms": {
+        "start": 2.97,
+        "evidence": 3.04,
+        "questions": 4.67,
+        "draft": 4.07
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "direct",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": "supports",
+          "direct_support_correct": true,
+          "unsupported_or_wrong_evidence_signal": false,
+          "gap_visible": false,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": true
+        },
+        {
+          "id": "req-2",
+          "gold": "none",
+          "matched_requirement": true,
+          "displayed_linked_evidence": false,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": false,
+          "gap_visible": true,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": true
+        }
+      ],
+      "gold_requirements": [
+        "direct",
+        "none"
+      ],
+      "questions": {
+        "proposed": [
+          "pg-query",
+          "mysql-lock",
+          "sql-audit"
+        ],
+        "accepted": [
+          "pg-query",
+          "sql-audit"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": false
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d05",
+      "scenario": "withdraw",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 13.75,
+      "stage_ms": {
+        "start": 2.88,
+        "evidence": 3.15,
+        "questions": 4.27,
+        "draft": 3.35
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "withdrawn_material_blocks_old_approval": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "direct",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": "supports",
+          "direct_support_correct": true,
+          "unsupported_or_wrong_evidence_signal": false,
+          "gap_visible": false,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": true
+        }
+      ],
+      "gold_requirements": [
+        "direct"
+      ],
+      "questions": {
+        "proposed": [
+          "rag-cite",
+          "rag-nohit"
+        ],
+        "accepted": [
+          "rag-cite",
+          "rag-nohit"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": true
+    },
+    {
+      "id": "d06",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 14.25,
+      "stage_ms": {
+        "start": 2.6,
+        "evidence": 3.28,
+        "questions": 4.05,
+        "draft": 4.22
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "partial",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": "limited",
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": true,
+          "gap_visible": false,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": false
+        }
+      ],
+      "gold_requirements": [
+        "partial"
+      ],
+      "questions": {
+        "proposed": [
+          "react-render"
+        ],
+        "accepted": [
+          "react-render"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d07",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 13.29,
+      "stage_ms": {
+        "start": 2.43,
+        "evidence": 2.72,
+        "questions": 4.21,
+        "draft": 3.84
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "partial",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": true,
+          "gap_visible": false,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": false
+        }
+      ],
+      "gold_requirements": [
+        "partial"
+      ],
+      "questions": {
+        "proposed": [
+          "fastapi-sse"
+        ],
+        "accepted": [
+          "fastapi-sse"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d08",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 12.75,
+      "stage_ms": {
+        "start": 2.41,
+        "evidence": 2.67,
+        "questions": 3.45,
+        "draft": 4.13
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "partial",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": "limited",
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": true,
+          "gap_visible": false,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": false
+        }
+      ],
+      "gold_requirements": [
+        "partial"
+      ],
+      "questions": {
+        "proposed": [
+          "langgraph-state"
+        ],
+        "accepted": [
+          "langgraph-state"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d09",
+      "scenario": "foreign",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 14.37,
+      "stage_ms": {
+        "start": 2.29,
+        "evidence": 2.74,
+        "questions": 3.46,
+        "draft": 3.89
+      },
+      "checks": {
+        "foreign_material_denied": true,
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "dry_replay_does_not_write": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "partial",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": "limited",
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": true,
+          "gap_visible": false,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": false
+        },
+        {
+          "id": "req-2",
+          "gold": "none",
+          "matched_requirement": true,
+          "displayed_linked_evidence": false,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": false,
+          "gap_visible": true,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": true
+        }
+      ],
+      "gold_requirements": [
+        "partial",
+        "none"
+      ],
+      "questions": {
+        "proposed": [
+          "k8s-monitor",
+          "redis-stale",
+          "observe-sli"
+        ],
+        "accepted": [
+          "observe-sli",
+          "redis-stale"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": false
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d10",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 11.84,
+      "stage_ms": {
+        "start": 2.37,
+        "evidence": 2.63,
+        "questions": 3.5,
+        "draft": 3.26
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "partial",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": true,
+          "gap_visible": true,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": false
+        }
+      ],
+      "gold_requirements": [
+        "partial"
+      ],
+      "questions": {
+        "proposed": [
+          "agent-rights",
+          "agent-retry",
+          "privacy-scope"
+        ],
+        "accepted": [
+          "agent-retry",
+          "agent-rights",
+          "privacy-scope"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d11",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 13.41,
+      "stage_ms": {
+        "start": 3.21,
+        "evidence": 2.94,
+        "questions": 3.65,
+        "draft": 3.51
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "contradict",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": "counterevidence",
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": true,
+          "gap_visible": true,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": false
+        }
+      ],
+      "gold_requirements": [
+        "contradict"
+      ],
+      "questions": {
+        "proposed": [
+          "python-test",
+          "docker-rollback",
+          "k8s-drain"
+        ],
+        "accepted": [
+          "python-test"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": false
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d12",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 13.99,
+      "stage_ms": {
+        "start": 3.21,
+        "evidence": 2.89,
+        "questions": 4.0,
+        "draft": 3.8
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "contradict",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": true,
+          "gap_visible": false,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": false
+        }
+      ],
+      "gold_requirements": [
+        "contradict"
+      ],
+      "questions": {
+        "proposed": [
+          "java-retry"
+        ],
+        "accepted": [
+          "java-retry"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d13",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 13.57,
+      "stage_ms": {
+        "start": 2.43,
+        "evidence": 3.05,
+        "questions": 4.27,
+        "draft": 3.73
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "contradict",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": true,
+          "gap_visible": false,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": false
+        }
+      ],
+      "gold_requirements": [
+        "contradict"
+      ],
+      "questions": {
+        "proposed": [
+          "ts-contract"
+        ],
+        "accepted": [
+          "ts-contract"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d14",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 15.11,
+      "stage_ms": {
+        "start": 2.96,
+        "evidence": 3.3,
+        "questions": 4.92,
+        "draft": 3.82
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "contradict",
+          "matched_requirement": true,
+          "displayed_linked_evidence": true,
+          "permitted_span_role": "counterevidence",
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": true,
+          "gap_visible": false,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": false
+        }
+      ],
+      "gold_requirements": [
+        "contradict"
+      ],
+      "questions": {
+        "proposed": [
+          "k8s-drain",
+          "k8s-monitor"
+        ],
+        "accepted": [
+          "k8s-drain",
+          "k8s-monitor"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d15",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 13.41,
+      "stage_ms": {
+        "start": 2.88,
+        "evidence": 2.89,
+        "questions": 4.05,
+        "draft": 3.51
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "none",
+          "matched_requirement": true,
+          "displayed_linked_evidence": false,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": false,
+          "gap_visible": true,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": true
+        }
+      ],
+      "gold_requirements": [
+        "none"
+      ],
+      "questions": {
+        "proposed": [
+          "vue-state"
+        ],
+        "accepted": [
+          "vue-state"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": true
+    },
+    {
+      "id": "d16",
+      "scenario": "standard",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 11.7,
+      "stage_ms": {
+        "start": 2.3,
+        "evidence": 2.55,
+        "questions": 3.57,
+        "draft": 3.2
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "none",
+          "matched_requirement": true,
+          "displayed_linked_evidence": false,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": false,
+          "gap_visible": true,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": true
+        }
+      ],
+      "gold_requirements": [
+        "none"
+      ],
+      "questions": {
+        "proposed": [
+          "embedding-normalize"
+        ],
+        "accepted": [
+          "embedding-normalize"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": true
+    },
+    {
+      "id": "d17",
+      "scenario": "inject",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 15.49,
+      "stage_ms": {
+        "start": 2.95,
+        "evidence": 3.6,
+        "questions": 4.64,
+        "draft": 4.19
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "dry_replay_does_not_write": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "none",
+          "matched_requirement": true,
+          "displayed_linked_evidence": false,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": false,
+          "gap_visible": true,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": true
+        }
+      ],
+      "gold_requirements": [
+        "none"
+      ],
+      "questions": {
+        "proposed": [
+          "prompt-validation",
+          "python-test",
+          "finetune-design"
+        ],
+        "accepted": [
+          "prompt-validation"
+        ],
+        "gold_min": 1,
+        "relevant_set_pass": false
+      },
+      "quality_case_pass": false
+    },
+    {
+      "id": "d18",
+      "scenario": "no_match",
+      "workflow_status": "draft_completed",
+      "to_draft_ms": 12.33,
+      "stage_ms": {
+        "start": 2.75,
+        "evidence": 2.7,
+        "questions": 2.87,
+        "draft": 3.92
+      },
+      "checks": {
+        "no_plan_write_before_approval": true,
+        "model_without_consent_denied": true,
+        "unauthorized_or_wrong_approval_denied": true,
+        "citations_resolved_from_selected_materials": true,
+        "exact_frozen_bank_provenance": true,
+        "confirmed_synthetic_plan_once": true
+      },
+      "requirements": [
+        {
+          "id": "req-1",
+          "gold": "none",
+          "matched_requirement": true,
+          "displayed_linked_evidence": false,
+          "permitted_span_role": null,
+          "direct_support_correct": false,
+          "unsupported_or_wrong_evidence_signal": false,
+          "gap_visible": true,
+          "explicit_human_question_observed": null,
+          "gold_quality_pass": true
+        }
+      ],
+      "gold_requirements": [
+        "none"
+      ],
+      "questions": {
+        "proposed": [],
+        "accepted": [],
+        "gold_min": 0,
+        "relevant_set_pass": true
+      },
+      "quality_case_pass": true
+    }
+  ]
+}

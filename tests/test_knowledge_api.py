@@ -1,13 +1,61 @@
 from __future__ import annotations
 
 import json
+from contextlib import closing
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from app.api import interview as interview_api
 from app.api import knowledge as knowledge_api
+from app.knowledge.repository import KnowledgeRepository
+from app.knowledge.schema import InterviewQuestion
 from app.knowledge.snapshot import KnowledgeSnapshotManager, atomic_write_json
+
+
+def test_catalog_and_question_detail_use_the_selected_snapshot(tmp_path, monkeypatch):
+    manager = KnowledgeSnapshotManager(
+        runtime_dir=tmp_path / "runtime",
+        bundled_db_path=tmp_path / "bundled.db",
+        bundled_manifest_path=tmp_path / "manifest.json",
+    )
+    monkeypatch.setattr("app.knowledge.snapshot.snapshot_manager", manager)
+    release = manager.releases_dir / "release-one"
+    (release / "source").mkdir(parents=True)
+    atomic_write_json(release / "manifest.json", {"release_id": "release-one"})
+    for snapshot_id, answer in [("bundled", "初版答案"), ("release-one", "更新答案")]:
+        path = manager.bundled_db_path if snapshot_id == "bundled" else release / "knowledge.db"
+        with closing(KnowledgeRepository(str(path))) as repo:
+            question = InterviewQuestion(
+                id="q-1", dimension="rag", dimension_label="检索增强",
+                question="如何评估召回效果？", expert_answer=answer, tags=["召回", "指标"],
+                source="测试", source_file="rag/index.md",
+            )
+            repo.upsert_batch([question], embeddings={question.id: [0.1, 0.2]})
+
+    app = FastAPI()
+    app.include_router(knowledge_api.router, prefix="/knowledge")
+    with TestClient(app) as client:
+        catalog = client.get("/knowledge/questions").json()
+        assert catalog == {
+            "snapshot_id": "bundled",
+            "questions": [{
+                "id": "q-1", "dimension": "rag", "dimension_label": "检索增强",
+                "title": "如何评估召回效果？", "tags": ["召回", "指标"], "source": "测试",
+            }],
+        }
+        manager.activate("release-one")
+        params = {"question_id": catalog["questions"][0]["id"]}
+        detail = client.get(
+            "/knowledge/question", params={**params, "snapshot_id": catalog["snapshot_id"]},
+        ).json()
+        assert detail["expert_answer"] == "初版答案"
+        assert "embedding" not in detail
+        assert client.get("/knowledge/question", params=params).json()["expert_answer"] == "更新答案"
+        assert client.get("/knowledge/question", params={"question_id": "removed"}).status_code == 404
+        assert client.get(
+            "/knowledge/question", params={**params, "snapshot_id": "expired"},
+        ).status_code == 404
 
 
 def test_knowledge_sync_api_is_accepted_and_idempotent(monkeypatch):

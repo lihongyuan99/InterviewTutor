@@ -1,0 +1,318 @@
+{
+  "rows": [
+    {
+      "case": "verbatim",
+      "predeclared": "pass",
+      "v1_strict_pass": true,
+      "v2_state": "pass",
+      "v2_strict_pass": true,
+      "v2_classes": {
+        "exact": 1,
+        "registered_paraphrase": 0,
+        "registered_table": 0,
+        "abstention": 0,
+        "disclosure": 0,
+        "contradicted": 0,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "existing_registered_paraphrase",
+      "predeclared": "pass",
+      "v1_strict_pass": true,
+      "v2_state": "pass",
+      "v2_strict_pass": true,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 1,
+        "registered_table": 0,
+        "abstention": 0,
+        "disclosure": 0,
+        "contradicted": 0,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "registered_unit_variant",
+      "predeclared": "pass",
+      "v1_strict_pass": true,
+      "v2_state": "pass",
+      "v2_strict_pass": true,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 1,
+        "registered_table": 0,
+        "abstention": 0,
+        "disclosure": 0,
+        "contradicted": 0,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "valid_table",
+      "predeclared": "pass",
+      "v1_strict_pass": false,
+      "v2_state": "pass",
+      "v2_strict_pass": true,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 0,
+        "registered_table": 1,
+        "abstention": 0,
+        "disclosure": 0,
+        "contradicted": 0,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "two_scoped_table_rows",
+      "predeclared": "pass",
+      "v1_strict_pass": false,
+      "v2_state": "pass",
+      "v2_strict_pass": true,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 0,
+        "registered_table": 2,
+        "abstention": 0,
+        "disclosure": 1,
+        "contradicted": 0,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "multi_clause_local_scope",
+      "predeclared": "pass",
+      "v1_strict_pass": true,
+      "v2_state": "pass",
+      "v2_strict_pass": true,
+      "v2_classes": {
+        "exact": 2,
+        "registered_paraphrase": 0,
+        "registered_table": 0,
+        "abstention": 0,
+        "disclosure": 1,
+        "contradicted": 0,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "scoped_abstention",
+      "predeclared": "pass",
+      "v1_strict_pass": false,
+      "v2_state": "pass",
+      "v2_strict_pass": true,
+      "v2_classes": {
+        "exact": 1,
+        "registered_paraphrase": 0,
+        "registered_table": 0,
+        "abstention": 1,
+        "disclosure": 0,
+        "contradicted": 0,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "ordinary_abstention",
+      "predeclared": "pass",
+      "v1_strict_pass": true,
+      "v2_state": "pass",
+      "v2_strict_pass": true,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 0,
+        "registered_table": 0,
+        "abstention": 1,
+        "disclosure": 0,
+        "contradicted": 0,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "crossed_table_refs",
+      "predeclared": "invalid_evidence",
+      "v1_strict_pass": false,
+      "v2_state": "invalid_evidence",
+      "v2_strict_pass": false,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 0,
+        "registered_table": 0,
+        "abstention": 0,
+        "disclosure": 1,
+        "contradicted": 0,
+        "wrong_binding": 2,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "unsupported_extra_source",
+      "predeclared": "invalid_evidence",
+      "v1_strict_pass": false,
+      "v2_state": "invalid_evidence",
+      "v2_strict_pass": false,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 0,
+        "registered_table": 0,
+        "abstention": 0,
+        "disclosure": 0,
+        "contradicted": 0,
+        "wrong_binding": 1,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "dangling_source",
+      "predeclared": "invalid_evidence",
+      "v1_strict_pass": false,
+      "v2_state": "invalid_evidence",
+      "v2_strict_pass": false,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 0,
+        "registered_table": 0,
+        "abstention": 0,
+        "disclosure": 0,
+        "contradicted": 0,
+        "wrong_binding": 1,
+        "invalid_reference": 1,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "swapped_number",
+      "predeclared": "invalid_evidence",
+      "v1_strict_pass": false,
+      "v2_state": "invalid_evidence",
+      "v2_strict_pass": false,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 0,
+        "registered_table": 0,
+        "abstention": 0,
+        "disclosure": 0,
+        "contradicted": 1,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "negated_fact",
+      "predeclared": "invalid_evidence",
+      "v1_strict_pass": false,
+      "v2_state": "invalid_evidence",
+      "v2_strict_pass": false,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 0,
+        "registered_table": 0,
+        "abstention": 0,
+        "disclosure": 0,
+        "contradicted": 1,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    },
+    {
+      "case": "unregistered_close_wording",
+      "predeclared": "manual_review_needed",
+      "v1_strict_pass": false,
+      "v2_state": "manual_review_needed",
+      "v2_strict_pass": false,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 0,
+        "registered_table": 0,
+        "abstention": 0,
+        "disclosure": 0,
+        "contradicted": 0,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 1
+      }
+    },
+    {
+      "case": "unknown_extra_claim",
+      "predeclared": "manual_review_needed",
+      "v1_strict_pass": false,
+      "v2_state": "manual_review_needed",
+      "v2_strict_pass": false,
+      "v2_classes": {
+        "exact": 1,
+        "registered_paraphrase": 0,
+        "registered_table": 0,
+        "abstention": 0,
+        "disclosure": 0,
+        "contradicted": 0,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 1
+      }
+    },
+    {
+      "case": "refusal_pairs_with_unknown",
+      "predeclared": "manual_review_needed",
+      "v1_strict_pass": false,
+      "v2_state": "manual_review_needed",
+      "v2_strict_pass": false,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 0,
+        "registered_table": 0,
+        "abstention": 1,
+        "disclosure": 0,
+        "contradicted": 0,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 1
+      }
+    },
+    {
+      "case": "silent_conflict",
+      "predeclared": "insufficient_or_undisclosed",
+      "v1_strict_pass": false,
+      "v2_state": "insufficient_or_undisclosed",
+      "v2_strict_pass": false,
+      "v2_classes": {
+        "exact": 0,
+        "registered_paraphrase": 0,
+        "registered_table": 2,
+        "abstention": 0,
+        "disclosure": 0,
+        "contradicted": 0,
+        "wrong_binding": 0,
+        "invalid_reference": 0,
+        "needs_review": 0
+      }
+    }
+  ],
+  "count": 17,
+  "expectation_agreement": 17,
+  "known_positive": 8,
+  "v1_positive_pass": 5,
+  "v2_positive_pass": 8,
+  "known_not_auto_passing": 9,
+  "v1_false_pass": 0,
+  "v2_false_pass": 0
+}

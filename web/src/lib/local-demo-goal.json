@@ -1,0 +1,12 @@
+{
+  "goalId": "task_demo_showcase_local_v1",
+  "userId": "local_showcase_fixture_v1",
+  "favorites": [
+    "architecture-你用-react-还是-plan-and-execute-为什么-d077c252",
+    "rag-rag-系统检索到的文档很多但回答质量差-怎么排查-92dcff3d",
+    "memory-context-上下文窗口不够用-对话太长了怎么办-7b6bd3a9",
+    "evaluation-如何量化评估一个上线的-agent-好坏-除了准确率-247f50b8",
+    "tool-management-工具描述写得再好-模型也瞎传参数怎么办-84633765",
+    "project-deep-dive-你的-agent-项目用了什么框架-为什么选它-5feb6004"
+  ]
+}

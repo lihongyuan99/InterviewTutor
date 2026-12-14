@@ -1,0 +1,5 @@
+# Code generation only. Pin the schema emitters for deterministic diffs.
+fastapi==0.139.1
+pydantic==2.13.4
+langgraph==1.2.9
+langchain-core==1.5.6

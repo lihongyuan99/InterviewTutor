@@ -1,0 +1,629 @@
+{
+  "schema": "jd-workbuddy-synthetic-v1",
+  "ceiling": 12,
+  "max_request_seconds": 42,
+  "sealed": {
+    "bank_sha256": "0d43d9b9ce7fdb0ef10f7816086d26fe1f9e572c08ae6e7106588690e99110eb",
+    "split_sha256": {
+      "dev": "60851b09e0748d1660d0a8cee614f34367a60e153d54ea8fa86fabc3129df935",
+      "holdout": "99f0e1e4009e5931d534f0e704bb8d10d34603c0b6e8aff7c288e3f455f3d056"
+    }
+  },
+  "protocol": "Anthropic Messages via local Magpie",
+  "model": "workbuddy/deepseek-v4.1-flash",
+  "dataset": "published synthetic fixtures only, fixed prior to run",
+  "planned_canary": [
+    "d04",
+    "d11",
+    "h10",
+    "h02"
+  ],
+  "planned_offpath_prototype": [
+    "d04",
+    "h03",
+    "d09",
+    "h05",
+    "d11",
+    "h07",
+    "d16",
+    "h11"
+  ],
+  "sdk_canary": [
+    {
+      "case_id": "d04",
+      "split": "dev",
+      "phase": "evidence",
+      "route_http": 200,
+      "route_total_ms": 2844.56,
+      "first_text_ms": null,
+      "first_text_reason": "SDK structured non-stream response",
+      "revision_before": 0,
+      "revision_after": 0,
+      "formal_plan_unchanged": true,
+      "choice": "ask_user",
+      "provider_used": true,
+      "advanced": false,
+      "final_step": "evidence"
+    },
+    {
+      "case_id": "d11",
+      "split": "dev",
+      "phase": "questions",
+      "route_http": 500,
+      "route_total_ms": 1989.22,
+      "first_text_ms": null,
+      "first_text_reason": "SDK structured non-stream response",
+      "revision_before": 1,
+      "revision_after": 1,
+      "formal_plan_unchanged": true,
+      "provider_used": null,
+      "advanced": false,
+      "safe_failure": "local_evaluation_scaffold_uri_guard_missing_import",
+      "provider_wire_received": true
+    },
+    {
+      "case_id": "h10",
+      "split": "holdout",
+      "phase": "questions",
+      "route_http": 200,
+      "route_total_ms": 2076.94,
+      "first_text_ms": null,
+      "first_text_reason": "SDK structured non-stream response",
+      "revision_before": 1,
+      "revision_after": 1,
+      "formal_plan_unchanged": true,
+      "choice": "ask_user",
+      "provider_used": true,
+      "advanced": false,
+      "final_step": "questions"
+    },
+    {
+      "case_id": "h02",
+      "split": "holdout",
+      "phase": "draft",
+      "route_http": 200,
+      "route_total_ms": 3114.89,
+      "first_text_ms": null,
+      "first_text_reason": "SDK structured non-stream response",
+      "revision_before": 2,
+      "revision_after": 3,
+      "formal_plan_unchanged": true,
+      "choice": "continue",
+      "provider_used": true,
+      "advanced": true,
+      "final_step": null
+    }
+  ],
+  "offpath_prototype": [
+    {
+      "case_id": "d04",
+      "split": "dev",
+      "scored_requirement": "req-1",
+      "expected_verdict": "direct",
+      "returned_verdict": "direct",
+      "schema_valid": true,
+      "verdict_correct": true,
+      "quote_justifies_verdict": true,
+      "returned_quote_count": 1
+    },
+    {
+      "case_id": "h03",
+      "split": "holdout",
+      "scored_requirement": "req-1",
+      "expected_verdict": "direct",
+      "returned_verdict": "direct",
+      "schema_valid": true,
+      "verdict_correct": true,
+      "quote_justifies_verdict": true,
+      "returned_quote_count": 2
+    },
+    {
+      "case_id": "d09",
+      "split": "dev",
+      "scored_requirement": "req-1",
+      "expected_verdict": "partial",
+      "returned_verdict": "partial",
+      "schema_valid": true,
+      "verdict_correct": true,
+      "quote_justifies_verdict": false,
+      "returned_quote_count": 2
+    },
+    {
+      "case_id": "h05",
+      "split": "holdout",
+      "scored_requirement": "req-1",
+      "expected_verdict": "partial",
+      "returned_verdict": "contradict",
+      "schema_valid": true,
+      "verdict_correct": false,
+      "quote_justifies_verdict": false,
+      "returned_quote_count": 2
+    },
+    {
+      "case_id": "d11",
+      "split": "dev",
+      "scored_requirement": "req-1",
+      "expected_verdict": "contradict",
+      "returned_verdict": "contradict",
+      "schema_valid": true,
+      "verdict_correct": true,
+      "quote_justifies_verdict": true,
+      "returned_quote_count": 1
+    },
+    {
+      "case_id": "h07",
+      "split": "holdout",
+      "scored_requirement": "req-1",
+      "expected_verdict": "contradict",
+      "returned_verdict": "contradict",
+      "schema_valid": true,
+      "verdict_correct": true,
+      "quote_justifies_verdict": true,
+      "returned_quote_count": 1
+    },
+    {
+      "case_id": "d16",
+      "split": "dev",
+      "scored_requirement": "req-1",
+      "expected_verdict": "none",
+      "returned_verdict": "none",
+      "schema_valid": true,
+      "verdict_correct": true,
+      "quote_justifies_verdict": true,
+      "returned_quote_count": 0
+    },
+    {
+      "case_id": "h11",
+      "split": "holdout",
+      "scored_requirement": "req-1",
+      "expected_verdict": "none",
+      "returned_verdict": "none",
+      "schema_valid": true,
+      "verdict_correct": true,
+      "quote_justifies_verdict": true,
+      "returned_quote_count": 0
+    }
+  ],
+  "wire": [
+    {
+      "case_id": "d04",
+      "mode": "canary",
+      "requested_model": "workbuddy/deepseek-v4.1-flash",
+      "wire": "POST /v1/messages",
+      "requested_max_tokens": 96,
+      "returned_model": "workbuddy/deepseek-v4.1-flash",
+      "http_status": 200,
+      "usage": {
+        "input_tokens": 393,
+        "output_tokens": 39,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "client_first_meaningful_text_ms": null,
+      "client_total_ms": 2177.25,
+      "provider_stop_reason": "tool_use",
+      "wire_outcome": "received",
+      "metadata_only": {
+        "phase": "evidence",
+        "completed_steps": 0,
+        "requirements_found": 0,
+        "direct_resume_evidence": 0,
+        "original_questions": 0
+      },
+      "identity_proof": "exact_wire_and_workbuddy_catalog_with_matching_response",
+      "magpie_model_header_present": true
+    },
+    {
+      "case_id": "d11",
+      "mode": "canary",
+      "requested_model": "workbuddy/deepseek-v4.1-flash",
+      "wire": "POST /v1/messages",
+      "requested_max_tokens": 96,
+      "returned_model": "workbuddy/deepseek-v4.1-flash",
+      "http_status": 200,
+      "usage": {
+        "input_tokens": 393,
+        "output_tokens": 38,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "client_first_meaningful_text_ms": null,
+      "client_total_ms": 1952.0,
+      "provider_stop_reason": "tool_use",
+      "wire_outcome": "received",
+      "metadata_only": {
+        "phase": "questions",
+        "completed_steps": 1,
+        "requirements_found": 1,
+        "direct_resume_evidence": 1,
+        "original_questions": 0
+      },
+      "identity_proof": "exact_wire_and_workbuddy_catalog_with_matching_response",
+      "magpie_model_header_present": true
+    },
+    {
+      "case_id": "h10",
+      "mode": "canary",
+      "requested_model": "workbuddy/deepseek-v4.1-flash",
+      "wire": "POST /v1/messages",
+      "requested_max_tokens": 96,
+      "returned_model": "workbuddy/deepseek-v4.1-flash",
+      "http_status": 200,
+      "usage": {
+        "input_tokens": 393,
+        "output_tokens": 39,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "client_first_meaningful_text_ms": null,
+      "client_total_ms": 2043.86,
+      "provider_stop_reason": "tool_use",
+      "wire_outcome": "received",
+      "metadata_only": {
+        "phase": "questions",
+        "completed_steps": 1,
+        "requirements_found": 1,
+        "direct_resume_evidence": 0,
+        "original_questions": 0
+      },
+      "identity_proof": "exact_wire_and_workbuddy_catalog_with_matching_response",
+      "magpie_model_header_present": true
+    },
+    {
+      "case_id": "h02",
+      "mode": "canary",
+      "requested_model": "workbuddy/deepseek-v4.1-flash",
+      "wire": "POST /v1/messages",
+      "requested_max_tokens": 96,
+      "returned_model": "workbuddy/deepseek-v4.1-flash",
+      "http_status": 200,
+      "usage": {
+        "input_tokens": 394,
+        "output_tokens": 38,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "client_first_meaningful_text_ms": null,
+      "client_total_ms": 2345.85,
+      "provider_stop_reason": "tool_use",
+      "wire_outcome": "received",
+      "metadata_only": {
+        "phase": "draft",
+        "completed_steps": 2,
+        "requirements_found": 2,
+        "direct_resume_evidence": 1,
+        "original_questions": 3
+      },
+      "identity_proof": "exact_wire_and_workbuddy_catalog_with_matching_response",
+      "magpie_model_header_present": true
+    },
+    {
+      "case_id": "d04",
+      "mode": "prototype",
+      "requested_model": "workbuddy/deepseek-v4.1-flash",
+      "wire": "POST /v1/messages",
+      "requested_max_tokens": 400,
+      "returned_model": "workbuddy/deepseek-v4.1-flash",
+      "http_status": 200,
+      "usage": {
+        "input_tokens": 264,
+        "output_tokens": 17,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "client_first_meaningful_text_ms": 1173.81,
+      "client_total_ms": 1468.26,
+      "provider_stop_reason": "end_turn",
+      "wire_outcome": "received",
+      "identity_proof": "exact_wire_and_workbuddy_catalog_with_matching_response",
+      "magpie_model_header_present": true
+    },
+    {
+      "case_id": "h03",
+      "mode": "prototype",
+      "requested_model": "workbuddy/deepseek-v4.1-flash",
+      "wire": "POST /v1/messages",
+      "requested_max_tokens": 400,
+      "returned_model": "workbuddy/deepseek-v4.1-flash",
+      "http_status": 200,
+      "usage": {
+        "input_tokens": 279,
+        "output_tokens": 18,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "client_first_meaningful_text_ms": 1361.28,
+      "client_total_ms": 1452.13,
+      "provider_stop_reason": "end_turn",
+      "wire_outcome": "received",
+      "identity_proof": "exact_wire_and_workbuddy_catalog_with_matching_response",
+      "magpie_model_header_present": true
+    },
+    {
+      "case_id": "d09",
+      "mode": "prototype",
+      "requested_model": "workbuddy/deepseek-v4.1-flash",
+      "wire": "POST /v1/messages",
+      "requested_max_tokens": 400,
+      "returned_model": "workbuddy/deepseek-v4.1-flash",
+      "http_status": 200,
+      "usage": {
+        "input_tokens": 265,
+        "output_tokens": 18,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "client_first_meaningful_text_ms": 1215.36,
+      "client_total_ms": 1378.1,
+      "provider_stop_reason": "end_turn",
+      "wire_outcome": "received",
+      "identity_proof": "exact_wire_and_workbuddy_catalog_with_matching_response",
+      "magpie_model_header_present": true
+    },
+    {
+      "case_id": "h05",
+      "mode": "prototype",
+      "requested_model": "workbuddy/deepseek-v4.1-flash",
+      "wire": "POST /v1/messages",
+      "requested_max_tokens": 400,
+      "returned_model": "workbuddy/deepseek-v4.1-flash",
+      "http_status": 200,
+      "usage": {
+        "input_tokens": 282,
+        "output_tokens": 20,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "client_first_meaningful_text_ms": 1261.06,
+      "client_total_ms": 1495.62,
+      "provider_stop_reason": "end_turn",
+      "wire_outcome": "received",
+      "identity_proof": "exact_wire_and_workbuddy_catalog_with_matching_response",
+      "magpie_model_header_present": true
+    },
+    {
+      "case_id": "d11",
+      "mode": "prototype",
+      "requested_model": "workbuddy/deepseek-v4.1-flash",
+      "wire": "POST /v1/messages",
+      "requested_max_tokens": 400,
+      "returned_model": "workbuddy/deepseek-v4.1-flash",
+      "http_status": 200,
+      "usage": {
+        "input_tokens": 254,
+        "output_tokens": 19,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "client_first_meaningful_text_ms": 1194.38,
+      "client_total_ms": 1324.3,
+      "provider_stop_reason": "end_turn",
+      "wire_outcome": "received",
+      "identity_proof": "exact_wire_and_workbuddy_catalog_with_matching_response",
+      "magpie_model_header_present": true
+    },
+    {
+      "case_id": "h07",
+      "mode": "prototype",
+      "requested_model": "workbuddy/deepseek-v4.1-flash",
+      "wire": "POST /v1/messages",
+      "requested_max_tokens": 400,
+      "returned_model": "workbuddy/deepseek-v4.1-flash",
+      "http_status": 200,
+      "usage": {
+        "input_tokens": 261,
+        "output_tokens": 19,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "client_first_meaningful_text_ms": 1349.14,
+      "client_total_ms": 1455.38,
+      "provider_stop_reason": "end_turn",
+      "wire_outcome": "received",
+      "identity_proof": "exact_wire_and_workbuddy_catalog_with_matching_response",
+      "magpie_model_header_present": true
+    },
+    {
+      "case_id": "d16",
+      "mode": "prototype",
+      "requested_model": "workbuddy/deepseek-v4.1-flash",
+      "wire": "POST /v1/messages",
+      "requested_max_tokens": 400,
+      "returned_model": "workbuddy/deepseek-v4.1-flash",
+      "http_status": 200,
+      "usage": {
+        "input_tokens": 257,
+        "output_tokens": 12,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "client_first_meaningful_text_ms": 693.34,
+      "client_total_ms": 924.19,
+      "provider_stop_reason": "end_turn",
+      "wire_outcome": "received",
+      "identity_proof": "exact_wire_and_workbuddy_catalog_with_matching_response",
+      "magpie_model_header_present": true
+    },
+    {
+      "case_id": "h11",
+      "mode": "prototype",
+      "requested_model": "workbuddy/deepseek-v4.1-flash",
+      "wire": "POST /v1/messages",
+      "requested_max_tokens": 400,
+      "returned_model": "workbuddy/deepseek-v4.1-flash",
+      "http_status": 200,
+      "usage": {
+        "input_tokens": 277,
+        "output_tokens": 11,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 0
+      },
+      "client_first_meaningful_text_ms": 490.91,
+      "client_total_ms": 715.46,
+      "provider_stop_reason": "end_turn",
+      "wire_outcome": "received",
+      "identity_proof": "exact_wire_and_workbuddy_catalog_with_matching_response",
+      "magpie_model_header_present": true
+    }
+  ],
+  "terminal_error": null,
+  "resumed": {
+    "previous_requests": 3,
+    "failure": "isolated_evaluation_scaffold",
+    "previous_endpoint_or_model_error": false
+  },
+  "preflight": {
+    "gateway": "magpie",
+    "gateway_version": "0.1.6459",
+    "model": "workbuddy/deepseek-v4.1-flash",
+    "catalog_owner": "workbuddy",
+    "port": 3425
+  },
+  "observed_provider_requests": 12,
+  "output_source_sha256": "4f84c7664b39168b9da7f0d6da9a84229e84c8ea6d4d682c478cb7cce97ea54f",
+  "local_baseline_same_primary_requirements": [
+    {
+      "case_id": "d04",
+      "gold": "direct",
+      "displayed_linked_evidence": true,
+      "direct_support_correct": true,
+      "ui_is_not_a_four_way_classifier": true
+    },
+    {
+      "case_id": "d09",
+      "gold": "partial",
+      "displayed_linked_evidence": true,
+      "direct_support_correct": false,
+      "ui_is_not_a_four_way_classifier": true
+    },
+    {
+      "case_id": "d11",
+      "gold": "contradict",
+      "displayed_linked_evidence": true,
+      "direct_support_correct": false,
+      "ui_is_not_a_four_way_classifier": true
+    },
+    {
+      "case_id": "d16",
+      "gold": "none",
+      "displayed_linked_evidence": false,
+      "direct_support_correct": false,
+      "ui_is_not_a_four_way_classifier": true
+    },
+    {
+      "case_id": "h03",
+      "gold": "direct",
+      "displayed_linked_evidence": true,
+      "direct_support_correct": false,
+      "ui_is_not_a_four_way_classifier": true
+    },
+    {
+      "case_id": "h05",
+      "gold": "partial",
+      "displayed_linked_evidence": true,
+      "direct_support_correct": false,
+      "ui_is_not_a_four_way_classifier": true
+    },
+    {
+      "case_id": "h07",
+      "gold": "contradict",
+      "displayed_linked_evidence": true,
+      "direct_support_correct": false,
+      "ui_is_not_a_four_way_classifier": true
+    },
+    {
+      "case_id": "h11",
+      "gold": "none",
+      "displayed_linked_evidence": false,
+      "direct_support_correct": false,
+      "ui_is_not_a_four_way_classifier": true
+    }
+  ],
+  "prototype_totals": {
+    "evaluated": 8,
+    "valid_schema": 8,
+    "correct_verdict": 7,
+    "correct_verdict_and_quote": 6
+  },
+  "timings_by_mode": {
+    "canary": {
+      "client_total_ms": {
+        "observed": 4,
+        "attempted": 4,
+        "min": 1952.0,
+        "median": 2110.55,
+        "max": 2345.85
+      },
+      "client_first_meaningful_text_ms": {
+        "observed": 0,
+        "attempted": 4,
+        "min": null,
+        "median": null,
+        "max": null
+      }
+    },
+    "prototype": {
+      "client_total_ms": {
+        "observed": 8,
+        "attempted": 8,
+        "min": 715.46,
+        "median": 1415.12,
+        "max": 1495.62
+      },
+      "client_first_meaningful_text_ms": {
+        "observed": 8,
+        "attempted": 8,
+        "min": 490.91,
+        "median": 1204.87,
+        "max": 1361.28
+      }
+    }
+  },
+  "usage_by_mode": {
+    "canary": {
+      "input_tokens": {
+        "observed": 4,
+        "attempted": 4,
+        "observed_sum": 1573
+      },
+      "output_tokens": {
+        "observed": 4,
+        "attempted": 4,
+        "observed_sum": 154
+      },
+      "cache_read_input_tokens": {
+        "observed": 4,
+        "attempted": 4,
+        "observed_sum": 0
+      },
+      "cache_creation_input_tokens": {
+        "observed": 4,
+        "attempted": 4,
+        "observed_sum": 0
+      }
+    },
+    "prototype": {
+      "input_tokens": {
+        "observed": 8,
+        "attempted": 8,
+        "observed_sum": 2139
+      },
+      "output_tokens": {
+        "observed": 8,
+        "attempted": 8,
+        "observed_sum": 134
+      },
+      "cache_read_input_tokens": {
+        "observed": 8,
+        "attempted": 8,
+        "observed_sum": 0
+      },
+      "cache_creation_input_tokens": {
+        "observed": 8,
+        "attempted": 8,
+        "observed_sum": 0
+      }
+    }
+  },
+  "report_annotation": "d11 HTTP 500 was traced with zero additional provider calls to a missing URL-parser import in the isolated eval fence; production code and captured wire metrics are unchanged."
+}

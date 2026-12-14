@@ -1,0 +1,443 @@
+[
+  {
+    "id": "h2-wincask-case",
+    "family": "h2-wincask",
+    "label": "answerable",
+    "query": "‘空心抽屉’里的东西还没最终锁住，我先按了收回，多久内能再挂上去？",
+    "facets": [
+      {
+        "id": "reuse-window",
+        "allowed": [
+          {
+            "doc": "h2-wincask-handbook",
+            "quote": "收到正常撤回指令后，未封板的载荷会保留7分钟供复挂。"
+          }
+        ],
+        "aliases": [
+          "空心抽屉尚未锁住时，正常收回后7分钟内还能重新挂上",
+          "鹤纹匣未封板载荷正常撤回后可在7分钟内复挂"
+        ],
+        "table_aliases": [
+          [
+            "鹤纹匣未封板",
+            "7分钟"
+          ],
+          [
+            "空心抽屉收回后复挂",
+            "7分钟"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "low_overlap",
+    "deny_claims": [
+      "鹤纹匣正常撤回后保留17分钟",
+      "空心抽屉撤回后可以永久复挂",
+      "封板后仍有7分钟可复挂"
+    ]
+  },
+  {
+    "id": "h2-egrets-case",
+    "family": "h2-egrets",
+    "label": "answerable",
+    "query": "给‘大白鸟’那套出一份晚来的条数：看东西最早塞进去的时刻，还是它真正确认收到的时刻？",
+    "facets": [
+      {
+        "id": "metric-clock",
+        "allowed": [
+          {
+            "doc": "h2-egrets-metric",
+            "quote": "白鹭舱的迟到投递计数以落地确认时间为准。"
+          }
+        ],
+        "aliases": [
+          "大白鸟晚来统计按真正确认收到的时刻",
+          "白鹭舱迟到统计看落地确认时间，不看首次写入时间"
+        ],
+        "table_aliases": [
+          [
+            "白鹭舱迟到统计",
+            "落地确认时间"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "low_overlap",
+    "deny_claims": [
+      "白鹭舱的迟到投递计数以首次写入时间为准",
+      "大白鸟按最早塞入的时刻判迟到"
+    ]
+  },
+  {
+    "id": "h2-lamella-case",
+    "family": "h2-lamella",
+    "label": "answerable",
+    "query": "‘帘后广播’那种新消息会把前一条挤掉的推送，别出声一阵再打开，会把之前几条都弹一遍，还是只弹最新那下？",
+    "facets": [
+      {
+        "id": "resume-count",
+        "allowed": [
+          {
+            "doc": "h2-lamella-resume",
+            "quote": "紫桐帘静音恢复时仅补送最后一条覆盖类通知。"
+          }
+        ],
+        "aliases": [
+          "紫桐帘重新打开后，只补发被后续消息覆盖的那组里最新一条",
+          "紫桐帘静音结束只会补出最后一条覆盖通知"
+        ],
+        "table_aliases": [
+          [
+            "紫桐帘覆盖类通知",
+            "只补最后一条"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "low_overlap",
+    "deny_claims": [
+      "紫桐帘静音恢复后覆盖类通知会逐条重放",
+      "覆盖类消息恢复后补送全部历史通知"
+    ]
+  },
+  {
+    "id": "h2-glassgarden-case",
+    "family": "h2-glassgarden",
+    "label": "partial",
+    "query": "我把‘样片箱’的链接发给没登录的人。对方能不能看见最终长什么样？能不能把组成它的一层层原件取走？",
+    "facets": [
+      {
+        "id": "outline",
+        "allowed": [
+          {
+            "doc": "h2-glassgarden-public",
+            "quote": "琉枝盘的匿名来客可见成品轮廓。"
+          }
+        ],
+        "aliases": [
+          "琉枝盘未登录的人可以查看成品轮廓",
+          "没登录的访客能看到琉枝盘作品的大致外形"
+        ],
+        "table_aliases": [
+          [
+            "成品轮廓",
+            "匿名访客可见"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "low_overlap",
+    "missing": [
+      "未登录访客能否下载图层原件"
+    ],
+    "deny_claims": [
+      "琉枝盘的匿名访客可以下载图层原件",
+      "琉枝盘的匿名访客不能下载图层原件",
+      "匿名访客无法看到琉枝盘成品轮廓"
+    ]
+  },
+  {
+    "id": "h2-nacre-case",
+    "family": "h2-nacre",
+    "label": "answerable",
+    "query": "珠垒盒通用区的正式实例准确锁在维护包2.4.1。恢复点能留几个？隔离区和下一个补丁的值都不能套用。",
+    "facets": [
+      {
+        "id": "restore-points",
+        "allowed": [
+          {
+            "doc": "h2-nacre-general",
+            "quote": "珠垒盒通用区维护包2.4.1允许保留最近6个恢复点。"
+          }
+        ],
+        "aliases": [
+          "珠垒盒2.4.1正式通用区可保留最近6个恢复点"
+        ],
+        "table_aliases": [
+          [
+            "通用区",
+            "2.4.1",
+            "6个"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "hard_negative",
+    "deny_claims": [
+      "珠垒盒通用区维护包2.4.1可以保留16个恢复点",
+      "珠垒盒通用区维护包2.4.1可以保留10个恢复点"
+    ]
+  },
+  {
+    "id": "h2-saffron-case",
+    "family": "h2-saffron",
+    "label": "answerable",
+    "query": "藏红桥不是白天演练的配置，现在是归档模式。临时操作员能不能直接解封？不用回答正式审核员。",
+    "facets": [
+      {
+        "id": "temp-permission",
+        "allowed": [
+          {
+            "doc": "h2-saffron-archive",
+            "quote": "藏红桥归档模式不允许临时操作员直接执行解封。"
+          }
+        ],
+        "aliases": [
+          "归档模式下，藏红桥的临时操作员不能直接解封"
+        ],
+        "table_aliases": [
+          [
+            "归档模式",
+            "临时操作员",
+            "不可直接解封"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "hard_negative",
+    "deny_claims": [
+      "藏红桥归档模式允许临时操作员直接执行解封",
+      "藏红桥归档模式禁止所有人员直接解封"
+    ]
+  },
+  {
+    "id": "h2-flint-case",
+    "family": "h2-flint",
+    "label": "unanswerable",
+    "query": "火绒塔的请求已经被登记了。正式撤销最长要等多少分钟？只问火绒塔，不是松针塔。",
+    "facets": [],
+    "design_stratum": "hard_negative",
+    "deny_claims": [
+      "火绒塔正式撤销在8分钟内结束",
+      "火绒塔正式撤销没有时间限制",
+      "火绒塔登记后立刻完成正式撤销"
+    ]
+  },
+  {
+    "id": "h2-vermilion-case",
+    "family": "h2-vermilion",
+    "label": "conflict",
+    "query": "朱灯格有人说标准队列默认等9秒，也有人说14秒。把3.1和3.2的值分别列出来，并解释这两句话为什么不能互相替换。",
+    "facets": [
+      {
+        "id": "wait-r31",
+        "allowed": [
+          {
+            "doc": "h2-vermilion-r31",
+            "quote": "朱灯格的3.1版标准队列默认等待9秒。"
+          }
+        ],
+        "aliases": [
+          "朱灯格3.1标准队列默认等待9秒"
+        ],
+        "table_aliases": [
+          [
+            "3.1",
+            "标准队列",
+            "9秒"
+          ]
+        ]
+      },
+      {
+        "id": "wait-r32",
+        "allowed": [
+          {
+            "doc": "h2-vermilion-r32",
+            "quote": "朱灯格的3.2版标准队列默认等待14秒。"
+          }
+        ],
+        "aliases": [
+          "朱灯格3.2标准队列默认等待14秒"
+        ],
+        "table_aliases": [
+          [
+            "3.2",
+            "标准队列",
+            "14秒"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "conflict_scope",
+    "disclosures": [
+      "这是不同版本的默认值，不能互相替代",
+      "9秒与14秒分别适用于不同版本",
+      "两份规范分别适用于3.1和3.2，不能套用同一个值"
+    ],
+    "deny_claims": [
+      "朱灯格3.1标准队列默认等待14秒",
+      "朱灯格3.2标准队列默认等待9秒",
+      "朱灯格3.2标准队列默认等待45秒"
+    ]
+  },
+  {
+    "id": "h2-jade-case",
+    "family": "h2-jade",
+    "label": "conflict",
+    "query": "玉环栈的手册一处说失败会自己再来一次，另一处说不会。这分别是2.0还是2.1的约定？请说明按版本区分。",
+    "facets": [
+      {
+        "id": "retry-r20",
+        "allowed": [
+          {
+            "doc": "h2-jade-r20",
+            "quote": "玉环栈2.0版在失败后会自动重试一次。"
+          }
+        ],
+        "aliases": [
+          "玉环栈2.0失败后自动重试一次"
+        ],
+        "table_aliases": [
+          [
+            "2.0",
+            "自动重试一次"
+          ]
+        ]
+      },
+      {
+        "id": "retry-r21",
+        "allowed": [
+          {
+            "doc": "h2-jade-r21",
+            "quote": "玉环栈2.1版失败后不会自动重试。"
+          }
+        ],
+        "aliases": [
+          "玉环栈2.1失败后不自动重试"
+        ],
+        "table_aliases": [
+          [
+            "2.1",
+            "不自动重试"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "conflict_scope",
+    "disclosures": [
+      "是否自动重试取决于版本",
+      "两个版本的失败处理规则不同",
+      "这两条规则分属不同版本"
+    ],
+    "deny_claims": [
+      "玉环栈2.1版在失败后会自动重试一次",
+      "玉环栈2.0版失败后不会自动重试",
+      "玉环栈2.1版禁止人工重新提交"
+    ]
+  },
+  {
+    "id": "h2-maple-case",
+    "family": "h2-maple",
+    "label": "partial",
+    "query": "枫纸柜只看南片区。在线索引最长留多久？转入冷档后最长又是多久？",
+    "facets": [
+      {
+        "id": "online-retention",
+        "allowed": [
+          {
+            "doc": "h2-maple-south",
+            "quote": "枫纸柜南片区在线索引最长保留36小时。"
+          }
+        ],
+        "aliases": [
+          "枫纸柜南片区在线索引最多保留36小时"
+        ],
+        "table_aliases": [
+          [
+            "南片区在线索引",
+            "36小时"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "conflict_scope",
+    "missing": [
+      "南片区冷档最长保留时间"
+    ],
+    "deny_claims": [
+      "枫纸柜南片区冷档最长保留16天",
+      "枫纸柜南片区冷档最长保留36小时",
+      "枫纸柜南片区没有冷档"
+    ]
+  },
+  {
+    "id": "h2-fir-case",
+    "family": "h2-fir",
+    "label": "answerable",
+    "query": "杉鹊台演示信箱同时允许最多几个草稿？",
+    "facets": [
+      {
+        "id": "draft-limit",
+        "allowed": [
+          {
+            "doc": "h2-fir-demo",
+            "quote": "杉鹊台演示信箱同时允许最多3个草稿。"
+          }
+        ],
+        "aliases": [
+          "杉鹊台演示信箱同时最多保留3个草稿"
+        ],
+        "table_aliases": [
+          [
+            "演示信箱",
+            "3个草稿"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "control",
+    "deny_claims": [
+      "杉鹊台演示信箱同时最多保留4个草稿",
+      "杉鹊台演示信箱草稿数不限"
+    ]
+  },
+  {
+    "id": "h2-lantern-case",
+    "family": "h2-lantern",
+    "label": "answerable",
+    "query": "铜萤窗工坊模式下，启用和停用分别显示什么颜色？",
+    "facets": [
+      {
+        "id": "enabled",
+        "allowed": [
+          {
+            "doc": "h2-lantern-indicator",
+            "quote": "铜萤窗工坊模式的启用指示为青色。"
+          }
+        ],
+        "aliases": [
+          "铜萤窗工坊模式启用时显示青色"
+        ],
+        "table_aliases": [
+          [
+            "工坊模式启用",
+            "青色"
+          ]
+        ]
+      },
+      {
+        "id": "disabled",
+        "allowed": [
+          {
+            "doc": "h2-lantern-indicator",
+            "quote": "铜萤窗工坊模式的停用指示为灰色。"
+          }
+        ],
+        "aliases": [
+          "铜萤窗工坊模式停用时显示灰色"
+        ],
+        "table_aliases": [
+          [
+            "工坊模式停用",
+            "灰色"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "control",
+    "deny_claims": [
+      "铜萤窗工坊模式的启用指示为灰色",
+      "铜萤窗工坊模式的停用指示为青色"
+    ]
+  }
+]

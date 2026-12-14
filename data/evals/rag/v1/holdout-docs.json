@@ -1,0 +1,62 @@
+[
+  {
+    "id": "h-grain",
+    "family": "h-grain",
+    "title": "GrainLatch 冷态恢复顺序",
+    "text": "GrainLatch 冷态恢复先校对索引快照，再开放查询入口。"
+  },
+  {
+    "id": "h-biased",
+    "family": "h-grain",
+    "title": "GrainLatch 热态恢复",
+    "text": "GrainLatch 热态恢复可以在对外服务时更新缓存。"
+  },
+  {
+    "id": "h-marble",
+    "family": "h-marble",
+    "title": "MarbleMux 压缩启用协议",
+    "text": "MarbleMux 只对超过 240 字节的消息启用压缩。"
+  },
+  {
+    "id": "h-breeze",
+    "family": "h-breeze",
+    "title": "BreezeVault 访问记账",
+    "text": "BreezeVault 将审计凭据写入铜色账本。"
+  },
+  {
+    "id": "h-copper-a",
+    "family": "h-copper",
+    "title": "CopperRelay 离线重连许可旧版",
+    "text": "CopperRelay 旧版允许离线重连。"
+  },
+  {
+    "id": "h-copper-b",
+    "family": "h-copper",
+    "title": "CopperRelay 离线重连许可新版",
+    "text": "CopperRelay 新版禁止离线重连。"
+  },
+  {
+    "id": "h-web",
+    "family": "h-web",
+    "title": "RiverFrame 首次连接确认",
+    "text": "RiverFrame 首次连接必须收到编号 8 的确认帧。"
+  },
+  {
+    "id": "h-primary",
+    "family": "h-composite",
+    "title": "BlueSilo 写入确认",
+    "text": "BlueSilo 的写入确认来自降级节点。"
+  },
+  {
+    "id": "h-secondary",
+    "family": "h-composite",
+    "title": "MintBridge 读取删减",
+    "text": "MintBridge 在读取时保留所有标识字段。"
+  },
+  {
+    "id": "h-misdirect",
+    "family": "h-misdirect",
+    "title": "FrostIndex 分片缓存",
+    "text": "FrostIndex 只记录缓存是否命中，不记录原始请求正文。"
+  }
+]

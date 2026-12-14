@@ -47,6 +47,9 @@ class InterviewSession(BaseModel):
     answers: List[dict] = Field(default_factory=list)
     evaluations: List[dict] = Field(default_factory=list)
     report_id: Optional[str] = None
+    pending_submission: Optional[dict] = None
+    submission_receipts: Dict[str, dict] = Field(default_factory=dict)
+    review_result: Optional[dict] = None
 
     # 会话创建时固定知识快照，避免后台更新导致题目与答案跨版本混用。
     knowledge_snapshot_id: Optional[str] = None
@@ -57,6 +60,7 @@ class InterviewSession(BaseModel):
 
     # 用户最近一次作答
     last_answer: str = ""
+    followup: Optional[str] = None
 
 
 # ---- 结构化评分 ----
@@ -90,9 +94,11 @@ class QuestionProgress(BaseModel):
     question_id: str
     attempts: int = 0
     best_level: int = 0
+    last_level: Optional[int] = None
     last_scores: Dict[str, int] = Field(default_factory=dict)
     missing_points: List[str] = Field(default_factory=list)
     last_reviewed_at: str = ""
+    study_days: List[str] = Field(default_factory=list)
     next_review_at: str = ""
     mastery: float = 0.0
 
@@ -101,17 +107,23 @@ class QuestionProgress(BaseModel):
 
 class StartRequest(BaseModel):
     user_id: str = "local_user"
+    question_id: Optional[str] = None
+    snapshot_id: Optional[str] = Field(default=None, pattern=r"^[A-Za-z0-9_-][A-Za-z0-9._-]{0,127}$")
     goal_id: Optional[str] = None
     mode: InterviewMode = "practice"
     dimensions: List[str] = Field(default_factory=list)
     companies: List[str] = Field(default_factory=list)
     difficulty: int = 0
     question_count: Literal[1, 3, 5, 8] = 1
+    quick_start: bool = False
 
 
 class AnswerRequest(BaseModel):
     session_id: str
-    answer: str
+    question_id: str = Field(min_length=1)
+    round: int = Field(ge=1)
+    attempt_id: str = Field(min_length=32, max_length=32, pattern=r"^[0-9a-f]{32}$")
+    answer: str = Field(min_length=1, max_length=20000)
 
 
 class FollowupAnswerRequest(BaseModel):

@@ -1,0 +1,409 @@
+{
+  "tokenizer": "project_fallback_contiguous_chinese",
+  "unchanged_active_threshold": 0.5,
+  "scope": "post-freeze score diagnosis; no embedding, no database, no new retrieval, no alternate threshold evaluated",
+  "folds": {
+    "dev": {
+      "pinned_corpus_docs": 34,
+      "real_index_docs": 34,
+      "matches_original_observed_eligibility": 18,
+      "best_keyword_scores": {
+        "n": 18,
+        "min": 0.333333,
+        "median": 0.75,
+        "max": 1.0
+      },
+      "by_stratum": {
+        "literal": {
+          "best_scores": {
+            "n": 6,
+            "min": 1.0,
+            "median": 1.0,
+            "max": 1.0
+          },
+          "query_term_counts": {
+            "n": 6,
+            "min": 3,
+            "median": 3.0,
+            "max": 3
+          }
+        },
+        "paraphrase_multi": {
+          "best_scores": {
+            "n": 6,
+            "min": 0.5,
+            "median": 0.75,
+            "max": 0.75
+          },
+          "query_term_counts": {
+            "n": 6,
+            "min": 4,
+            "median": 4.0,
+            "max": 4
+          }
+        },
+        "hard_confusable": {
+          "best_scores": {
+            "n": 6,
+            "min": 0.333333,
+            "median": 0.6,
+            "max": 0.666667
+          },
+          "query_term_counts": {
+            "n": 6,
+            "min": 3,
+            "median": 5.0,
+            "max": 6
+          }
+        }
+      },
+      "case_rows": [
+        {
+          "case": "d3-01",
+          "stratum": "literal",
+          "terms": 3,
+          "best_formula_score": 1.0,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-02",
+          "stratum": "literal",
+          "terms": 3,
+          "best_formula_score": 1.0,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-03",
+          "stratum": "literal",
+          "terms": 3,
+          "best_formula_score": 1.0,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-04",
+          "stratum": "literal",
+          "terms": 3,
+          "best_formula_score": 1.0,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-05",
+          "stratum": "literal",
+          "terms": 3,
+          "best_formula_score": 1.0,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-06",
+          "stratum": "literal",
+          "terms": 3,
+          "best_formula_score": 1.0,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-07",
+          "stratum": "paraphrase_multi",
+          "terms": 4,
+          "best_formula_score": 0.75,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-08",
+          "stratum": "paraphrase_multi",
+          "terms": 4,
+          "best_formula_score": 0.75,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-09",
+          "stratum": "paraphrase_multi",
+          "terms": 4,
+          "best_formula_score": 0.5,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-10",
+          "stratum": "paraphrase_multi",
+          "terms": 4,
+          "best_formula_score": 0.75,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-11",
+          "stratum": "paraphrase_multi",
+          "terms": 4,
+          "best_formula_score": 0.5,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-12",
+          "stratum": "paraphrase_multi",
+          "terms": 4,
+          "best_formula_score": 0.75,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-13",
+          "stratum": "hard_confusable",
+          "terms": 6,
+          "best_formula_score": 0.333333,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "d3-14",
+          "stratum": "hard_confusable",
+          "terms": 5,
+          "best_formula_score": 0.6,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-15",
+          "stratum": "hard_confusable",
+          "terms": 5,
+          "best_formula_score": 0.6,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-16",
+          "stratum": "hard_confusable",
+          "terms": 4,
+          "best_formula_score": 0.5,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-17",
+          "stratum": "hard_confusable",
+          "terms": 3,
+          "best_formula_score": 0.666667,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        },
+        {
+          "case": "d3-18",
+          "stratum": "hard_confusable",
+          "terms": 5,
+          "best_formula_score": 0.6,
+          "eligible_at_frozen_threshold": true,
+          "returned_any_in_original_run": true
+        }
+      ]
+    },
+    "holdout": {
+      "pinned_corpus_docs": 34,
+      "real_index_docs": 34,
+      "matches_original_observed_eligibility": 18,
+      "best_keyword_scores": {
+        "n": 18,
+        "min": 0.0,
+        "median": 0.0,
+        "max": 0.428571
+      },
+      "by_stratum": {
+        "literal": {
+          "best_scores": {
+            "n": 6,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0
+          },
+          "query_term_counts": {
+            "n": 6,
+            "min": 1,
+            "median": 1.5,
+            "max": 2
+          }
+        },
+        "paraphrase_multi": {
+          "best_scores": {
+            "n": 6,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.166667
+          },
+          "query_term_counts": {
+            "n": 6,
+            "min": 4,
+            "median": 4.5,
+            "max": 6
+          }
+        },
+        "hard_confusable": {
+          "best_scores": {
+            "n": 6,
+            "min": 0.333333,
+            "median": 0.4,
+            "max": 0.428571
+          },
+          "query_term_counts": {
+            "n": 6,
+            "min": 5,
+            "median": 6.5,
+            "max": 8
+          }
+        }
+      },
+      "case_rows": [
+        {
+          "case": "h3-clock-case",
+          "stratum": "literal",
+          "terms": 1,
+          "best_formula_score": 0.0,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-borrow-case",
+          "stratum": "literal",
+          "terms": 2,
+          "best_formula_score": 0.0,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-pickup-case",
+          "stratum": "literal",
+          "terms": 2,
+          "best_formula_score": 0.0,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-ball-case",
+          "stratum": "literal",
+          "terms": 1,
+          "best_formula_score": 0.0,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-shelf-case",
+          "stratum": "literal",
+          "terms": 2,
+          "best_formula_score": 0.0,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-size-case",
+          "stratum": "literal",
+          "terms": 1,
+          "best_formula_score": 0.0,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-palette-case",
+          "stratum": "paraphrase_multi",
+          "terms": 5,
+          "best_formula_score": 0.0,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-halfbeam-case",
+          "stratum": "paraphrase_multi",
+          "terms": 4,
+          "best_formula_score": 0.0,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-sound-case",
+          "stratum": "paraphrase_multi",
+          "terms": 5,
+          "best_formula_score": 0.0,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-shells-case",
+          "stratum": "paraphrase_multi",
+          "terms": 4,
+          "best_formula_score": 0.0,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-shadow-case",
+          "stratum": "paraphrase_multi",
+          "terms": 6,
+          "best_formula_score": 0.166667,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-softsnow-case",
+          "stratum": "paraphrase_multi",
+          "terms": 4,
+          "best_formula_score": 0.0,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-ql-case",
+          "stratum": "hard_confusable",
+          "terms": 8,
+          "best_formula_score": 0.375,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-orchid-case",
+          "stratum": "hard_confusable",
+          "terms": 5,
+          "best_formula_score": 0.4,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-windsaffron-case",
+          "stratum": "hard_confusable",
+          "terms": 7,
+          "best_formula_score": 0.428571,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-tin-case",
+          "stratum": "hard_confusable",
+          "terms": 6,
+          "best_formula_score": 0.333333,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-bamboo-case",
+          "stratum": "hard_confusable",
+          "terms": 7,
+          "best_formula_score": 0.428571,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        },
+        {
+          "case": "h3-copper-case",
+          "stratum": "hard_confusable",
+          "terms": 5,
+          "best_formula_score": 0.4,
+          "eligible_at_frozen_threshold": false,
+          "returned_any_in_original_run": false
+        }
+      ]
+    }
+  }
+}

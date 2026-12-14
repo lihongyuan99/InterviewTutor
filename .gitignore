@@ -24,6 +24,7 @@ htmlcov/
 # Node / Vite
 node_modules/
 web/dist/
+web/dist-demo/
 *.tsbuildinfo
 
 # Desktop app build artifacts (含本机绝对路径，不入库)

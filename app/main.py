@@ -15,12 +15,19 @@ logging.basicConfig(
 )
 
 from app.api.chat import router as chat_router
+from app.api.session_forks import router as session_forks_router
 from app.api.history import router as history_router
 from app.api.interview import router as interview_router
+from app.api.memory import router as memory_router
 from app.api.notes import router as notes_router
 from app.api.task_plan import router as task_plan_router
 from app.api.tasks import router as tasks_router
+from app.api.prep_workspace import router as prep_router
+from app.api.jd_preparation import router as jd_prep_router
+from app.api.diagram_workspace import router as diagram_router
+from app.api.portfolio import router as portfolio_router
 from app.api.settings import router as settings_router
+from app.api.speech import router as speech_router
 from app.api.knowledge import router as knowledge_router
 from app.api.resume import router as resume_router
 from app.core.llm_factory import close_http_clients
@@ -54,14 +61,21 @@ app.add_middleware(
 
 # 注册路由
 app.include_router(chat_router, prefix="/api/v1", tags=["Chat"])
+app.include_router(session_forks_router, prefix="/api/v1", tags=["Tutor branches"])
+app.include_router(speech_router, prefix="/api/v1", tags=["Chat"])
 app.include_router(history_router, prefix="/api/v1/history", tags=["History"])
 app.include_router(notes_router, prefix="/api/v1/notes", tags=["Notes"])
 app.include_router(task_plan_router, prefix="/api/v1/agent", tags=["Task Plan"])
 app.include_router(tasks_router, prefix="/api/v1", tags=["Tasks"])
+app.include_router(prep_router, prefix="/api/v1", tags=["Preparation"])
+app.include_router(jd_prep_router, prefix="/api/v1", tags=["JD preparation"])
+app.include_router(diagram_router, prefix="/api/v1", tags=["Architecture diagrams"])
+app.include_router(portfolio_router, prefix="/api/v1", tags=["Portfolio"])
 app.include_router(settings_router, prefix="/api/v1", tags=["Settings"])
 app.include_router(interview_router, prefix="/api/v1/interview", tags=["Interview"])
 app.include_router(knowledge_router, prefix="/api/v1/knowledge", tags=["Knowledge"])
 app.include_router(resume_router, prefix="/api/v1/resume", tags=["Resume"])
+app.include_router(memory_router, prefix="/api/v1/memory", tags=["Memory"])
 
 
 # ===== 前端静态产物伺服（桌面模式 / 单进程部署）=====

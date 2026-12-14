@@ -12,9 +12,16 @@ import time
 from langchain_core.messages import HumanMessage, AIMessage
 
 from app.core.agent_builder import build_agent
-from app.core import memory
+from app.api.speech import speech_id
+from app.core import memory, memory_settings, session_forks
 from app.core.config import settings
+from app.core.tools import is_public_search_request
+from app.core.context_usage import ReplyContextUsage, usage_from_reply
+from app.core.search_provenance import PublicSearchReport, read_search_report
+from app.core.tutor_options import TutorCatalog, TutorOptions, tutor_catalog, tutor_invocation, validate_tutor_options
+from app.core.visible_reply import LeadingReasoningFilter, text_delta as visible_text_delta, visible_reply
 from app.core.reply_metrics import (
+    FirstVisible,
     ReplyMetrics,
     ReplyMetricsCallback,
     activate_reply_metrics_callback,
@@ -37,11 +44,7 @@ _generation_interrupts: dict[str, bool] = {}
 _background_tasks: set[asyncio.Task] = set()
 
 
-async def _run_reply_maintenance(
-    *,
-    session_id: str,
-    user_text: str,
-) -> None:
+async def _run_reply_maintenance(*, session_id: str) -> None:
     """Run housekeeping without charging it to visible-reply metrics."""
 
     metrics_token = activate_reply_metrics_callback(None)
@@ -51,30 +54,22 @@ async def _run_reply_maintenance(
             session_id,
             user_id="local_user",
         )
+    except Exception:
+        # 回复已保存，后台维护失败不应使客户端重发整轮对话。
+        logger.exception("会话维护失败 session_id=%s", session_id)
     finally:
         reset_reply_metrics_callback(metrics_token)
 
 
-async def _dispatch_reply_maintenance(
-    *,
-    session_id: str,
-    user_text: str,
-) -> None:
+async def _dispatch_reply_maintenance(*, session_id: str) -> None:
     if not settings.CHAT_BACKGROUND_MAINTENANCE:
-        await _run_reply_maintenance(
-            session_id=session_id,
-            user_text=user_text,
-        )
+        await _run_reply_maintenance(session_id=session_id)
         return
 
-    task = asyncio.create_task(
-        _run_reply_maintenance(
-            session_id=session_id,
-            user_text=user_text,
-        )
-    )
+    task = asyncio.create_task(_run_reply_maintenance(session_id=session_id))
     _background_tasks.add(task)
     task.add_done_callback(_background_tasks.discard)
+
 
 class ChatRequest(BaseModel):
     task_id: Optional[str] = None
@@ -82,16 +77,38 @@ class ChatRequest(BaseModel):
     message: str
     topic: Optional[str] = "General Knowledge"
     plan_hint: Optional[bool] = None
+    summarize_session: bool = False
+    tutor_options: Optional[TutorOptions] = None
+
+    @property
+    def explicit_summary(self) -> bool:
+        # 兼容只发送按钮文字的旧版客户端。
+        return self.summarize_session or self.message.strip() == "生成学习总结"
+
+
+def _observed_web_search(state: Any) -> PublicSearchReport | None:
+    return read_search_report(state.get("_web_search_report")) if isinstance(state, dict) else None
+
+
+def _observed_context_usage(state: Any) -> ReplyContextUsage | None:
+    messages = state.get("messages") if isinstance(state, dict) else None
+    if messages and isinstance(messages[-1], AIMessage):
+        return usage_from_reply(messages[-1])
+    return None
+
 
 class ChatResponse(BaseModel):
     task_id: str
     session_id: str
     reply: str
+    speech_id: Optional[str] = None
     is_concluded: bool
     plan_proposal: Optional[dict] = None
     plan_status: Optional[str] = None
     suggested_replies: Optional[list[str]] = None
     metrics: ReplyMetrics
+    web_search: PublicSearchReport | None = None
+    context_usage: ReplyContextUsage | None = None
 
 
 class StreamEvent(BaseModel):
@@ -112,7 +129,12 @@ def _normalize_task_id(task_id: Optional[str], session_id: Optional[str]) -> str
     return "task_default"
 
 
-def _build_session_id(task_id: str, session_id: Optional[str]) -> tuple[str, bool]:
+def _build_session_id(
+    task_id: str,
+    session_id: Optional[str],
+    *,
+    keep_session: bool = False,
+) -> tuple[str, bool]:
     """
     构建或校验 session_id。
 
@@ -121,18 +143,24 @@ def _build_session_id(task_id: str, session_id: Optional[str]) -> tuple[str, boo
             - session_id: 返回会话 ID（可能是新生成的）
             - is_new_session: 是否创建了新会话（用于触发缓存失效）
     """
+    for identifier in (task_id, (session_id or "").strip()):
+        if identifier in {".", ".."} or re.search(r"[/\\\x00-\x1f]", identifier):
+            raise HTTPException(status_code=400, detail="任务或会话标识无效")
+
     now = datetime.now()
     today_date = now.strftime("%Y%m%d")
 
     if session_id and session_id.strip():
         existing_session = session_id.strip()
-        # 解析现有 session_id 中的日期
+        if session_forks.is_branch(existing_session):
+            raise HTTPException(409, "请使用分支对话入口。普通导师不会载入或改写分支。")
+        # 先验证归属，再决定跨日是否换会话。总结始终针对屏幕上的原会话。
         parts = existing_session.split("__")
         if len(parts) >= 2:
-            session_date = parts[1]  # 格式：YYYYMMDD
-            # 如果日期不一致，创建新 session
-            if session_date != today_date:
-                print(f"📅 检测到跨日对话：原 session 日期 {session_date}，今日日期 {today_date}，创建新 session")
+            if parts[0] != task_id:
+                raise HTTPException(status_code=409, detail="会话不属于当前任务，请重新加载")
+            session_date = parts[1]
+            if not keep_session and re.fullmatch(r"\d{8}", session_date) and session_date != today_date:
                 new_time = now.strftime("%H%M%S")
                 return f"{task_id}__{today_date}__{new_time}", True
         # 日期一致或格式不标准，复用原 session
@@ -166,6 +194,16 @@ async def _build_plan_proposal(
     return None
 
 
+def _prepare_chat(request: ChatRequest):
+    if not request.message.strip():
+        raise HTTPException(status_code=400, detail="Message cannot be empty")
+    task_id = _normalize_task_id(request.task_id, request.session_id)
+    session_id, _ = _build_session_id(
+        task_id, request.session_id, keep_session=request.explicit_summary
+    )
+    return _build_state(request, task_id, session_id)
+
+
 def _build_state(request: ChatRequest, task_id: str, session_id: str):
     current_state = memory.load_session(session_id)
     _defaults = {
@@ -191,6 +229,11 @@ def _build_state(request: ChatRequest, task_id: str, session_id: str):
     if not current_state:
         current_state = _defaults
     else:
+        if (
+            current_state.get("task_id") not in (None, "", task_id)
+            or current_state.get("session_id") not in (None, "", session_id)
+        ):
+            raise HTTPException(status_code=409, detail="会话不属于当前任务，请重新加载")
         for key, default_val in _defaults.items():
             current_state.setdefault(key, default_val)
         current_state["task_id"] = task_id
@@ -200,6 +243,10 @@ def _build_state(request: ChatRequest, task_id: str, session_id: str):
         if request.topic:
             current_state["current_topic"] = request.topic
 
+    # Never inherit factual tool outcomes from a previous turn.
+    current_state.pop("_web_search_report", None)
+    current_state["_explicit_summary"] = request.explicit_summary
+    current_state["_allow_memory"] = memory_settings.is_memory_enabled()
     current_state["messages"].append(HumanMessage(content=request.message))
     return current_state
 
@@ -244,45 +291,6 @@ def _split_for_stream(text: str):
     return parts
 
 
-def _filter_reasoning_content(text: str) -> str:
-    """过滤掉模型的思考/推理内容"""
-    if not text:
-        return text
-
-    # 移除 <thinking>...</thinking> 标签内容
-    text = re.sub(r'<thinking>.*?</thinking>', '', text, flags=re.DOTALL | re.IGNORECASE)
-
-    # 移除 <|begin_of_thought|>...<|end_of_thought|> 等特殊标记
-    text = re.sub(r'<\|begin_of_thought\|>.*?<\|end_of_thought\|>', '', text, flags=re.DOTALL | re.IGNORECASE)
-
-    # 移除 Thought:、思考：、Reasoning: 等前缀行（整行）
-    text = re.sub(r'^(Thought:|思考：|Reasoning:|Reason:|分析：|推理：).*?$', '', text, flags=re.MULTILINE | re.IGNORECASE)
-
-    # 移除单独的 "Thought"、"Thinking" 等行
-    text = re.sub(r'^(Thought|Thinking|Reasoning|分析过程|推理过程)\s*$', '', text, flags=re.MULTILINE | re.IGNORECASE)
-
-    return text
-
-
-def _chunk_to_text(chunk: Any) -> str:
-    if chunk is None:
-        return ""
-    content = getattr(chunk, "content", chunk)
-    if isinstance(content, str):
-        return _filter_reasoning_content(content)
-    if isinstance(content, list):
-        texts = []
-        for item in content:
-            if isinstance(item, str):
-                texts.append(_filter_reasoning_content(item))
-            elif isinstance(item, dict):
-                text_val = item.get("text")
-                if text_val:
-                    texts.append(_filter_reasoning_content(str(text_val)))
-        return "".join(texts)
-    return _filter_reasoning_content(str(content))
-
-
 def _is_greeting(text: str) -> bool:
     if not text:
         return True
@@ -314,7 +322,7 @@ def _has_plan_offer_signal(text: str) -> bool:
 
 def _should_offer_plan(text: str, is_new_session: bool, has_plan: bool, offer_shown: bool = False) -> bool:
     """仅对明确的持续学习目标提供计划建议。"""
-    if not is_new_session or has_plan or offer_shown:
+    if not is_new_session or has_plan or offer_shown or is_public_search_request(text):
         return False
     if _is_greeting(text):
         return False
@@ -337,27 +345,71 @@ def _extract_reply_from_state(final_state: dict) -> str:
 def _event_line(event: str, data: dict) -> str:
     return json.dumps(StreamEvent(event=event, data=data).model_dump(), ensure_ascii=False) + "\n"
 
+
+async def _finish_reply(
+    current_state: dict,
+    final_state: dict,
+    is_concluded: bool,
+    metrics: ReplyMetrics,
+) -> None:
+    """两种传输方式共用同一套离场笔记、性能记录和后台维护逻辑。"""
+    session_id = current_state["session_id"]
+    if (
+        is_concluded
+        and current_state["_allow_memory"]
+        and memory_settings.is_memory_enabled()
+        and not memory.is_session_summarizing(session_id)
+    ):
+        # 离场时 aggregator 的最终回复就是学习笔记，复用正文避免重复调用模型。
+        summary = (
+            final_state.get("summary_output")
+            or final_state.get("summary_out")
+            or _extract_reply_from_state(final_state)
+        )
+        memory.set_session_summarizing(session_id, True)
+        task = asyncio.create_task(_call_summary_agent(session_id, current_state["task_id"], summary))
+        _background_tasks.add(task)
+        task.add_done_callback(_background_tasks.discard)
+
+    try:
+        await asyncio.to_thread(memory.attach_reply_metrics, session_id, metrics.model_dump())
+    except Exception:
+        logger.exception("保存回复指标失败 session_id=%s", session_id)
+    await _dispatch_reply_maintenance(session_id=session_id)
+
+
+@router.get("/chat/options", response_model=TutorCatalog)
+async def chat_options():
+    return await tutor_catalog()
+
+
+async def _tutor_selection(request: ChatRequest):
+    try:
+        return await validate_tutor_options(None if request.explicit_summary else request.tutor_options)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+
 @router.post("/chat", response_model=ChatResponse)
 async def chat_endpoint(request: ChatRequest):
     """
     核心对话接口。
     接收用户的输入，加载历史会话状态，调用 Agent，并返回 AI 的回复。
     """
-    if not request.message.strip():
-        raise HTTPException(status_code=400, detail="Message cannot be empty")
-
     started_at = time.perf_counter()
     metrics_callback = ReplyMetricsCallback()
-
-    task_id = _normalize_task_id(request.task_id, request.session_id)
-    session_id, is_new_session = _build_session_id(task_id, request.session_id)
+    current_state = await asyncio.to_thread(_prepare_chat, request)
+    task_id = current_state["task_id"]
+    session_id = current_state["session_id"]
 
     # 调用主 Agent
-    current_state = _build_state(request, task_id, session_id)
-    final_state, reply_content, is_concluded = await _invoke_agent(
-        current_state,
-        metrics_callback,
-    )
+    selection = await _tutor_selection(request)
+    token = tutor_invocation.set(selection)
+    try:
+        final_state, reply_content, is_concluded = await _invoke_agent(current_state, metrics_callback)
+    finally:
+        tutor_invocation.reset(token)
+    saved_reply_id = speech_id(reply_content) if reply_content else None
 
     # 检查是否是新会话（用于判断是否提供计划建议）
     is_first_message = len(current_state.get("messages", [])) <= 1
@@ -386,37 +438,13 @@ async def chat_endpoint(request: ChatRequest):
         except Exception:
             pass
 
-    # 如果会话结束，异步调用总结生成器保存总结
-    if is_concluded:
-        # 检查是否已经在生成总结中（防止重复触发）
-        from app.core.memory import is_session_summarizing
-
-        if not is_session_summarizing(session_id):
-            # 设置正在总结的标志
-            from app.core.memory import set_session_summarizing
-            set_session_summarizing(session_id, True)
-
-            # 获取 Agent 生成的总结（如果有的话）
-            summary_from_agent = final_state.get("summary_output") or final_state.get("summary_out")
-            asyncio.create_task(_call_summary_agent(session_id, task_id, summary_from_agent))
-        else:
-            print(f"⚠️ 会话 {session_id} 已经在生成总结中，跳过重复请求")
-
     plan_proposal = final_state.get("plan_proposal") if isinstance(final_state, dict) else None
     suggested_replies = final_state.get("suggested_replies") if isinstance(final_state, dict) else None
     plan_data = memory.get_task_plan_data(task_id)
     plan_session = plan_data.get(PLAN_SESSION_KEY) if isinstance(plan_data, dict) else None
     plan_status = plan_session.get("status") if isinstance(plan_session, dict) else None
     metrics = metrics_callback.snapshot(started_at)
-    await asyncio.to_thread(
-        memory.attach_reply_metrics,
-        session_id,
-        metrics.model_dump(),
-    )
-    await _dispatch_reply_maintenance(
-        session_id=session_id,
-        user_text=request.message,
-    )
+    await _finish_reply(current_state, final_state, is_concluded, metrics)
     logger.info(
         "[性能] endpoint=chat route_source=%s total_ms=%d llm_calls=%d",
         final_state.get("_route_source", "unknown") if isinstance(final_state, dict) else "unknown",
@@ -428,42 +456,47 @@ async def chat_endpoint(request: ChatRequest):
         task_id=task_id,
         session_id=session_id,
         reply=reply_content,
+        speech_id=saved_reply_id,
         is_concluded=is_concluded,
         plan_proposal=plan_proposal,
         plan_status=plan_status,
         suggested_replies=suggested_replies,
         metrics=metrics,
+        web_search=_observed_web_search(final_state),
+        context_usage=_observed_context_usage(final_state),
     )
 
 
 @router.post("/chat/stream")
 async def chat_stream_endpoint(request: ChatRequest):
-    if not request.message.strip():
-        raise HTTPException(status_code=400, detail="Message cannot be empty")
-
-    task_id = _normalize_task_id(request.task_id, request.session_id)
-    session_id, is_new_session = _build_session_id(task_id, request.session_id)
+    # 在发送 start 之前完成归属检查，冲突直接返回 HTTP 409。
+    started_at = time.perf_counter()
+    current_state = await asyncio.to_thread(_prepare_chat, request)
+    selection = await _tutor_selection(request)
+    task_id = current_state["task_id"]
+    session_id = current_state["session_id"]
 
     # 清除旧的中断状态（如果有）
     _clear_interrupt(session_id)
 
     async def _gen():
-        nonlocal session_id
-        started_at = time.perf_counter()
-        first_delta_at = None
+        first_visible = FirstVisible()
+        filters: dict[str, LeadingReasoningFilter] = {}
         metrics_callback = ReplyMetricsCallback()
         metrics_token = None
+        options_token = tutor_invocation.set(selection)
         try:
             yield _event_line("start", {"task_id": task_id, "session_id": session_id})
 
             # 发送意图识别开始事件
             yield _event_line("intent", {"status": "analyzing", "text": "get!面试教练正在思考中..."})
 
-            current_state = _build_state(request, task_id, session_id)
             final_state = None
             streamed_any = False
+            should_exit = False
             saved_modules = None  # 保存 modules 信息，用于 node 事件
             saved_route_source = "unknown"
+            web_search_report = None
 
             # 优先使用 LangGraph 事件流（真流式），若上游不支持则自动回退到后处理分片
             metrics_token = activate_reply_metrics_callback(metrics_callback)
@@ -494,6 +527,8 @@ async def chat_stream_endpoint(request: ChatRequest):
                         # 处理 Pydantic 模型对象
                         is_pydantic = hasattr(plan, "model_dump")
                         plan_dict = plan.model_dump() if is_pydantic else plan
+                        # 最终节点只返回本节点更新，通常不含 analyzer 的 should_exit。
+                        should_exit = bool(output.get("should_exit", plan_dict.get("is_concluding")))
 
                         # 构建激活的模块列表
                         modules = []
@@ -522,7 +557,7 @@ async def chat_stream_endpoint(request: ChatRequest):
                         })
 
                 # 最终回复节点开始，发送 node 事件（使用保存的 modules 信息）
-                if node_name in {"aggregator", "direct_tutor"} and event_name == "on_chain_start" and saved_modules:
+                if node_name in {"aggregator", "direct_tutor", "web_search_tutor"} and event_name == "on_chain_start" and saved_modules:
                     if saved_modules:
                         yield _event_line("node", {
                             "status": "processing",
@@ -533,17 +568,27 @@ async def chat_stream_endpoint(request: ChatRequest):
                 # 流式输出 token
                 if event_name == "on_chat_model_stream" and node_name in {"aggregator", "direct_tutor"}:
                     chunk = (event.get("data") or {}).get("chunk")
-                    text_delta = _chunk_to_text(chunk)
+                    key = str(event.get("run_id") or node_name)
+                    if key not in filters:
+                        filters[key] = LeadingReasoningFilter()
+                    text_delta = filters[key].feed(visible_text_delta(chunk))
                     if text_delta:
                         streamed_any = True
-                        if first_delta_at is None:
-                            first_delta_at = time.perf_counter()
+                        first_visible.observe(text_delta, "model_stream")
                         yield _event_line("delta", {"text": text_delta})
 
-                if event_name == "on_chain_end" and node_name in {"aggregator", "direct_tutor", "plan"}:
+                # Web evidence answers are buffered so only the final, backend-built citations are sent.
+                if event_name == "on_chain_end" and node_name in {"aggregator", "direct_tutor", "web_search_tutor", "plan"}:
                     output = (event.get("data") or {}).get("output")
                     if isinstance(output, dict):
                         final_state = output
+                        if node_name == "web_search_tutor":
+                            observed = _observed_web_search(output)
+                            if observed and observed != web_search_report:
+                                web_search_report = observed
+                                yield _event_line("action", {
+                                    "action": "web_search", "report": observed.model_dump(),
+                                })
 
             reset_reply_metrics_callback(metrics_token)
             metrics_token = None
@@ -559,7 +604,8 @@ async def chat_stream_endpoint(request: ChatRequest):
             if not isinstance(final_state, dict):
                 final_state = await asyncio.to_thread(memory.load_session, session_id) or {}
 
-            reply_content = _extract_reply_from_state(final_state)
+            reply_content = visible_reply(_extract_reply_from_state(final_state))
+            saved_reply_id = speech_id(reply_content) if reply_content else None
             offer_text = ""
             # 检查是否是新会话（用于判断是否提供计划建议）
             is_first_message = len(current_state.get("messages", [])) <= 1
@@ -596,63 +642,46 @@ async def chat_stream_endpoint(request: ChatRequest):
                             _clear_interrupt(session_id)
                             yield _event_line("interrupted", {"reason": "user_requested"})
                             return
-                        if first_delta_at is None:
-                            first_delta_at = time.perf_counter()
+                        first_visible.observe(chunk, "buffered")
                         yield _event_line("delta", {"text": chunk})
                         await asyncio.sleep(0.02)
                 else:
-                    if first_delta_at is None:
-                        first_delta_at = time.perf_counter()
+                    first_visible.observe(reply_content, "buffered")
                     yield _event_line("delta", {"text": reply_content})
 
             if streamed_any and offer_text:
-                if first_delta_at is None:
-                    first_delta_at = time.perf_counter()
+                first_visible.observe(offer_text, "buffered")
                 yield _event_line("delta", {"text": offer_text})
 
-            is_concluded = bool(final_state.get("should_exit", False))
-
-            if is_concluded:
-                summary_from_agent = final_state.get("summary_output") or final_state.get("summary_out")
-                asyncio.create_task(_call_summary_agent(session_id, task_id, summary_from_agent))
+            is_concluded = bool(final_state.get("should_exit", should_exit))
 
             plan_proposal = final_state.get("plan_proposal") if isinstance(final_state, dict) else None
             suggested_replies = final_state.get("suggested_replies") if isinstance(final_state, dict) else None
             plan_data = memory.get_task_plan_data(task_id)
             plan_session = plan_data.get(PLAN_SESSION_KEY) if isinstance(plan_data, dict) else None
             plan_status = plan_session.get("status") if isinstance(plan_session, dict) else None
-            metrics = metrics_callback.snapshot(started_at)
-            await asyncio.to_thread(
-                memory.attach_reply_metrics,
-                session_id,
-                metrics.model_dump(),
-            )
-            await _dispatch_reply_maintenance(
-                session_id=session_id,
-                task_id=task_id,
-                user_text=request.message,
-            )
-            ttft_ms = (
-                round((first_delta_at - started_at) * 1000)
-                if first_delta_at is not None
-                else -1
-            )
+            metrics = metrics_callback.snapshot(started_at, first_visible)
+            await _finish_reply(current_state, final_state, is_concluded, metrics)
             logger.info(
-                "[性能] endpoint=chat_stream route_source=%s ttft_ms=%d total_ms=%d llm_calls=%d",
+                "[性能] endpoint=chat_stream route_source=%s first_visible_ms=%s total_ms=%d llm_calls=%d",
                 saved_route_source,
-                ttft_ms,
+                metrics.first_visible_ms,
                 metrics.elapsed_ms,
                 metrics.llm_calls,
             )
 
+            context_usage = _observed_context_usage(final_state)
             yield _event_line("done", {
                 "task_id": task_id,
                 "session_id": session_id,
+                "speech_id": saved_reply_id,
                 "is_concluded": is_concluded,
                 "plan_proposal": plan_proposal,
                 "plan_status": plan_status,
                 "suggested_replies": suggested_replies,
                 "metrics": metrics.model_dump(),
+                "web_search": web_search_report.model_dump() if web_search_report else None,
+                "context_usage": context_usage.model_dump() if context_usage else None,
             })
         except HTTPException as e:
             yield _event_line("error", {"message": str(e.detail), "status": e.status_code})
@@ -661,6 +690,7 @@ async def chat_stream_endpoint(request: ChatRequest):
         finally:
             if metrics_token is not None:
                 reset_reply_metrics_callback(metrics_token)
+            tutor_invocation.reset(options_token)
 
     return StreamingResponse(_gen(), media_type="application/x-ndjson")
 
@@ -675,10 +705,11 @@ async def _call_summary_agent(session_id: str, task_id: str, summary_text: str =
         summary_text: 可选的已生成总结文本，如果为 None 则重新生成
     """
     try:
+        if not memory_settings.is_memory_enabled():
+            return
         # 从 memory 加载会话消息
         session_data = await asyncio.to_thread(memory.get_session_messages, session_id)
-        if not session_data:
-            print(f"⚠️ 会话 {session_id} 不存在")
+        if not session_data or session_data.get("task_id") != task_id:
             return
 
         # 如果没有传入总结文本，从会话数据生成
@@ -694,15 +725,11 @@ async def _call_summary_agent(session_id: str, task_id: str, summary_text: str =
             )
 
         # 将总结保存到笔记文件
-        if summary_text:
+        if summary_text and memory_settings.is_memory_enabled():
             from app.utils import file_io
-            import os
-
-            notes_dir = "memory/notes"
-            os.makedirs(notes_dir, exist_ok=True)
 
             note_filename = f"{session_id}_summary.md"
-            note_path = os.path.join(notes_dir, note_filename)
+            note_path = os.path.join(memory.NOTES_DIR, note_filename)
 
             # 添加元数据头
             header = f"""---
@@ -718,9 +745,7 @@ topic: {task_id}
     except Exception as e:
         print(f"⚠️ 生成总结异常：{e}")
     finally:
-        # 清除总结标记（无论成功还是失败）
-        from app.core.memory import set_session_summarizing
-        set_session_summarizing(session_id, False)
+        memory.set_session_summarizing(session_id, False)
 
 
 @router.post("/chat/interrupt")

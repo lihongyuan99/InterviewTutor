@@ -18,6 +18,7 @@ from typing import List, Optional
 from app.knowledge.indexer import EmbeddingClient
 from app.knowledge.repository import KnowledgeRepository
 from app.knowledge.schema import SearchResult
+from app.knowledge.search_index import SearchIndex, get_index
 
 
 class KnowledgeRetriever:
@@ -39,9 +40,10 @@ class KnowledgeRetriever:
         threshold: float = 0.0,
     ) -> List[SearchResult]:
         """双通道检索，返回 Top-K 结果。"""
-        fts = self._search_fts(query, dimension=dimension, limit=limit * 3)
+        index = get_index(self.repo)
+        fts = self._search_fts(query, dimension=dimension, limit=limit * 3, index=index)
         emb = self._search_embedding(
-            query, dimension=dimension, limit=limit * 3, threshold=threshold
+            query, dimension=dimension, limit=limit * 3, threshold=threshold, index=index
         )
 
         # 关键词通道分数折扣：避免「精确命中一个词」压过「语义强相关」。
@@ -68,104 +70,59 @@ class KnowledgeRetriever:
             ranked = [r for r in ranked if r.score >= threshold]
         return ranked[:limit]
 
-    # ---- 通道一：关键词匹配（SQL LIKE + 覆盖率打分） ----
+    def search_keywords(
+        self, query: str, dimension: Optional[str] = None, limit: int = 5, threshold: float = 0.0,
+    ) -> List[SearchResult]:
+        """Rank only local question-bank keyword matches, with pinned provenance."""
+        return [row for row in self._search_fts(query, dimension, limit) if row.score >= threshold]
+
+    def _rank(self, index: SearchIndex, scored, limit: int) -> List[SearchResult]:
+        # Explicit row order also resolves ties when FTS postings arrive out of order.
+        scored.sort(key=lambda item: (-item[1], item[0]))
+        return [
+            SearchResult(**index.documents[i], score=score, snapshot_id=self.repo.snapshot_id)
+            for i, score in scored[:limit]
+        ]
 
     def _search_fts(
-        self, query: str, dimension: Optional[str], limit: int
+        self, query: str, dimension: Optional[str], limit: int,
+        *, index: Optional[SearchIndex] = None,
     ) -> List[SearchResult]:
-        """关键词通道。
-
-        FTS5 的 ``unicode61`` tokenizer 无法切分中文（连续汉字视为一个
-        token），因此改用 SQL ``LIKE`` 子串匹配：对 query 拆分出的每个
-        关键词，统计其在 question + expert_answer 中的命中覆盖情况打分。
-        英文技术词由 FTS5 语义精确匹配，中文由 LIKE 子串匹配兜底。
-        """
+        """FTS5 只找子串命中的行；保持原有关键词覆盖率，避免 BM25 改变阈值。"""
         keywords = self._extract_keywords(query)
         if not keywords:
             return []
-
-        sql = """
-            SELECT id, dimension, source_file, question, expert_answer, tags
-            FROM knowledge
-        """
-        params: list = []
-        if dimension:
-            sql += " WHERE dimension = ?"
-            params.append(dimension)
-
-        try:
-            rows = self.repo.conn.execute(sql, params).fetchall()
-        except Exception:
-            return []
-
-        scored = []
-        for row in rows:
-            haystack = (
-                row["question"] + " " + row["expert_answer"] + " " + (row["tags"] or "")
-            )
-            hits = sum(1 for kw in keywords if kw in haystack)
-            if hits == 0:
-                continue
-            # 覆盖率打分：命中关键词占比，落在 0-1
-            coverage = hits / len(keywords)
-            # 命中比例越高越相关；叠加一个基础分保证能进入候选
-            scored.append((row, coverage))
-
-        scored.sort(key=lambda x: -x[1])
-
-        results = []
-        for row, coverage in scored[:limit]:
-            results.append(
-                SearchResult(
-                    question_id=row["id"],
-                    score=coverage,
-                    dimension=row["dimension"],
-                    source_file=row["source_file"],
-                    content=row["question"],
-                    snapshot_id=getattr(self.repo, "snapshot_id", ""),
-                )
-            )
-        return results
-
-    # ---- 通道二：Embedding ----
+        index = index or get_index(self.repo)
+        scored = [
+            (i, hits / len(keywords))
+            for i, hits in index.keyword_hits(keywords).items()
+            if hits and (not dimension or index.documents[i]["dimension"] == dimension)
+        ]
+        return self._rank(index, scored, limit)
 
     def _search_embedding(
-        self,
-        query: str,
-        dimension: Optional[str],
-        limit: int,
-        threshold: float,
+        self, query: str, dimension: Optional[str], limit: int, threshold: float,
+        *, index: Optional[SearchIndex] = None,
     ) -> List[SearchResult]:
-        rows = self.repo.list_with_embedding(dimension=dimension)
-        if not rows:
+        index = index or get_index(self.repo)
+        positions = [
+            i for i in index.embedded
+            if not dimension or index.documents[i]["dimension"] == dimension
+        ]
+        if not positions:
             return []
-
-        query_vec = self.client.embed_query(query)
-
+        vector = self.client.embed_query(query)
+        scores = index.similarities(vector)
         scored = []
-        for row in rows:
-            vec = row.get("embedding")
-            if not vec:
-                continue
-            sim = self._cosine(query_vec, vec)
-            if sim >= threshold:
-                scored.append((row, sim))
-
-        scored.sort(key=lambda x: -x[1])
-
-        results = []
-        for row, sim in scored[:limit]:
-            results.append(
-                SearchResult(
-                    question_id=row["id"],
-                    score=sim,
-                    dimension=row["dimension"],
-                    source_file=row["source_file"],
-                    content=row["question"],
-                    snapshot_id=getattr(self.repo, "snapshot_id", ""),
-                )
-            )
-        return results
+        for i in positions:
+            score = float(scores[i])
+            # Normalization can shift a score by a few ulps. Only at the cutoff
+            # repeat the original scalar comparison, not a looser threshold.
+            if (score or threshold) and abs(score - threshold) <= 1e-12:
+                score = self._cosine(vector, index.embedded[i].tolist())
+            if score >= threshold:
+                scored.append((i, score))
+        return self._rank(index, scored, limit)
 
     # ---- 工具方法 ----
 

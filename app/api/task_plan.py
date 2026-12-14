@@ -15,6 +15,19 @@ from app.core.task_plan import (
 router = APIRouter()
 
 
+def _goal_session(task_id: str, session_id: str) -> dict:
+    try:
+        session = memory.load_session(session_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="会话标识无效")
+    if not session:
+        raise HTTPException(status_code=404, detail="会话不存在")
+    if (memory._infer_task_id(session.get("task_id"), session_id) != task_id
+            or session.get("session_id") not in (None, "", session_id)):
+        raise HTTPException(status_code=409, detail="会话不属于当前目标")
+    return session
+
+
 class TaskPlanRequest(BaseModel):
     task_id: str
     user_goal: Optional[str] = ""
@@ -106,8 +119,9 @@ async def propose_task_plan(request: TaskPlanProposalRequest):
 
     messages = []
     conversation_summary = ""
+    session_data = {}
     if request.source == "chat" and request.session_id:
-        session_data = memory.load_session(request.session_id) or {}
+        session_data = _goal_session(request.task_id, request.session_id)
         messages = session_data.get("messages", [])
         conversation_summary = session_data.get("conversation_summary", "")
     elif request.source == "progress":
@@ -130,6 +144,7 @@ async def propose_task_plan(request: TaskPlanProposalRequest):
     plan_state = {
         "messages": messages,
         "conversation_summary": conversation_summary,
+        "summarized_msg_count": session_data.get("summarized_msg_count", 0),
         "task_id": request.task_id,
         "session_id": request.session_id or "",
     }
@@ -254,10 +269,11 @@ async def generate_task_plan_from_chat(request: TaskPlanFromChatRequest):
     session_id = request.session_id
 
     # 从会话中加载对话历史
+    session_data = {}
     if session_id:
-        session_data = memory.load_session(session_id)
-        messages = session_data.get("messages", []) if session_data else []
-        conversation_summary = session_data.get("conversation_summary", "") if session_data else ""
+        session_data = _goal_session(task_id, session_id)
+        messages = session_data.get("messages", [])
+        conversation_summary = session_data.get("conversation_summary", "")
     else:
         messages = []
         conversation_summary = ""
@@ -272,6 +288,7 @@ async def generate_task_plan_from_chat(request: TaskPlanFromChatRequest):
     plan_state = {
         "messages": messages,
         "conversation_summary": conversation_summary or "",
+        "summarized_msg_count": session_data.get("summarized_msg_count", 0),
         "task_id": task_id,
         "session_id": session_id or "",
     }

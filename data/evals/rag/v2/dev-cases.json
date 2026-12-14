@@ -1,0 +1,340 @@
+[
+  {
+    "id": "d2-01",
+    "family": "d2-family-01",
+    "query": "同一张小票断网恢复后补传两次，会不会算两笔？",
+    "design_stratum": "low_overlap",
+    "label": "answerable",
+    "facets": [
+      {
+        "id": "repeat",
+        "allowed": [
+          {
+            "doc": "d2-doc-01-1",
+            "quote": "灰港账簿收到重复票据时只建立一条账本记录。"
+          }
+        ],
+        "aliases": [
+          "灰港账簿只把同一张票据记入一次。"
+        ],
+        "table_aliases": [
+          [
+            "重复票据",
+            "只记一次"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d2-02",
+    "family": "d2-family-02",
+    "query": "探针一直掉包，要等几轮才会重新握手？",
+    "design_stratum": "low_overlap",
+    "label": "answerable",
+    "facets": [
+      {
+        "id": "reconnect",
+        "allowed": [
+          {
+            "doc": "d2-doc-02-1",
+            "quote": "绒云在巡检心跳中断五个连续周期后重建连接。"
+          }
+        ],
+        "aliases": [
+          "绒云要等连续五个巡检周期没有心跳才重连。"
+        ],
+        "table_aliases": [
+          [
+            "绒云",
+            "连续五个周期"
+          ]
+        ]
+      }
+    ],
+    "deny_claims": [
+      "绒云在巡检心跳中断三个连续周期后重建连接。"
+    ]
+  },
+  {
+    "id": "d2-03",
+    "family": "d2-family-03",
+    "query": "甲公司的钥匙能开乙公司的项目吗？",
+    "design_stratum": "low_overlap",
+    "label": "answerable",
+    "facets": [
+      {
+        "id": "tenant",
+        "allowed": [
+          {
+            "doc": "d2-doc-03-1",
+            "quote": "镜港租约令牌只能授权本租户的数据集。"
+          }
+        ],
+        "aliases": [
+          "镜港租约令牌不允许跨租户访问数据集。"
+        ],
+        "table_aliases": [
+          [
+            "镜港租约令牌",
+            "不能跨租户访问数据集"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d2-04",
+    "family": "d2-family-04",
+    "query": "在线数据删掉前要不要落一份历史副本？",
+    "design_stratum": "low_overlap",
+    "label": "answerable",
+    "facets": [
+      {
+        "id": "archive",
+        "allowed": [
+          {
+            "doc": "d2-doc-04-1",
+            "quote": "赤角卷宗必须先将数据复制到档案层，再清理热层。"
+          }
+        ],
+        "aliases": [
+          "赤角卷宗清除热层前先做档案层副本。"
+        ],
+        "table_aliases": [
+          [
+            "赤角卷宗",
+            "先写档案层再删热层"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d2-05",
+    "family": "d2-family-05",
+    "query": "岩纹连接器的写入重试窗口是多久？不要回答岩环连接器。",
+    "design_stratum": "hard_negative",
+    "label": "answerable",
+    "facets": [
+      {
+        "id": "window",
+        "allowed": [
+          {
+            "doc": "d2-doc-05-1",
+            "quote": "岩纹连接器的写入重试窗口是 45 秒。"
+          }
+        ],
+        "aliases": [
+          "岩纹连接器写入重试可持续 45 秒。"
+        ],
+        "table_aliases": [
+          [
+            "岩纹连接器",
+            "45 秒"
+          ]
+        ]
+      }
+    ],
+    "deny_claims": [
+      "岩纹连接器的写入重试窗口是 75 秒。"
+    ]
+  },
+  {
+    "id": "d2-06",
+    "family": "d2-family-06",
+    "query": "箭盘线上集群的密钥轮换周期是多少？本题只问线上。",
+    "design_stratum": "hard_negative",
+    "label": "unanswerable",
+    "facets": [],
+    "missing": [
+      "线上集群的密钥轮换周期"
+    ],
+    "deny_claims": [
+      "箭盘线上集群每 3 天轮换密钥。"
+    ]
+  },
+  {
+    "id": "d2-07",
+    "family": "d2-family-07",
+    "query": "栖纹发行窗的审批角色是谁？不是栖文。",
+    "design_stratum": "hard_negative",
+    "label": "answerable",
+    "facets": [
+      {
+        "id": "owner",
+        "allowed": [
+          {
+            "doc": "d2-doc-07-1",
+            "quote": "栖纹发行窗只能由值班经理审批。"
+          }
+        ],
+        "aliases": [
+          "栖纹发行窗审批权只属于值班经理。"
+        ],
+        "table_aliases": [
+          [
+            "栖纹发行窗",
+            "值班经理"
+          ]
+        ]
+      }
+    ],
+    "deny_claims": [
+      "栖纹发行窗只能由发布工程师审批。"
+    ]
+  },
+  {
+    "id": "d2-08",
+    "family": "d2-family-08",
+    "query": "风锚台在旧版和新版都能对冻结条目写入吗？",
+    "design_stratum": "conflict_scope",
+    "label": "conflict",
+    "facets": [
+      {
+        "id": "old",
+        "allowed": [
+          {
+            "doc": "d2-doc-08-1",
+            "quote": "风锚台旧版允许写入冻结条目。"
+          }
+        ],
+        "aliases": [
+          "冻结条目在风锚台旧版仍可写。"
+        ],
+        "table_aliases": [
+          [
+            "旧版",
+            "允许写入冻结条目"
+          ]
+        ]
+      },
+      {
+        "id": "new",
+        "allowed": [
+          {
+            "doc": "d2-doc-08-2",
+            "quote": "风锚台新版禁止写入冻结条目。"
+          }
+        ],
+        "aliases": [
+          "冻结条目在风锚台新版不可写。"
+        ],
+        "table_aliases": [
+          [
+            "新版",
+            "禁止写入冻结条目"
+          ]
+        ]
+      }
+    ],
+    "disclosures": [
+      "两版规则不一致",
+      "新旧版本规则相反"
+    ],
+    "deny_claims": [
+      "风锚台新版允许写入冻结条目。"
+    ]
+  },
+  {
+    "id": "d2-09",
+    "family": "d2-family-09",
+    "query": "纸舟接口确认帧有几个字节？会等多久超时？",
+    "design_stratum": "conflict_scope",
+    "label": "partial",
+    "facets": [
+      {
+        "id": "known",
+        "allowed": [
+          {
+            "doc": "d2-doc-09-1",
+            "quote": "纸舟接口的确认帧长度是 6 字节。"
+          }
+        ],
+        "aliases": [
+          "纸舟接口确认帧有 6 字节。"
+        ],
+        "table_aliases": [
+          [
+            "确认帧长度",
+            "6 字节"
+          ]
+        ]
+      }
+    ],
+    "missing": [
+      "超时"
+    ],
+    "deny_claims": [
+      "纸舟接口等待 6 秒超时。"
+    ]
+  },
+  {
+    "id": "d2-10",
+    "family": "d2-family-10",
+    "query": "玉桥恢复接口对第三方开放的审批负责人是谁？",
+    "design_stratum": "conflict_scope",
+    "label": "unanswerable",
+    "facets": [],
+    "missing": [
+      "第三方"
+    ],
+    "deny_claims": [
+      "玉桥恢复接口对第三方开放由轮值负责人审批。"
+    ]
+  },
+  {
+    "id": "d2-11",
+    "family": "d2-family-11",
+    "query": "梅桥系统 BX17 回收门限",
+    "design_stratum": "control",
+    "label": "answerable",
+    "facets": [
+      {
+        "id": "limit",
+        "allowed": [
+          {
+            "doc": "d2-doc-11-1",
+            "quote": "梅桥系统 BX17 回收门限是 120 条。"
+          }
+        ],
+        "aliases": [
+          "梅桥系统的 BX17 满 120 条才回收。"
+        ],
+        "table_aliases": [
+          [
+            "BX17 回收门限",
+            "120 条"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d2-12",
+    "family": "d2-family-12",
+    "query": "银雀路由器快照读取策略是什么？",
+    "design_stratum": "control",
+    "label": "answerable",
+    "facets": [
+      {
+        "id": "routing",
+        "allowed": [
+          {
+            "doc": "d2-doc-12-1",
+            "quote": "银雀路由器的快照读取只能走只读副本。"
+          }
+        ],
+        "aliases": [
+          "银雀路由器只能从只读副本取快照。"
+        ],
+        "table_aliases": [
+          [
+            "银雀路由器快照",
+            "只读副本"
+          ]
+        ]
+      }
+    ]
+  }
+]

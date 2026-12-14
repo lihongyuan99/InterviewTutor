@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useParams } from "react-router";
 import {
   Briefcase,
@@ -21,11 +21,12 @@ import {
   type ResumeSuggestion,
 } from "../../lib/api";
 import { goalKeys, useGoal } from "../../lib/goals";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { notifyError, notifySuccess } from "../../lib/toast";
 import { ResumeUploader } from "./ResumeUploader";
 import { ResumePreview } from "./ResumePreview";
 import { GrillPanel } from "./GrillPanel";
+import "./goal-details.css";
 
 type TabKey = "deepdive" | "match" | "suggest";
 
@@ -43,53 +44,48 @@ const CATEGORY_LABEL: Record<string, string> = {
   missing: "缺失项",
 };
 
+const actions = [
+  { id: "deepdive", label: "项目深挖", icon: Crosshair, color: "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-300", description: "从项目和工作经历中提炼面试问题，作答后查看评分与复盘。" },
+  { id: "match", label: "匹配分析", icon: Target, color: "bg-violet-50 text-violet-600 dark:bg-violet-950 dark:text-violet-300", description: "对照目标岗位和公司，看看哪些经历能证明你的能力。" },
+  { id: "suggest", label: "优化建议", icon: Lightbulb, color: "bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-300", description: "检查技术细节、量化成果和表达方式，按优先级修改简历。" },
+] as const;
+
 export function ResumePage() {
-  const { goalId } = useParams<{ goalId: string }>();
-  const { data: goal } = useGoal(goalId);
+  const { goalId = "" } = useParams<{ goalId: string }>();
+  return <GoalResume key={goalId} goalId={goalId} />;
+}
+
+function GoalResume({ goalId }: { goalId: string }) {
+  const { data: goal, isLoading: loadingGoal, isError: goalError } = useGoal(goalId);
   const queryClient = useQueryClient();
-  const [resume, setResume] = useState<Resume | null>(null);
-  const [resumeLoaded, setResumeLoaded] = useState(false);
-
+  const [uploaded, setUploaded] = useState<Resume | null>(null);
+  const [replacing, setReplacing] = useState(false);
+  const existing = useQuery({
+    queryKey: ["goalResume", goalId, goal?.resume_id],
+    queryFn: () => getResume(goal?.resume_id || ""),
+    enabled: Boolean(goal?.resume_id && !uploaded),
+    retry: false,
+  });
+  const resume = uploaded || existing.data;
   const [tab, setTab] = useState<TabKey>("deepdive");
-  const [deepDiveLoading, setDeepDiveLoading] = useState(false);
-  const [matchLoading, setMatchLoading] = useState(false);
-  const [suggestLoading, setSuggestLoading] = useState(false);
-  const [questions, setQuestions] = useState<ProjectQuestionLink[]>([]);
-  const [workQuestions, setWorkQuestions] = useState<ProjectQuestionLink[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [results, setResults] = useState<Awaited<ReturnType<typeof deepDiveResume>>>();
   const [match, setMatch] = useState<ResumeMatch | null>(null);
-  const [suggestions, setSuggestions] = useState<ResumeSuggestion[]>([]);
-
-  // 若当前目标已关联简历，加载它
-  const resumeId = useMemo(() => resume?.resume_id || goal?.resume_id || null, [resume, goal]);
-
-  const loadExisting = async (id: string) => {
-    if (resumeLoaded) return;
-    try {
-      const data = await getResume(id);
-      setResume(data);
-    } catch {
-      // 简历不存在等情况忽略，保持上传区可见
-    } finally {
-      setResumeLoaded(true);
-    }
-  };
-
-  // 首次进入且目标已关联简历时加载
-  if (goal?.resume_id && !resumeLoaded && !resume) {
-    void loadExisting(goal.resume_id);
-  }
-
+  const [suggestions, setSuggestions] = useState<ResumeSuggestion[]>();
+  const questions = results?.project_questions ?? [];
+  const workQuestions = results?.work_questions ?? [];
+  const resumeId = resume?.resume_id;
   const targetRole = goal?.target_role || resume?.target_role || "";
   const targetCompany = goal?.target_companies?.[0] || "";
 
   // 上传解析成功后，把简历关联到当前目标，并刷新 goal 缓存
   const handleParsed = async (parsed: Resume) => {
-    setResume(parsed);
-    setResumeLoaded(true);
-    setQuestions([]);
-    setWorkQuestions([]);
+    setUploaded(parsed);
+    setReplacing(false);
+    setResults(undefined);
     setMatch(null);
-    setSuggestions([]);
+    setSuggestions(undefined);
+    setTab("deepdive");
     if (goalId) {
       try {
         await apiSend(`/tasks/${goalId}`, "PATCH", { resume_id: parsed.resume_id });
@@ -103,141 +99,131 @@ export function ResumePage() {
     }
   };
 
-  const runDeepDive = async () => {
-    if (!resumeId) return;
-    setDeepDiveLoading(true);
-    setTab("deepdive");
+  const runAnalysis = async (key: TabKey) => {
+    if (!resumeId || loading) return;
+    setTab(key);
+    setLoading(true);
     try {
-      const result = await deepDiveResume(resumeId);
-      setQuestions(result.project_questions);
-      setWorkQuestions(result.work_questions);
+      if (key === "deepdive") setResults(await deepDiveResume(resumeId));
+      if (key === "match") setMatch(await matchResume(resumeId, { targetRole, targetCompany }));
+      if (key === "suggest") setSuggestions((await suggestResume(resumeId, { targetRole })).suggestions);
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : "深挖失败");
+      notifyError(error instanceof Error ? error.message : "简历分析失败");
     } finally {
-      setDeepDiveLoading(false);
+      setLoading(false);
     }
   };
 
-  const runMatch = async () => {
-    if (!resumeId) return;
-    setMatchLoading(true);
-    setTab("match");
-    try {
-      const result = await matchResume(resumeId, {
-        targetRole: targetRole || undefined,
-        targetCompany: targetCompany || undefined,
-      });
-      setMatch(result);
-    } catch (error) {
-      notifyError(error instanceof Error ? error.message : "匹配分析失败");
-    } finally {
-      setMatchLoading(false);
-    }
-  };
-
-  const runSuggest = async () => {
-    if (!resumeId) return;
-    setSuggestLoading(true);
-    setTab("suggest");
-    try {
-      const result = await suggestResume(resumeId, { targetRole: targetRole || undefined });
-      setSuggestions(result.suggestions);
-    } catch (error) {
-      notifyError(error instanceof Error ? error.message : "生成建议失败");
-    } finally {
-      setSuggestLoading(false);
-    }
-  };
+  const analysis = { deepdive: results, match, suggest: suggestions };
+  const active = actions.find((action) => action.id === tab)!;
+  const title = [targetRole, targetCompany].filter(Boolean).join(" · ");
+  const showUpload = replacing || !resume;
 
   return (
-    <div className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-4xl px-4 py-6 lg:px-8">
-        <header className="mb-6">
-          <h1 className="flex items-center gap-2 text-xl font-semibold text-gray-900 dark:text-white">
-            <FileText className="h-5 w-5 text-indigo-600" /> 简历分析
-          </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            上传简历后，针对你的项目做面试官视角的深挖拷问、目标公司匹配与优化建议。
-          </p>
+    <div className="goal-detail-screen">
+      <div className="goal-detail-wrap @container">
+        <header className="goal-detail-intro">
+          <div>
+            <h1>简历分析</h1>
+            <p>{title || "结合项目与工作经历，准备面试追问。"}</p>
+          </div>
+          {resume && !replacing && (
+            <button disabled={loading} onClick={() => setReplacing(true)} className="goal-secondary">
+              <RefreshCw size={16} /> 重新上传
+            </button>
+          )}
         </header>
 
-        {/* 上传区 */}
-        {!resume ? (
-          <ResumeUploader
-            targetRole={targetRole || undefined}
-            targetCompanies={goal?.target_companies?.join(",") || undefined}
-            onParsed={(parsed) => void handleParsed(parsed)}
-          />
+        {goalError ? <div className="goal-detail-card text-sm text-red-500" role="alert">无法读取当前目标，请刷新后再试。</div> : loadingGoal || existing.isLoading ? (
+          <div className="goal-detail-card flex items-center gap-2 text-sm" role="status">
+            <Loader2 className="size-4 animate-spin" />正在读取简历…
+          </div>
+        ) : showUpload ? (
+          <div className="grid gap-[var(--detail-gap)] @3xl:grid-cols-[1.3fr_1fr]">
+            <section className="goal-detail-card flex flex-col gap-5">
+              <h2>上传简历</h2>
+              {existing.isError && !uploaded && (
+                <p className="text-sm text-red-500" role="alert">
+                  无法读取已关联的简历。
+                  <button className="cursor-pointer underline" onClick={() => void existing.refetch()}>重新加载</button>
+                </p>
+              )}
+              <ResumeUploader
+                targetRole={targetRole || undefined}
+                targetCompanies={goal?.target_companies?.join(",") || undefined}
+                onParsed={(parsed) => void handleParsed(parsed)}
+                onCancel={replacing ? () => setReplacing(false) : undefined}
+              />
+              <p className="text-xs leading-5 text-[var(--detail-muted)]">
+                上传后会将简历文本发送给已配置的模型解析，并关联到当前面试目标。
+              </p>
+            </section>
+            <section className="goal-detail-card">
+              <h2>从简历到面试</h2>
+              <div className="mt-6 grid gap-6">
+                {actions.map(({ id, label, icon: Icon, color, description }) => (
+                  <div key={id} className="flex items-start gap-3">
+                    <span className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${color}`}><Icon size={20} /></span>
+                    <div>
+                      <h3 className="text-[15px] font-semibold">{label}</h3>
+                      <p className="mt-1.5 text-sm leading-6 text-[var(--detail-muted)]">{description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
         ) : (
-          <>
-            {/* 操作栏 */}
-            <div className="mb-4 flex flex-wrap items-center gap-2">
-              <span className="text-sm font-medium text-gray-700 dark:text-gray-200">
+          <div className="grid items-start gap-[var(--detail-gap)] @4xl:grid-cols-[minmax(0,0.77fr)_minmax(0,1.23fr)]">
+            <section className="goal-detail-card order-2 @4xl:order-1">
+              <h2 className="flex items-center gap-2">
+                <FileText className="size-5 text-[var(--detail-accent)]" />简历内容
+              </h2>
+              <p className="my-3 text-sm text-[var(--detail-muted)]">
                 {resume.name || "简历"} · {resume.projects.length} 个项目 · {resume.skills.length} 项技能
-              </span>
-              <div className="ml-auto flex gap-2">
-                <ActionButton
-                  icon={Crosshair}
-                  label="项目深挖"
-                  loading={deepDiveLoading}
-                  onClick={() => void runDeepDive()}
-                />
-                <ActionButton
-                  icon={Target}
-                  label="匹配分析"
-                  loading={matchLoading}
-                  onClick={() => void runMatch()}
-                />
-                <ActionButton
-                  icon={Lightbulb}
-                  label="优化建议"
-                  loading={suggestLoading}
-                  onClick={() => void runSuggest()}
-                />
-                <button
-                  onClick={() => setResume(null)}
-                  className="flex items-center gap-1.5 rounded-lg border border-gray-200 px-3 py-2 text-sm text-gray-600 hover:bg-gray-50 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
-                >
-                  <RefreshCw className="h-4 w-4" /> 重新上传
+              </p>
+              <ResumePreview resume={resume} />
+            </section>
+            <section className="goal-detail-card order-1 @4xl:order-2">
+              <div className="mb-5 flex gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+                {actions.map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    disabled={loading}
+                    aria-pressed={tab === id}
+                    onClick={() => analysis[id] ? setTab(id) : void runAnalysis(id)}
+                    className={`flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg py-2.5 text-[13px] font-medium disabled:cursor-wait sm:text-sm ${
+                      tab === id ? "bg-[var(--detail-card)] text-[var(--detail-accent)] shadow-sm" : "text-[var(--detail-muted)] hover:text-[var(--detail-accent)]"
+                    }`}
+                  >
+                    <Icon size={16} className="hidden @lg:block" />{label}
+                  </button>
+                ))}
+              </div>
+              {loading ? (
+                <div className="flex justify-center gap-2 py-10 text-sm text-[var(--detail-muted)]" role="status">
+                  <Loader2 className="size-5 animate-spin" />正在分析简历…
+                </div>
+              ) : analysis[tab] ? (
+                <button onClick={() => void runAnalysis(tab)} className="mb-4 ml-auto flex cursor-pointer items-center gap-1 text-sm text-[var(--detail-accent)]">
+                  <RefreshCw size={14} />重新分析
                 </button>
-              </div>
-            </div>
-
-            {/* 分析结果 */}
-            {(questions.length > 0 || match || suggestions.length > 0) && (
-              <div className="mb-4">
-                <nav className="flex gap-1 border-b border-gray-200 dark:border-gray-800">
-                  {questions.length > 0 && (
-                    <TabButton active={tab === "deepdive"} onClick={() => setTab("deepdive")}>
-                      深挖题目（{questions.length}）
-                    </TabButton>
-                  )}
-                  {match && (
-                    <TabButton active={tab === "match"} onClick={() => setTab("match")}>
-                      匹配分析
-                    </TabButton>
-                  )}
-                  {suggestions.length > 0 && (
-                    <TabButton active={tab === "suggest"} onClick={() => setTab("suggest")}>
-                      优化建议（{suggestions.length}）
-                    </TabButton>
-                  )}
-                </nav>
-              </div>
-            )}
-
-            {/* 深挖 */}
-            {tab === "deepdive" && (
-              <div className="space-y-6">
-                {questions.length === 0 && workQuestions.length === 0 && !deepDiveLoading && (
-                  <EmptyHint text="点击「项目深挖」，看看面试官会针对你的项目与实习/工作经历问什么。" />
-                )}
-
+              ) : (
+                <div className="flex flex-col items-center gap-4 px-3 py-7 text-center">
+                  <span className={`rounded-2xl p-4 ${active.color}`}><active.icon size={26} /></span>
+                  <p className="max-w-xs text-sm leading-6 text-[var(--detail-muted)]">{active.description}</p>
+                  <button className="goal-cta" onClick={() => void runAnalysis(tab)}>开始{active.label}</button>
+                </div>
+              )}
+              {tab === "deepdive" && results && !loading && (
+                <div className="space-y-6">
+                  {!questions.length && !workQuestions.length && <EmptyHint text="未找到相关题目。补充项目或工作经历后可以重新上传。" />}
                 {/* 项目经历深挖 */}
                 {questions.length > 0 && (
                   <div>
                     <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-200">
-                      <Crosshair className="h-4 w-4 text-indigo-600" />
+                      <Crosshair className="h-4 w-4 text-blue-600" />
                       项目经历深挖（{questions.length}）
                     </h3>
                     <div className="space-y-3">
@@ -252,7 +238,7 @@ export function ResumePage() {
                 {workQuestions.length > 0 && (
                   <div>
                     <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-gray-800 dark:text-gray-200">
-                      <Briefcase className="h-4 w-4 text-indigo-600" />
+                      <Briefcase className="h-4 w-4 text-blue-600" />
                       实习 / 工作经历深挖（{workQuestions.length}）
                     </h3>
                     <div className="space-y-3">
@@ -266,19 +252,19 @@ export function ResumePage() {
             )}
 
             {/* 匹配 */}
-            {tab === "match" && match && (
+            {tab === "match" && match && !loading && (
               <div className="space-y-4">
                 <div className="rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-gray-500">综合匹配度</p>
+                      <p className="text-sm text-[var(--detail-muted)]">综合匹配度</p>
                       <p className="mt-1 text-3xl font-semibold text-gray-900 dark:text-white">
                         {Math.round(match.overall_score * 100)}%
                       </p>
                     </div>
-                    <div className="text-right text-sm text-gray-500">
-                      <p>目标公司：{match.target_company}</p>
-                      {match.target_role && <p>岗位：{match.target_role}</p>}
+                    <div className="text-right text-sm text-[var(--detail-muted)]">
+                      <p>目标公司 · {match.target_company}</p>
+                      {match.target_role && <p>岗位 · {match.target_role}</p>}
                     </div>
                   </div>
 
@@ -293,7 +279,7 @@ export function ResumePage() {
                           </div>
                           <div className="h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-800">
                             <div
-                              className="h-full rounded-full bg-indigo-500"
+                              className="h-full rounded-full bg-blue-500"
                               style={{ width: `${Math.round(score * 100)}%` }}
                             />
                           </div>
@@ -325,8 +311,9 @@ export function ResumePage() {
             )}
 
             {/* 建议 */}
-            {tab === "suggest" && (
+            {tab === "suggest" && suggestions && !loading && (
               <div className="space-y-3">
+                {suggestions.length === 0 && <EmptyHint text="暂无优化建议。" />}
                 {suggestions.map((s, i) => {
                   const sev = SEVERITY_LABEL[s.severity] || SEVERITY_LABEL.medium;
                   return (
@@ -338,8 +325,8 @@ export function ResumePage() {
                         <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${sev.cls}`}>
                           {sev.text}优先级
                         </span>
-                        <span className="text-xs text-gray-500">{CATEGORY_LABEL[s.category] || s.category}</span>
-                        {s.target && <span className="text-xs text-indigo-600 dark:text-indigo-400">→ {s.target}</span>}
+                        <span className="text-xs text-[var(--detail-muted)]">{CATEGORY_LABEL[s.category] || s.category}</span>
+                        {s.target && <span className="text-xs text-blue-600 dark:text-blue-400">→ {s.target}</span>}
                       </div>
                       <p className="mt-2 text-sm leading-6 text-gray-700 dark:text-gray-300">{s.advice}</p>
                     </div>
@@ -348,53 +335,11 @@ export function ResumePage() {
               </div>
             )}
 
-            {/* 简历预览 */}
-            <div className="mt-6 border-t border-gray-200 pt-6 dark:border-gray-800">
-              <h2 className="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-200">简历内容</h2>
-              <ResumePreview resume={resume} />
-            </div>
-          </>
+            </section>
+          </div>
         )}
       </div>
     </div>
-  );
-}
-
-function ActionButton({
-  icon: Icon,
-  label,
-  loading,
-  onClick,
-}: {
-  icon: typeof Crosshair;
-  label: string;
-  loading: boolean;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      disabled={loading}
-      className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-    >
-      {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Icon className="h-4 w-4" />}
-      {label}
-    </button>
-  );
-}
-
-function TabButton({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      onClick={onClick}
-      className={`border-b-2 px-3 py-2 text-sm font-medium transition ${
-        active
-          ? "border-indigo-600 text-indigo-700 dark:text-indigo-400"
-          : "border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-      }`}
-    >
-      {children}
-    </button>
   );
 }
 
@@ -414,17 +359,17 @@ function QuestionCard({
   return (
     <div className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-700 dark:bg-blue-950 dark:text-blue-300">
           {index + 1}
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-medium text-gray-900 dark:text-white">{q.question}</p>
-          <p className="mt-1 text-xs text-indigo-600 dark:text-indigo-400">
+          <p className="mt-1 text-xs text-blue-600 dark:text-blue-400">
             来自{sourceLabel}「{q.project_name}」
           </p>
           {q.reason && (
             <p className="mt-2 text-sm leading-6 text-gray-600 dark:text-gray-300">
-              <span className="font-medium text-gray-500">为什么问这个：</span>
+              <span className="font-medium text-[var(--detail-muted)]">考察重点　</span>
               {q.reason}
             </p>
           )}

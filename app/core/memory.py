@@ -4,12 +4,19 @@ import os
 import datetime
 import hashlib
 import json
+import logging
 from typing import Dict, Any, List, Optional
 from langchain_core.messages import messages_to_dict, messages_from_dict, BaseMessage
 from langchain_core.messages import HumanMessage, AIMessage
 
 from app.core.models import AgentState
+from app.core.memory_settings import is_memory_enabled
+from app.core.context_usage import usage_from_reply
+from app.core.reply_metrics import ReplyMetrics
+from app.core.search_provenance import SAVED_SEARCH_PROVENANCE, read_search_report
 from app.utils import file_io
+
+logger = logging.getLogger(__name__)
 
 # Paths Configuration
 MEMORY_DIR = "memory/sessions"
@@ -39,6 +46,10 @@ _session_locks_guard = _threading.Lock()
 _session_locks: Dict[str, _threading.RLock] = {}
 _maintenance_lock = _threading.Lock()
 _MAINTAINING_SESSIONS: set[str] = set()
+_PENDING_MAINTENANCE: set[str] = set()
+_profile_lock = _threading.RLock()
+_notes_lock = _threading.RLock()
+JD_PLAN_RECEIPTS_KEY = "_jd_plan_receipts_v1"
 
 
 def _get_session_lock(session_id: str) -> _threading.RLock:
@@ -337,8 +348,8 @@ def _read_daily_note_sections(task_id: str, date: str) -> Dict[str, List[str]]:
 
 def _get_session_path(session_id: str) -> str:
     """Get the absolute path for a session JSON file."""
-    if not session_id:
-        raise ValueError("Session ID cannot be empty")
+    if not session_id or os.path.basename(session_id) != session_id or "\\" in session_id:
+        raise ValueError("Invalid session ID")
     return os.path.join(MEMORY_DIR, f"{session_id}.json")
 
 def _get_note_path(session_id: str, topic: Optional[str] = None) -> str:
@@ -387,14 +398,45 @@ def save_session(state: AgentState, *, index_for_rag: bool = True) -> str:
         "messages": serialized_messages # The Full Log (A)
     }
 
-    # 3. Save Session JSON (Overwrite Mode)
+    # An in-flight reply can carry a stale snapshot. Merge append-only chat
+    # history with the CURRENT summary, metrics and consent cursors under lock.
     json_path = _get_session_path(session_id)
     with _get_session_lock(session_id):
+        try:
+            previous = file_io.load_json(json_path)
+        except FileNotFoundError:
+            previous = {}
+        old = previous.get("messages") or []
+        count = len(serialized_messages)
+        if previous.get("task_id") and previous["task_id"] != session_data["task_id"]:
+            raise ValueError("会话不属于当前面试目标")
+        if len(old) > count:
+            raise ValueError("会话已更新，请刷新后再试")
+        if old and all(
+            a.get("type") == b.get("type")
+            and a.get("data", {}).get("content") == b.get("data", {}).get("content")
+            for a, b in zip(old, serialized_messages)
+        ):
+            serialized_messages[:len(old)] = old
+            for key in ("conversation_summary", "summarized_msg_count", "summary_floor"):
+                if key in previous:
+                    session_data[key] = previous[key]
+
+        # The cursor is both a high-water mark and a durable consent boundary.
+        # Never backfill legacy turns whose consent is unknown after an upgrade.
+        allowed = state.get("_allow_memory") is not False and is_memory_enabled()
+        for key in ("vector_cursor", "profile_cursor"):
+            session_data[key] = int(previous.get(key, len(old))) if allowed else count
         file_io.save_json(session_data, json_path)
 
     # 4. Save Markdown Note (if applicable)
     # Only save note if we are in a concluding state and actually have a note generated
-    if state.get("should_exit") and state.get("summary_output"):
+    # 记忆总开关关闭时停写 AI 自动离场笔记（用户手动笔记不受影响）
+    if (
+        state.get("should_exit")
+        and state.get("summary_output")
+        and allowed and is_memory_enabled()
+    ):
         note_content = state["summary_output"]
 
         # Add metadata header to the note
@@ -411,13 +453,8 @@ topic: {state.get("current_topic", "General")}
         file_io.save_text(full_note, note_path)
 
     # 5. [RAG] Index conversation into vector store (if enabled)
-    if index_for_rag:
-        _index_session_for_rag(
-            session_id=session_id,
-            task_id=state.get("task_id"),
-            messages=serialized_messages,
-            topic=state.get("current_topic", "General")
-        )
+    if index_for_rag and allowed:
+        _index_pending_turns(session_id, state.get("task_id"))
 
     # 6. 任务自动命名：会话累计足够用户消息且标题仍为占位时，异步生成标题回写
     maybe_auto_title_task(state.get("task_id"), serialized_messages)
@@ -442,6 +479,7 @@ def _commit_session_summary(
     expected_prefix_digest: str,
     new_summary: str,
     new_cursor: int,
+    expected_floor: int = 0,
 ) -> bool:
     """Apply a background summary without replacing newer chat messages."""
 
@@ -456,6 +494,8 @@ def _commit_session_summary(
             return False
         if int(current.get("summarized_msg_count", 0) or 0) != expected_cursor:
             return False
+        if current.get("summary_floor", 0) != expected_floor:
+            return False
         if _message_prefix_digest(messages, new_cursor) != expected_prefix_digest:
             return False
         current["conversation_summary"] = new_summary
@@ -465,185 +505,158 @@ def _commit_session_summary(
 
 
 def _update_learning_profile_from_messages(
-    messages: List[BaseMessage],
-    *,
-    user_id: str,
+    messages: List[BaseMessage], *, user_id: str, task_id: str, session_id: str
 ) -> None:
     from app.core import learning_profile, profile_store
 
-    assistant_index = None
-    for index in range(len(messages) - 1, -1, -1):
-        if isinstance(messages[index], AIMessage):
-            assistant_index = index
-            break
-    if assistant_index is None:
+    cards = []
+    for question, answer in zip(messages, messages[1:]):
+        if isinstance(question, HumanMessage) and isinstance(answer, AIMessage):
+            cards.extend(learning_profile.extract_learning_facts(
+                user_text=question.content or "", assistant_text="",
+                source=session_id, task_id=task_id,
+            ))
+    if cards and is_memory_enabled():
+        profile = profile_store.load_profile(user_id)
+        profile_store.save_profile(learning_profile.upsert_cards(profile, cards))
+
+
+def _advance_cursor(session_id: str, key: str, end: int) -> None:
+    path = _get_session_path(session_id)
+    with _get_session_lock(session_id):
+        current = file_io.load_json(path)
+        if int(current.get(key, 0)) < end:
+            current[key] = end
+            file_io.save_json(current, path)
+
+
+def _pending_turns(session_id: str, key: str):
+    raw = file_io.load_json(_get_session_path(session_id))
+    messages = raw["messages"]
+    end = len(messages)
+    if end and messages[-1].get("type") == "human":
+        end -= 1
+    # Legacy transcripts lack consent cursors. Only process turns appended
+    # after save_session establishes the first explicit boundary.
+    start = int(raw.get(key, end))
+    return raw, start, end, messages[start:end]
+
+
+def _index_pending_turns(session_id: str, task_id: Optional[str]) -> None:
+    if not task_id or not is_memory_enabled():
         return
+    from app.core.vector_store import task_index_lock
 
-    user_text = ""
-    for index in range(assistant_index - 1, -1, -1):
-        if isinstance(messages[index], HumanMessage):
-            user_text = messages[index].content or ""
-            break
-    assistant_text = messages[assistant_index].content or ""
-    cards = learning_profile.extract_learning_facts(
-        user_text=user_text,
-        assistant_text=assistant_text,
-        source=user_id,
-    )
-    if not cards:
-        return
-    profile = profile_store.load_profile(user_id)
-    profile = learning_profile.upsert_cards(profile, cards)
-    profile_store.save_profile(profile)
+    # Acquire locks in the same order as clear: goal first, then session.
+    # Never hold the session write lock during an embedding call.
+    with task_index_lock(task_id):
+        raw, start, end, messages = _pending_turns(session_id, "vector_cursor")
+        if raw.get("task_id") != task_id:
+            return
+        if messages and _index_session_for_rag(
+            session_id=session_id, task_id=task_id, messages=messages,
+            topic=raw.get("topic", "General"), start_index=start,
+        ):
+            _advance_cursor(session_id, "vector_cursor", end)
 
 
-def run_session_maintenance(
-    session_id: str,
-    *,
-    user_id: str = "local_user",
-) -> bool:
-    """Compress, index and profile a saved reply outside the response path."""
+def _maintain_once(session_id: str, user_id: str) -> bool:
+    from app.core import context_rag
 
+    raw = file_io.load_json(_get_session_path(session_id))
+    serialized = raw["messages"]
+    cursor = int(raw.get("summarized_msg_count") or 0)
+    floor = int(raw.get("summary_floor") or 0)
+    state = {
+        "messages": messages_from_dict(serialized),
+        "task_id": raw.get("task_id"),
+        "session_id": session_id,
+        "current_topic": raw.get("topic", "General"),
+        "conversation_summary": raw.get("conversation_summary") or "",
+        "summarized_msg_count": max(cursor, floor),
+    }
+    # A failed maintenance model must not block indexing or user fact extraction.
+    ok = True
+    try:
+        summary, end = context_rag.manage_memory(state)
+        if summary and end > max(cursor, floor):
+            _commit_session_summary(
+                session_id, expected_cursor=cursor, expected_floor=floor,
+                expected_prefix_digest=_message_prefix_digest(serialized, end),
+                new_summary=summary, new_cursor=end,
+            )
+    except Exception:
+        logger.exception("会话摘要维护失败")
+        ok = False
+
+    if is_memory_enabled():
+        try:
+            with _profile_lock:
+                latest, _, end, pending = _pending_turns(session_id, "profile_cursor")
+                if pending:
+                    _update_learning_profile_from_messages(
+                        messages_from_dict(pending), user_id=user_id,
+                        task_id=latest.get("task_id"), session_id=session_id,
+                    )
+                    _advance_cursor(session_id, "profile_cursor", end)
+        except Exception:
+            logger.exception("学习画像维护失败")
+            ok = False
+        _index_pending_turns(session_id, raw.get("task_id"))
+    return ok
+
+
+def run_session_maintenance(session_id: str, *, user_id: str = "local_user") -> bool:
+    """Coalesce overlapping jobs without losing a turn arriving during indexing."""
     with _maintenance_lock:
         if session_id in _MAINTAINING_SESSIONS:
+            _PENDING_MAINTENANCE.add(session_id)
             return False
         _MAINTAINING_SESSIONS.add(session_id)
 
-    try:
-        path = _get_session_path(session_id)
+    while True:
         try:
-            raw = file_io.load_json(path)
-        except (FileNotFoundError, TypeError, ValueError):
-            return False
-
-        serialized_messages = raw.get("messages")
-        if not isinstance(serialized_messages, list):
-            return False
-        messages = messages_from_dict(serialized_messages)
-        expected_cursor = int(raw.get("summarized_msg_count", 0) or 0)
-        state = {
-            "messages": messages,
-            "task_id": raw.get("task_id"),
-            "session_id": raw.get("session_id", session_id),
-            "current_topic": raw.get("topic", "General"),
-            "conversation_summary": raw.get("conversation_summary") or "",
-            "summarized_msg_count": expected_cursor,
-        }
-
-        from app.core import context_rag
-
-        new_summary, new_cursor = context_rag.manage_memory(state)
-        if new_cursor > expected_cursor and new_summary != state["conversation_summary"]:
-            prefix_digest = _message_prefix_digest(serialized_messages, new_cursor)
-            if _commit_session_summary(
-                session_id,
-                expected_cursor=expected_cursor,
-                expected_prefix_digest=prefix_digest,
-                new_summary=new_summary or "",
-                new_cursor=new_cursor,
-            ):
-                print(
-                    f"🧠 Memory Compressed! New summary length: {len(new_summary or '')}, "
-                    f"Cursor: {new_cursor}"
-                )
-
-        # Reload so indexing never misses messages appended while compression ran.
-        try:
-            latest = file_io.load_json(path)
-        except (FileNotFoundError, TypeError, ValueError):
-            return False
-        latest_serialized = latest.get("messages")
-        if not isinstance(latest_serialized, list):
-            return False
-        _index_session_for_rag(
-            session_id=latest.get("session_id", session_id),
-            task_id=latest.get("task_id"),
-            messages=latest_serialized,
-            topic=latest.get("topic", "General"),
-        )
-        _update_learning_profile_from_messages(
-            messages_from_dict(latest_serialized),
-            user_id=user_id,
-        )
-        return True
-    except Exception as exc:
-        print(f"⚠️ 会话后台维护失败（{session_id}）：{exc}")
-        return False
-    finally:
+            ok = _maintain_once(session_id, user_id)
+        except Exception:
+            logger.exception("会话后台维护失败")
+            ok = False
         with _maintenance_lock:
-            _MAINTAINING_SESSIONS.discard(session_id)
+            if session_id not in _PENDING_MAINTENANCE:
+                _MAINTAINING_SESSIONS.discard(session_id)
+                return ok
+            _PENDING_MAINTENANCE.discard(session_id)
 
 
 def _index_session_for_rag(
-    session_id: str,
-    task_id: Optional[str],
-    messages: List[Dict[str, Any]],
-    topic: str = "General"
-):
-    """
-    Index session messages into vector store for RAG retrieval.
+    session_id: str, task_id: Optional[str], messages: List[Dict[str, Any]],
+    topic: str = "General", *, start_index: int = 0,
+) -> bool:
+    """Keep original message positions so repeated maintenance is idempotent."""
+    from app.core.config import settings
 
-    This is a non-blocking operation that gracefully handles errors.
-    Set RAG_ENABLED=False to disable this feature.
+    if not settings.RAG_ENABLED or not is_memory_enabled() or not task_id or not messages:
+        return False
 
-    Args:
-        session_id: Session identifier
-        task_id: Task identifier for vector store isolation
-        messages: Serialized message list
-        topic: Conversation topic
-    """
-    # Check if RAG is enabled via config
-    try:
-        from app.core.config import settings
-        if not settings.RAG_ENABLED:
-            return
-    except ImportError:
-        return
+    from app.core.vector_store import index_session
 
-    if not task_id or not messages:
-        return
+    simple = []
+    for message in messages:
+        role = {"human": "user", "ai": "assistant"}.get(message.get("type"))
+        content = message.get("content", message.get("data", {}).get("content"))
+        if isinstance(content, list):
+            content = "".join(
+                str(c.get("text", "")) if isinstance(c, dict) else str(c) for c in content
+            )
+        simple.append({"role": role, "content": content or ""} if role else {})
+    return index_session(
+        session_id=session_id, task_id=task_id, messages=simple,
+        topic=topic, start_index=start_index,
+    )
 
-    try:
-        from app.core.vector_store import index_session
 
-        # Convert serialized messages to simple format.
-        # messages_to_dict 输出为 {type, data: {content}} 嵌套结构，
-        # 需从 data.content 取内容（兼容扁平格式）。
-        simple_messages = []
-        for msg in messages:
-            if not isinstance(msg, dict):
-                continue
-            msg_type = msg.get("type", "")
-            content = msg.get("content")
-            if content is None and isinstance(msg.get("data"), dict):
-                content = msg["data"].get("content")
-            if isinstance(content, list):
-                # 多模态/分块内容，仅拼接文本块
-                content = "".join(
-                    str(c.get("text", "")) if isinstance(c, dict) else str(c)
-                    for c in content
-                )
-            content = content or ""
-            if msg_type == "human":
-                simple_messages.append({"role": "user", "content": content})
-            elif msg_type == "ai":
-                simple_messages.append({"role": "assistant", "content": content})
-
-        # Index into vector store
-        index_session(
-            session_id=session_id,
-            task_id=task_id,
-            messages=simple_messages,
-            topic=topic
-        )
-
-    except ImportError as e:
-        # RAG dependencies not installed, skip silently
-        print(f"[RAG] Vector store not available: {e}")
-    except Exception as e:
-        # Don't fail the save operation if RAG indexing fails
-        print(f"[RAG] Failed to index session: {e}")
-
+# ============================================================
+# 自动命名
+# ============================================================
 
 def _count_user_messages(messages: List[Dict[str, Any]]) -> int:
     """统计序列化消息里的用户消息数。
@@ -866,12 +879,16 @@ def get_session_messages(session_id: str) -> Optional[Dict[str, Any]]:
         if not isinstance(reply_metrics, dict):
             reply_metrics = None
 
+        provenance = read_search_report(additional_kwargs.get(SAVED_SEARCH_PROVENANCE)) if role == "assistant" else None
+        measured_context = usage_from_reply(msg) if role == "assistant" else None
         normalized.append({
             "message_id": f"{session_id}-{index}",
             "role": role,
             "content": content,
             "timestamp": ts,
             "metrics": reply_metrics,
+            "web_search": provenance.model_dump() if provenance and provenance.sources else None,
+            "context_usage": measured_context.model_dump() if measured_context else None,
         })
 
     resolved_session_id = data.get("session_id", session_id)
@@ -899,16 +916,7 @@ def attach_reply_metrics(session_id: str, metrics: Dict[str, Any]) -> bool:
         if not isinstance(messages, list):
             return False
 
-        normalized_metrics = {
-            key: max(0, int(metrics.get(key, 0) or 0))
-            for key in (
-                "elapsed_ms",
-                "input_tokens",
-                "output_tokens",
-                "total_tokens",
-                "llm_calls",
-            )
-        }
+        normalized_metrics = ReplyMetrics.model_validate(metrics).model_dump(exclude_unset=True)
         for raw_message in reversed(messages):
             if not isinstance(raw_message, dict) or raw_message.get("type") != "ai":
                 continue
@@ -974,7 +982,7 @@ def _resolve_task_note_updated_at(plan_path: str, note_path: str) -> str:
     return max(plan_ts, note_ts)
 
 def get_task_plan_data(task_id: str) -> Dict[str, Any]:
-    return _load_task_plan(task_id)
+    return _public_plan_fields(_load_task_plan(task_id))
 
 def has_task_plan(task_id: str) -> bool:
     plan = _load_task_plan(task_id)
@@ -996,64 +1004,76 @@ def has_task_plan(task_id: str) -> bool:
     return False
 
 
+def _without_notes(plan: Dict[str, Any]) -> Dict[str, Any]:
+    """Strip old note mirrors from plans and embedded proposals, not from chat turns."""
+    data = {key: value for key, value in plan.items() if key not in ("userNotes", "content")}
+    for key in ("draft_plan", "_plan_session"):
+        if isinstance(data.get(key), dict):
+            data[key] = _without_notes(data[key])
+    return data
+
+
+def _public_plan_fields(plan: Dict[str, Any]) -> Dict[str, Any]:
+    result = _without_notes(plan)
+    result.pop(JD_PLAN_RECEIPTS_KEY, None)
+    return result
+
+
 def get_task_note(task_id: str) -> Dict[str, Any]:
-    note_path = _get_task_note_path(task_id)
-    plan_path = _get_task_plan_path(task_id)
-    plan_data = _load_task_plan(task_id)
-    plan_data.pop("nextSteps", None)
-
-    # 优先从 task_note.txt 文件读取用户笔记内容
-    # 这样用户的个人笔记不会被计划数据覆盖
-    content = ""
-    if os.path.exists(note_path):
-        content = file_io.load_text(note_path)
-    elif "userNotes" in plan_data:
-        content = plan_data.get("userNotes") or ""
-
-    response = {
-        "task_id": task_id,
-        "content": content,
-        "userNotes": content,
-        "updated_at": _resolve_task_note_updated_at(plan_path, note_path),
-    }
-    response.update(plan_data)
-    response["task_id"] = task_id
-    return response
+    with _notes_lock:
+        note_path = _get_task_note_path(task_id)
+        data = _load_task_plan(task_id)
+        # A deliberately empty Markdown file takes precedence over any legacy mirror.
+        content = (file_io.load_text(note_path) if os.path.isfile(note_path)
+                   else data.get("userNotes", data.get("content")) or "")
+        return {
+            **_public_plan_fields(data),
+            "task_id": task_id,
+            "content": content,
+            "userNotes": content,
+            "updated_at": _resolve_task_note_updated_at(_get_task_plan_path(task_id), note_path),
+        }
 
 
 def save_task_note(task_id: str, content: str) -> Dict[str, Any]:
-    note_path = _get_task_note_path(task_id)
-    plan_path = _get_task_plan_path(task_id)
-    plan_data = _load_task_plan(task_id)
+    with _notes_lock:
+        file_io.save_text(content, _get_task_note_path(task_id))
+        # The Markdown file is the single writer for personal notes.
+        data = _load_task_plan(task_id)
+        cleaned = _without_notes(data)
+        if cleaned != data:
+            file_io.save_json(cleaned, _get_task_plan_path(task_id))
+        return get_task_note(task_id)
 
-    plan_data["task_id"] = task_id
-    plan_data["userNotes"] = content
-    plan_data.pop("nextSteps", None)
-    file_io.save_text(content, note_path)
-    file_io.save_json(plan_data, plan_path)
-    title = plan_data.get("taskTitle")
-    icon = plan_data.get("taskIcon")
-    if title or icon:
-        update_task(task_id, title=title, icon=icon)
-    return get_task_note(task_id)
+
+def delete_task_note(task_id: str) -> bool:
+    """Delete personal text without deleting steps, checklist or active draft."""
+    with _notes_lock:
+        data = _load_task_plan(task_id)
+        cleaned = _without_notes(data)
+        if cleaned != data:
+            file_io.save_json(cleaned, _get_task_plan_path(task_id))
+        try:
+            os.remove(_get_task_note_path(task_id))
+        except FileNotFoundError:
+            return cleaned != data
+        return True
 
 
 def save_task_plan(task_id: str, plan: Dict[str, Any]) -> Dict[str, Any]:
-    note_path = _get_task_note_path(task_id)
-    plan_path = _get_task_plan_path(task_id)
-    plan_data = _load_task_plan(task_id)
-
-    plan_data.update(plan)
-    plan_data["task_id"] = task_id
-    plan_data.pop("nextSteps", None)
-    if "userNotes" in plan_data:
-        file_io.save_text(plan_data.get("userNotes") or "", note_path)
-    file_io.save_json(plan_data, plan_path)
-    title = plan_data.get("taskTitle")
-    icon = plan_data.get("taskIcon")
-    if title or icon:
-        update_task(task_id, title=title, icon=icon)
-    return get_task_note(task_id)
+    with _notes_lock:
+        current = _load_task_plan(task_id)
+        note_path = _get_task_note_path(task_id)
+        legacy = current.get("userNotes", current.get("content"))
+        if legacy and not os.path.exists(note_path):
+            file_io.save_text(legacy, note_path)
+        current.update({key: val for key, val in plan.items() if key != JD_PLAN_RECEIPTS_KEY})
+        current["task_id"] = task_id
+        current.pop("nextSteps", None)
+        file_io.save_json(_without_notes(current), _get_task_plan_path(task_id))
+        if plan.get("taskTitle") or plan.get("taskIcon"):
+            update_task(task_id, title=plan.get("taskTitle"), icon=plan.get("taskIcon"))
+        return get_task_note(task_id)
 
 
 def list_task_timeline(task_id: str) -> List[Dict[str, Any]]:

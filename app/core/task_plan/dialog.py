@@ -412,6 +412,9 @@ async def handle_plan_chat(
     conversation_summary: str = "",
     history_messages: Optional[List[Any]] = None,
     seed_user_message: Optional[str] = None,
+    session_id: str = "",
+    summarized_msg_count: int = 0,
+    allow_memory: Optional[bool] = None,
 ) -> Dict[str, Any]:
     _t0 = time.perf_counter()
     session = _normalize_plan_session(plan_session)
@@ -712,13 +715,16 @@ async def handle_plan_chat(
 
             plan_query = ""
             messages_for_plan = list(history_messages or [])
-            if user_message:
+            last = messages_for_plan[-1] if messages_for_plan else None
+            if user_message and not (isinstance(last, HumanMessage) and last.content == user_message):
                 messages_for_plan.append(HumanMessage(content=user_message))
             plan_state = {
                 "messages": messages_for_plan,
                 "conversation_summary": conversation_summary or "",
+                "summarized_msg_count": summarized_msg_count if conversation_summary else 0,
+                "_allow_memory": allow_memory,
                 "task_id": task_id,
-                "session_id": "",
+                "session_id": session_id,
             }
             from app.core.task_plan.generator import generate_task_plan_from_state, _get_chat_model
 

@@ -1,9 +1,18 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowRight, Building2, CalendarDays, Target, UserRound } from "lucide-react";
-import { apiSend } from "../../lib/api";
-import { goalKeys, rememberActiveGoal, type ExperienceLevel, type GoalTask } from "../../lib/goals";
+import { ArrowRight, BriefcaseBusiness, Building2, CalendarDays, ChartNoAxesColumn, Loader2, Target } from "lucide-react";
+import { upsertTask } from "../../lib/tasks-api";
+import { goalKeys, rememberActiveGoal, type ExperienceLevel } from "../../lib/goals";
+
+import flight from "../../../demo/assets/flight.webp";
+import "./goal-details.css";
+
+const levels = [
+  { id: "beginner", title: "入门", description: "正在建立知识框架" },
+  { id: "intermediate", title: "进阶", description: "已有项目实战经验" },
+  { id: "advanced", title: "资深", description: "准备高阶系统设计" },
+] as const;
 
 function makeGoalId() {
   return `task_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
@@ -20,6 +29,7 @@ export function GoalCreatePage() {
   const [saving, setSaving] = useState(false);
 
   const createGoal = async () => {
+    if (saving) return;
     const targetRole = role.trim();
     if (!targetRole) {
       setError("请先填写目标岗位");
@@ -28,11 +38,11 @@ export function GoalCreatePage() {
     setSaving(true);
     setError("");
     try {
-      const goal = await apiSend<GoalTask>("/tasks", "POST", {
+      const goal = await upsertTask({
         task_id: makeGoalId(),
         kind: "interview_goal",
         target_role: targetRole,
-        target_companies: companies.split(/[，,]/).map((item) => item.trim()).filter(Boolean),
+        target_companies: companies.split(/[，,、]/).map((item) => item.trim()).filter(Boolean),
         interview_date: interviewDate || null,
         experience_level: level || null,
         icon: "🎯",
@@ -50,87 +60,125 @@ export function GoalCreatePage() {
   };
 
   return (
-    <div className="h-full overflow-y-auto bg-[#f7f7f8] px-5 py-10 dark:bg-gray-950">
-      <div className="mx-auto max-w-2xl">
-        <div className="mb-8">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-600 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-300">
-            <Target className="h-3.5 w-3.5 text-indigo-600" /> 新建面试目标
+    <div className="goal-detail-screen">
+      <div className="goal-detail-wrap" style={{ maxWidth: 920 }}>
+        <header className="goal-create-banner">
+          <img src={flight} alt="" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#285fe5] dark:text-blue-300">
+            <Target size={17} /> 新建面试目标
           </div>
-          <h1 className="text-3xl font-semibold tracking-tight text-gray-950 dark:text-white">你准备什么岗位的面试？</h1>
-          <p className="mt-2 text-sm leading-6 text-gray-500 dark:text-gray-400">
-            先建立一个持续目标，后续的学习、训练、计划和复习都会归入这里。
+          <h1>你的目标岗位是？</h1>
+          <p className="text-sm text-[#4c5f7c] dark:text-blue-100">
+            为这个岗位单独管理学习计划、刷题进度和面试报告。
           </p>
-        </div>
+        </header>
 
-        <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
-          <label className="block">
-            <span className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-gray-200">
-              <UserRound className="h-4 w-4 text-gray-400" /> 目标岗位 <span className="text-indigo-600">*</span>
-            </span>
-            <input
-              autoFocus
-              value={role}
-              onChange={(event) => setRole(event.target.value)}
-              placeholder="例如：AI Agent 应用工程师"
-              className="workspace-input"
-              onKeyDown={(event) => {
-                if (event.key === "Enter") void createGoal();
-              }}
-            />
-          </label>
+        <form
+          className="goal-detail-card @container"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void createGoal();
+          }}
+        >
+          <div className="space-y-5 @2xl:p-2">
+            <div>
+              <label className="block">
+                <span className="goal-field-title">
+                  <BriefcaseBusiness /> 目标岗位 <span className="text-[var(--detail-accent)]">*</span>
+                </span>
+                <input
+                  autoFocus
+                  aria-required
+                  value={role}
+                  onChange={(event) => {
+                    setRole(event.target.value);
+                    setError("");
+                  }}
+                  placeholder="例如：AI Agent 应用工程师"
+                  className="workspace-input"
+                />
+              </label>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {["AI Agent 应用工程师", "大模型算法工程师", "AI 平台工程师"].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => {
+                      setRole(preset);
+                      setError("");
+                    }}
+                    className="cursor-pointer rounded-md bg-[var(--detail-soft)] px-2.5 py-1 text-xs text-[var(--detail-accent)] hover:underline"
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-          <div className="mt-5 grid gap-5 sm:grid-cols-2">
-            <label className="block">
-              <span className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-gray-200">
-                <Building2 className="h-4 w-4 text-gray-400" /> 目标公司
-              </span>
-              <input
-                value={companies}
-                onChange={(event) => setCompanies(event.target.value)}
-                placeholder="字节、阿里（可选）"
-                className="workspace-input"
-              />
-            </label>
-            <label className="block">
-              <span className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-800 dark:text-gray-200">
-                <CalendarDays className="h-4 w-4 text-gray-400" /> 面试日期
-              </span>
-              <input
-                type="date"
-                value={interviewDate}
-                onChange={(event) => setInterviewDate(event.target.value)}
-                className="workspace-input"
-              />
-            </label>
+            <div className="grid gap-5 @lg:grid-cols-2">
+              <label className="min-w-0">
+                <span className="goal-field-title"><Building2 /> 目标公司</span>
+                <input
+                  value={companies}
+                  onChange={(event) => setCompanies(event.target.value)}
+                  placeholder="选填，多家公司用逗号分隔"
+                  className="workspace-input"
+                />
+              </label>
+              <label className="min-w-0">
+                <span className="goal-field-title"><CalendarDays /> 面试日期</span>
+                <input
+                  type="date"
+                  value={interviewDate}
+                  onChange={(event) => setInterviewDate(event.target.value)}
+                  className="workspace-input"
+                />
+              </label>
+            </div>
+
+            <fieldset>
+              <legend className="goal-field-title">
+                <ChartNoAxesColumn /> 当前水平
+                <button
+                  type="button"
+                  onClick={() => setLevel("")}
+                  disabled={!level}
+                  className="cursor-pointer text-xs font-normal text-[var(--detail-accent)] hover:underline disabled:cursor-default disabled:text-[var(--detail-muted)] disabled:no-underline"
+                >
+                  稍后补充
+                </button>
+              </legend>
+              <div className="grid gap-2.5 @xl:grid-cols-3">
+                {levels.map((option) => (
+                  <label className="goal-level" key={option.id}>
+                    <input
+                      type="radio"
+                      name="experience"
+                      value={option.id}
+                      checked={level === option.id}
+                      onChange={() => setLevel(option.id)}
+                      className="size-4 shrink-0 accent-[#3168f6]"
+                    />
+                    <span className="flex flex-wrap items-center gap-x-3 gap-y-1 @xl:flex-col @xl:items-start">
+                      <span className="text-sm font-semibold">{option.title}</span>
+                      <span className="text-xs font-normal text-[var(--detail-muted)]">{option.description}</span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+
+            {error && <div role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-950/30 dark:text-red-300">{error}</div>}
+
+            <footer className="flex flex-col-reverse gap-4 border-t border-[var(--detail-line)] pt-5 @lg:flex-row @lg:items-center @lg:justify-between">
+              <p className="text-xs leading-5 text-[var(--detail-muted)]">创建后可生成计划、做能力诊断或直接提问。创建目标不会调用模型。</p>
+              <button type="submit" disabled={saving} className="goal-cta shrink-0">
+                {saving ? "正在创建…" : "创建面试目标"}
+                {saving ? <Loader2 className="size-4 animate-spin" /> : <ArrowRight size={16} />}
+              </button>
+            </footer>
           </div>
-
-          <label className="mt-5 block">
-            <span className="mb-2 block text-sm font-medium text-gray-800 dark:text-gray-200">当前水平</span>
-            <select
-              value={level}
-              onChange={(event) => setLevel(event.target.value as ExperienceLevel | "")}
-              className="workspace-input"
-            >
-              <option value="">稍后补充</option>
-              <option value="beginner">入门：正在建立知识框架</option>
-              <option value="intermediate">进阶：已有项目经验</option>
-              <option value="advanced">资深：准备高阶与系统设计</option>
-            </select>
-          </label>
-
-          {error && <div className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-950/30 dark:text-red-300">{error}</div>}
-
-          <button
-            type="button"
-            disabled={saving}
-            onClick={() => void createGoal()}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            {saving ? "正在创建…" : "创建面试目标"}
-            {!saving && <ArrowRight className="h-4 w-4" />}
-          </button>
-          <p className="mt-3 text-center text-xs text-gray-400">创建后由你选择生成计划、能力诊断或直接提问，不会自动调用模型。</p>
-        </div>
+        </form>
       </div>
     </div>
   );

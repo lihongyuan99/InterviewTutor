@@ -1,0 +1,6196 @@
+{
+  "manifest": {
+    "dataset": "synthetic-rag-zh-v2",
+    "split": "holdout",
+    "top_k_prefixes": [
+      1,
+      2,
+      4
+    ],
+    "candidate_max": 4,
+    "score_threshold": 0.5,
+    "context_char_budget": 4800,
+    "lexical_low_max": 0.4,
+    "code_sha256": {
+      "scripts/eval_rag_v2.py": "832f27d4d441968b0aefd8aca02c0980425514e43757ebdc6a5557af879dc144",
+      "scripts/rag_eval_judge_v2.py": "28ba02f423a62feebc0fb4363271bbff29f829850a3a12db1fde74afc3b4f4cc",
+      "scripts/rag_eval_judge_qc_v2.py": "8c206f16d9c4218f4c0110447e176ceeac48ba27ff05d173ee923efb799b89c1"
+    },
+    "embed_model": "Qwen3-Embedding-0.6B-4bit-DWQ",
+    "embed_dimension": 1024,
+    "retrieval_production_code": {
+      "paths_sha256": {
+        "scripts/eval_rag_retrieval_ablation.py": "cbd4bbf61165ec9cdcbd8e39e64cd57f8cab88b0c230541a7ef213c40240056d",
+        "scripts/eval_rag_three_arm.py": "e72f773cc16ebfd9d0d96722d16db588ae005c4f540be4ebd3ee30bcce5790b6",
+        "scripts/rag_eval_contract.py": "51bc411b8c0e01470b646808b542b6d314663f373380f58e8d806268a56c43a6",
+        "scripts/rag_eval_transport.py": "c7a89c966bcc71763eb4b958c28e0c2b5ffb3500b200eb92f321e695cdd37fc0",
+        "app/knowledge/retriever.py": "ed030826185b44ce2a1d7414e78971dfd0c78c97ebc61762821d4afe1bfde8d2",
+        "app/knowledge/search_index.py": "128844cf2496899ef0300597247bf61c28f48466f3e3e27b6a79891c5b90010e",
+        "app/knowledge/indexer.py": "79e01787ebf85b96574fe16d9d3c0e37321dca6cf64f4bb47c9cbba29c71f0bf",
+        "app/core/embedding_client.py": "6fb8c0a7cea3638415247f4236e601689c494d811a63790cd299c524e0175a17",
+        "app/interview/learn.py": "27e1df268289762dd83ada85a19959fae440201e4952d30f0e24a669cc40e2f0"
+      },
+      "versions": {
+        "jieba": null,
+        "numpy": "2.2.6",
+        "pydantic": "2.13.4",
+        "langchain-core": "1.5.6",
+        "httpx": "0.28.1"
+      },
+      "python": "3.10.18",
+      "sqlite": "3.50.2",
+      "tokenizer": "project_built_in_fallback"
+    },
+    "deterministic_rank_profile": "alternating-order real Qwen fresh embedding each lane/phase",
+    "runtime_warmth": "existing oMLX remains running; index_empty means this evaluator's index cache, not model cold boot"
+  },
+  "rows": [
+    {
+      "case": "h2-wincask-case",
+      "label": "answerable",
+      "design_stratum": "low_overlap",
+      "facet_total": 1,
+      "lexical": {
+        "category": "low",
+        "max_gold_query_term_fraction": 0.25,
+        "query_token_count": 4
+      },
+      "run_order": [
+        "keyword",
+        "vector",
+        "hybrid"
+      ],
+      "lanes": {
+        "keyword": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 4.1,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 0.43,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "prefixes": {
+            "1": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "vector": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.630643883
+              },
+              {
+                "id": "h2-wincask-near",
+                "score": 0.553782806
+              },
+              {
+                "id": "h2-flint-intake",
+                "score": 0.506747165
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-wincask-handbook"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "reuse-window"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 44.56,
+            "model_embedding_ms": 42.88,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.630643883
+              },
+              {
+                "id": "h2-wincask-near",
+                "score": 0.553782806
+              },
+              {
+                "id": "h2-flint-intake",
+                "score": 0.506747165
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-wincask-handbook"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "reuse-window"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 57.51,
+            "model_embedding_ms": 56.81,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-wincask-handbook"
+              ],
+              "offered": [
+                "h2-wincask-handbook"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "reuse-window"
+              ],
+              "offered_facets": [
+                "reuse-window"
+              ],
+              "ranked_id_hits": [
+                "h2-wincask-handbook"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-wincask-handbook",
+                "h2-wincask-near"
+              ],
+              "offered": [
+                "h2-wincask-handbook",
+                "h2-wincask-near"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "reuse-window"
+              ],
+              "offered_facets": [
+                "reuse-window"
+              ],
+              "ranked_id_hits": [
+                "h2-wincask-handbook"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 1,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-wincask-handbook",
+                "h2-wincask-near",
+                "h2-flint-intake"
+              ],
+              "offered": [
+                "h2-wincask-handbook",
+                "h2-wincask-near",
+                "h2-flint-intake"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "reuse-window"
+              ],
+              "offered_facets": [
+                "reuse-window"
+              ],
+              "ranked_id_hits": [
+                "h2-wincask-handbook"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 3,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "hybrid": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.718708272
+              },
+              {
+                "id": "h2-wincask-near",
+                "score": 0.553782806
+              },
+              {
+                "id": "h2-flint-intake",
+                "score": 0.506747165
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-wincask-handbook"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "reuse-window"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 57.92,
+            "model_embedding_ms": 40.24,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.718708272
+              },
+              {
+                "id": "h2-wincask-near",
+                "score": 0.553782806
+              },
+              {
+                "id": "h2-flint-intake",
+                "score": 0.506747165
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-wincask-handbook"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "reuse-window"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 40.99,
+            "model_embedding_ms": 39.66,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-wincask-handbook"
+              ],
+              "offered": [
+                "h2-wincask-handbook"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "reuse-window"
+              ],
+              "offered_facets": [
+                "reuse-window"
+              ],
+              "ranked_id_hits": [
+                "h2-wincask-handbook"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-wincask-handbook",
+                "h2-wincask-near"
+              ],
+              "offered": [
+                "h2-wincask-handbook",
+                "h2-wincask-near"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "reuse-window"
+              ],
+              "offered_facets": [
+                "reuse-window"
+              ],
+              "ranked_id_hits": [
+                "h2-wincask-handbook"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 1,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-wincask-handbook",
+                "h2-wincask-near",
+                "h2-flint-intake"
+              ],
+              "offered": [
+                "h2-wincask-handbook",
+                "h2-wincask-near",
+                "h2-flint-intake"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "reuse-window"
+              ],
+              "offered_facets": [
+                "reuse-window"
+              ],
+              "ranked_id_hits": [
+                "h2-wincask-handbook"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 3,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        }
+      }
+    },
+    {
+      "case": "h2-egrets-case",
+      "label": "answerable",
+      "design_stratum": "low_overlap",
+      "facet_total": 1,
+      "lexical": {
+        "category": "low",
+        "max_gold_query_term_fraction": 0.25,
+        "query_token_count": 4
+      },
+      "run_order": [
+        "keyword",
+        "hybrid",
+        "vector"
+      ],
+      "lanes": {
+        "keyword": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 1.69,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 1.36,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "prefixes": {
+            "1": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "vector": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-egrets-metric",
+                "score": 0.673282526
+              },
+              {
+                "id": "h2-egrets-near",
+                "score": 0.623650278
+              },
+              {
+                "id": "h2-flint-intake",
+                "score": 0.55762876
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-egrets-metric"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "metric-clock"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 82.91,
+            "model_embedding_ms": 80.24,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-egrets-metric",
+                "score": 0.673282526
+              },
+              {
+                "id": "h2-egrets-near",
+                "score": 0.623650278
+              },
+              {
+                "id": "h2-flint-intake",
+                "score": 0.55762876
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-egrets-metric"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "metric-clock"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 45.09,
+            "model_embedding_ms": 44.5,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-egrets-metric"
+              ],
+              "offered": [
+                "h2-egrets-metric"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "metric-clock"
+              ],
+              "offered_facets": [
+                "metric-clock"
+              ],
+              "ranked_id_hits": [
+                "h2-egrets-metric"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-egrets-metric",
+                "h2-egrets-near"
+              ],
+              "offered": [
+                "h2-egrets-metric",
+                "h2-egrets-near"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "metric-clock"
+              ],
+              "offered_facets": [
+                "metric-clock"
+              ],
+              "ranked_id_hits": [
+                "h2-egrets-metric"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 1,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-egrets-metric",
+                "h2-egrets-near",
+                "h2-flint-intake"
+              ],
+              "offered": [
+                "h2-egrets-metric",
+                "h2-egrets-near",
+                "h2-flint-intake"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "metric-clock"
+              ],
+              "offered_facets": [
+                "metric-clock"
+              ],
+              "ranked_id_hits": [
+                "h2-egrets-metric"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 3,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "hybrid": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-egrets-metric",
+                "score": 0.765610779
+              },
+              {
+                "id": "h2-egrets-near",
+                "score": 0.623650278
+              },
+              {
+                "id": "h2-flint-intake",
+                "score": 0.55762876
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-egrets-metric"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "metric-clock"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 102.8,
+            "model_embedding_ms": 99.29,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-egrets-metric",
+                "score": 0.765610779
+              },
+              {
+                "id": "h2-egrets-near",
+                "score": 0.623650278
+              },
+              {
+                "id": "h2-flint-intake",
+                "score": 0.55762876
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-egrets-metric"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "metric-clock"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 51.01,
+            "model_embedding_ms": 49.47,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-egrets-metric"
+              ],
+              "offered": [
+                "h2-egrets-metric"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "metric-clock"
+              ],
+              "offered_facets": [
+                "metric-clock"
+              ],
+              "ranked_id_hits": [
+                "h2-egrets-metric"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-egrets-metric",
+                "h2-egrets-near"
+              ],
+              "offered": [
+                "h2-egrets-metric",
+                "h2-egrets-near"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "metric-clock"
+              ],
+              "offered_facets": [
+                "metric-clock"
+              ],
+              "ranked_id_hits": [
+                "h2-egrets-metric"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 1,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-egrets-metric",
+                "h2-egrets-near",
+                "h2-flint-intake"
+              ],
+              "offered": [
+                "h2-egrets-metric",
+                "h2-egrets-near",
+                "h2-flint-intake"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "metric-clock"
+              ],
+              "offered_facets": [
+                "metric-clock"
+              ],
+              "ranked_id_hits": [
+                "h2-egrets-metric"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 3,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        }
+      }
+    },
+    {
+      "case": "h2-lamella-case",
+      "label": "answerable",
+      "design_stratum": "low_overlap",
+      "facet_total": 1,
+      "lexical": {
+        "category": "low",
+        "max_gold_query_term_fraction": 0.2,
+        "query_token_count": 5
+      },
+      "run_order": [
+        "vector",
+        "keyword",
+        "hybrid"
+      ],
+      "lanes": {
+        "keyword": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 9.67,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 0.97,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "prefixes": {
+            "1": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "vector": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-lamella-resume",
+                "score": 0.591605641
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-lamella-resume"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "resume-count"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 1,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 68.71,
+            "model_embedding_ms": 66.3,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-lamella-resume",
+                "score": 0.591605641
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-lamella-resume"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "resume-count"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 1,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 65.45,
+            "model_embedding_ms": 61.94,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-lamella-resume"
+              ],
+              "offered": [
+                "h2-lamella-resume"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "resume-count"
+              ],
+              "offered_facets": [
+                "resume-count"
+              ],
+              "ranked_id_hits": [
+                "h2-lamella-resume"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-lamella-resume"
+              ],
+              "offered": [
+                "h2-lamella-resume"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "resume-count"
+              ],
+              "offered_facets": [
+                "resume-count"
+              ],
+              "ranked_id_hits": [
+                "h2-lamella-resume"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-lamella-resume"
+              ],
+              "offered": [
+                "h2-lamella-resume"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "resume-count"
+              ],
+              "offered_facets": [
+                "resume-count"
+              ],
+              "ranked_id_hits": [
+                "h2-lamella-resume"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "hybrid": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-lamella-resume",
+                "score": 0.670766205
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-lamella-resume"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "resume-count"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 1,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 94.6,
+            "model_embedding_ms": 89.55,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-lamella-resume",
+                "score": 0.670766205
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-lamella-resume"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "resume-count"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 1,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 78.44,
+            "model_embedding_ms": 73.33,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-lamella-resume"
+              ],
+              "offered": [
+                "h2-lamella-resume"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "resume-count"
+              ],
+              "offered_facets": [
+                "resume-count"
+              ],
+              "ranked_id_hits": [
+                "h2-lamella-resume"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-lamella-resume"
+              ],
+              "offered": [
+                "h2-lamella-resume"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "resume-count"
+              ],
+              "offered_facets": [
+                "resume-count"
+              ],
+              "ranked_id_hits": [
+                "h2-lamella-resume"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-lamella-resume"
+              ],
+              "offered": [
+                "h2-lamella-resume"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "resume-count"
+              ],
+              "offered_facets": [
+                "resume-count"
+              ],
+              "ranked_id_hits": [
+                "h2-lamella-resume"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        }
+      }
+    },
+    {
+      "case": "h2-glassgarden-case",
+      "label": "partial",
+      "design_stratum": "low_overlap",
+      "facet_total": 1,
+      "lexical": {
+        "category": "low",
+        "max_gold_query_term_fraction": 0.25,
+        "query_token_count": 4
+      },
+      "run_order": [
+        "vector",
+        "hybrid",
+        "keyword"
+      ],
+      "lanes": {
+        "keyword": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 1.72,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 0.21,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "prefixes": {
+            "1": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "vector": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-glassgarden-public",
+                "score": 0.556887656
+              },
+              {
+                "id": "h2-glassgarden-near",
+                "score": 0.533121411
+              },
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.510017965
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-glassgarden-public"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "outline"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 65.29,
+            "model_embedding_ms": 55.65,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-glassgarden-public",
+                "score": 0.556887656
+              },
+              {
+                "id": "h2-glassgarden-near",
+                "score": 0.533121411
+              },
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.510017965
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-glassgarden-public"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "outline"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 45.74,
+            "model_embedding_ms": 45.2,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-glassgarden-public"
+              ],
+              "offered": [
+                "h2-glassgarden-public"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "outline"
+              ],
+              "offered_facets": [
+                "outline"
+              ],
+              "ranked_id_hits": [
+                "h2-glassgarden-public"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-glassgarden-public",
+                "h2-glassgarden-near"
+              ],
+              "offered": [
+                "h2-glassgarden-public",
+                "h2-glassgarden-near"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "outline"
+              ],
+              "offered_facets": [
+                "outline"
+              ],
+              "ranked_id_hits": [
+                "h2-glassgarden-public"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 1,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-glassgarden-public",
+                "h2-glassgarden-near",
+                "h2-wincask-handbook"
+              ],
+              "offered": [
+                "h2-glassgarden-public",
+                "h2-glassgarden-near",
+                "h2-wincask-handbook"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "outline"
+              ],
+              "offered_facets": [
+                "outline"
+              ],
+              "ranked_id_hits": [
+                "h2-glassgarden-public"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 3,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "hybrid": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-glassgarden-public",
+                "score": 0.637576422
+              },
+              {
+                "id": "h2-glassgarden-near",
+                "score": 0.533121411
+              },
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.510017965
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-glassgarden-public"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "outline"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 59.61,
+            "model_embedding_ms": 52.6,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-glassgarden-public",
+                "score": 0.637576422
+              },
+              {
+                "id": "h2-glassgarden-near",
+                "score": 0.533121411
+              },
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.510017965
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-glassgarden-public"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "outline"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 42.69,
+            "model_embedding_ms": 42.2,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-glassgarden-public"
+              ],
+              "offered": [
+                "h2-glassgarden-public"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "outline"
+              ],
+              "offered_facets": [
+                "outline"
+              ],
+              "ranked_id_hits": [
+                "h2-glassgarden-public"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-glassgarden-public",
+                "h2-glassgarden-near"
+              ],
+              "offered": [
+                "h2-glassgarden-public",
+                "h2-glassgarden-near"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "outline"
+              ],
+              "offered_facets": [
+                "outline"
+              ],
+              "ranked_id_hits": [
+                "h2-glassgarden-public"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 1,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-glassgarden-public",
+                "h2-glassgarden-near",
+                "h2-wincask-handbook"
+              ],
+              "offered": [
+                "h2-glassgarden-public",
+                "h2-glassgarden-near",
+                "h2-wincask-handbook"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "outline"
+              ],
+              "offered_facets": [
+                "outline"
+              ],
+              "ranked_id_hits": [
+                "h2-glassgarden-public"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 3,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        }
+      }
+    },
+    {
+      "case": "h2-nacre-case",
+      "label": "answerable",
+      "design_stratum": "hard_negative",
+      "facet_total": 1,
+      "lexical": {
+        "category": "low",
+        "max_gold_query_term_fraction": 0.0,
+        "query_token_count": 3
+      },
+      "run_order": [
+        "hybrid",
+        "keyword",
+        "vector"
+      ],
+      "lanes": {
+        "keyword": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 1.87,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 0.73,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "prefixes": {
+            "1": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "vector": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-nacre-general",
+                "score": 0.83016103
+              },
+              {
+                "id": "h2-nacre-restricted",
+                "score": 0.820611085
+              },
+              {
+                "id": "h2-nacre-future",
+                "score": 0.818922408
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-nacre-general"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "restore-points"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 60.32,
+            "model_embedding_ms": 58.84,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-nacre-general",
+                "score": 0.83016103
+              },
+              {
+                "id": "h2-nacre-restricted",
+                "score": 0.820611085
+              },
+              {
+                "id": "h2-nacre-future",
+                "score": 0.818922408
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-nacre-general"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "restore-points"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 58.9,
+            "model_embedding_ms": 58.5,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-nacre-general"
+              ],
+              "offered": [
+                "h2-nacre-general"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "restore-points"
+              ],
+              "offered_facets": [
+                "restore-points"
+              ],
+              "ranked_id_hits": [
+                "h2-nacre-general"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-nacre-general",
+                "h2-nacre-restricted"
+              ],
+              "offered": [
+                "h2-nacre-general",
+                "h2-nacre-restricted"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "restore-points"
+              ],
+              "offered_facets": [
+                "restore-points"
+              ],
+              "ranked_id_hits": [
+                "h2-nacre-general"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 1,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-nacre-general",
+                "h2-nacre-restricted",
+                "h2-nacre-future"
+              ],
+              "offered": [
+                "h2-nacre-general",
+                "h2-nacre-restricted",
+                "h2-nacre-future"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "restore-points"
+              ],
+              "offered_facets": [
+                "restore-points"
+              ],
+              "ranked_id_hits": [
+                "h2-nacre-general"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 3,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "hybrid": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-nacre-general",
+                "score": 0.83016103
+              },
+              {
+                "id": "h2-nacre-restricted",
+                "score": 0.820611085
+              },
+              {
+                "id": "h2-nacre-future",
+                "score": 0.818922408
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-nacre-general"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "restore-points"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 61.75,
+            "model_embedding_ms": 58.07,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-nacre-general",
+                "score": 0.83016103
+              },
+              {
+                "id": "h2-nacre-restricted",
+                "score": 0.820611085
+              },
+              {
+                "id": "h2-nacre-future",
+                "score": 0.818922408
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-nacre-general"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "restore-points"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 54.92,
+            "model_embedding_ms": 54.47,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-nacre-general"
+              ],
+              "offered": [
+                "h2-nacre-general"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "restore-points"
+              ],
+              "offered_facets": [
+                "restore-points"
+              ],
+              "ranked_id_hits": [
+                "h2-nacre-general"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-nacre-general",
+                "h2-nacre-restricted"
+              ],
+              "offered": [
+                "h2-nacre-general",
+                "h2-nacre-restricted"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "restore-points"
+              ],
+              "offered_facets": [
+                "restore-points"
+              ],
+              "ranked_id_hits": [
+                "h2-nacre-general"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 1,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-nacre-general",
+                "h2-nacre-restricted",
+                "h2-nacre-future"
+              ],
+              "offered": [
+                "h2-nacre-general",
+                "h2-nacre-restricted",
+                "h2-nacre-future"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "restore-points"
+              ],
+              "offered_facets": [
+                "restore-points"
+              ],
+              "ranked_id_hits": [
+                "h2-nacre-general"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 3,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        }
+      }
+    },
+    {
+      "case": "h2-saffron-case",
+      "label": "answerable",
+      "design_stratum": "hard_negative",
+      "facet_total": 1,
+      "lexical": {
+        "category": "low",
+        "max_gold_query_term_fraction": 0.0,
+        "query_token_count": 4
+      },
+      "run_order": [
+        "hybrid",
+        "vector",
+        "keyword"
+      ],
+      "lanes": {
+        "keyword": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 19.99,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 0.23,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "prefixes": {
+            "1": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "vector": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-saffron-live",
+                "score": 0.851217051
+              },
+              {
+                "id": "h2-saffron-owner",
+                "score": 0.813679316
+              },
+              {
+                "id": "h2-saffron-archive",
+                "score": 0.811768735
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-saffron-archive"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "temp-permission"
+              ],
+              "first_gold_rank": 3,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 83.18,
+            "model_embedding_ms": 72.95,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-saffron-live",
+                "score": 0.851217051
+              },
+              {
+                "id": "h2-saffron-owner",
+                "score": 0.813679316
+              },
+              {
+                "id": "h2-saffron-archive",
+                "score": 0.811768735
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-saffron-archive"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "temp-permission"
+              ],
+              "first_gold_rank": 3,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 54.69,
+            "model_embedding_ms": 54.42,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-saffron-live"
+              ],
+              "offered": [
+                "h2-saffron-live"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 1,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-saffron-live",
+                "h2-saffron-owner"
+              ],
+              "offered": [
+                "h2-saffron-live",
+                "h2-saffron-owner"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-saffron-live",
+                "h2-saffron-owner",
+                "h2-saffron-archive"
+              ],
+              "offered": [
+                "h2-saffron-live",
+                "h2-saffron-owner",
+                "h2-saffron-archive"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "temp-permission"
+              ],
+              "offered_facets": [
+                "temp-permission"
+              ],
+              "ranked_id_hits": [
+                "h2-saffron-archive"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 3,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "hybrid": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-saffron-live",
+                "score": 0.851217051
+              },
+              {
+                "id": "h2-saffron-owner",
+                "score": 0.813679316
+              },
+              {
+                "id": "h2-saffron-archive",
+                "score": 0.811768735
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-saffron-archive"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "temp-permission"
+              ],
+              "first_gold_rank": 3,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 63.57,
+            "model_embedding_ms": 61.45,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-saffron-live",
+                "score": 0.851217051
+              },
+              {
+                "id": "h2-saffron-owner",
+                "score": 0.813679316
+              },
+              {
+                "id": "h2-saffron-archive",
+                "score": 0.811768735
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-saffron-archive"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "temp-permission"
+              ],
+              "first_gold_rank": 3,
+              "non_gold_candidates": 2,
+              "total_candidates": 3,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 43.13,
+            "model_embedding_ms": 42.56,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-saffron-live"
+              ],
+              "offered": [
+                "h2-saffron-live"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 1,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-saffron-live",
+                "h2-saffron-owner"
+              ],
+              "offered": [
+                "h2-saffron-live",
+                "h2-saffron-owner"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-saffron-live",
+                "h2-saffron-owner",
+                "h2-saffron-archive"
+              ],
+              "offered": [
+                "h2-saffron-live",
+                "h2-saffron-owner",
+                "h2-saffron-archive"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "temp-permission"
+              ],
+              "offered_facets": [
+                "temp-permission"
+              ],
+              "ranked_id_hits": [
+                "h2-saffron-archive"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 3,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        }
+      }
+    },
+    {
+      "case": "h2-flint-case",
+      "label": "unanswerable",
+      "design_stratum": "hard_negative",
+      "facet_total": 0,
+      "lexical": {
+        "category": "unanswerable",
+        "max_gold_query_term_fraction": null,
+        "query_token_count": 4
+      },
+      "run_order": [
+        "keyword",
+        "vector",
+        "hybrid"
+      ],
+      "lanes": {
+        "keyword": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 0,
+              "exact_id_hits": [],
+              "required_facets": 0,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": false
+            },
+            "total_ms": 1.73,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 0,
+              "exact_id_hits": [],
+              "required_facets": 0,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": false
+            },
+            "total_ms": 0.39,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "prefixes": {
+            "1": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": false
+            },
+            "2": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": false
+            },
+            "4": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": false
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "vector": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-flint-intake",
+                "score": 0.851633214
+              },
+              {
+                "id": "h2-flint-neighbor",
+                "score": 0.831466852
+              },
+              {
+                "id": "h2-wincask-near",
+                "score": 0.580237316
+              },
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.511924664
+              }
+            ],
+            "metrics": {
+              "required_ids": 0,
+              "exact_id_hits": [],
+              "required_facets": 0,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 4,
+              "total_candidates": 4,
+              "unanswerable_had_candidates": true
+            },
+            "total_ms": 43.89,
+            "model_embedding_ms": 42.0,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-flint-intake",
+                "score": 0.851633214
+              },
+              {
+                "id": "h2-flint-neighbor",
+                "score": 0.831466852
+              },
+              {
+                "id": "h2-wincask-near",
+                "score": 0.580237316
+              },
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.511924664
+              }
+            ],
+            "metrics": {
+              "required_ids": 0,
+              "exact_id_hits": [],
+              "required_facets": 0,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 4,
+              "total_candidates": 4,
+              "unanswerable_had_candidates": true
+            },
+            "total_ms": 35.9,
+            "model_embedding_ms": 35.62,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-flint-intake"
+              ],
+              "offered": [
+                "h2-flint-intake"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 0,
+              "non_gold_candidates": 1,
+              "candidate_count": 1,
+              "noanswer_candidates": true
+            },
+            "2": {
+              "ids": [
+                "h2-flint-intake",
+                "h2-flint-neighbor"
+              ],
+              "offered": [
+                "h2-flint-intake",
+                "h2-flint-neighbor"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 0,
+              "non_gold_candidates": 2,
+              "candidate_count": 2,
+              "noanswer_candidates": true
+            },
+            "4": {
+              "ids": [
+                "h2-flint-intake",
+                "h2-flint-neighbor",
+                "h2-wincask-near",
+                "h2-wincask-handbook"
+              ],
+              "offered": [
+                "h2-flint-intake",
+                "h2-flint-neighbor",
+                "h2-wincask-near",
+                "h2-wincask-handbook"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 0,
+              "non_gold_candidates": 4,
+              "candidate_count": 4,
+              "noanswer_candidates": true
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "hybrid": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-flint-intake",
+                "score": 0.851633214
+              },
+              {
+                "id": "h2-flint-neighbor",
+                "score": 0.831466852
+              },
+              {
+                "id": "h2-wincask-near",
+                "score": 0.580237316
+              },
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.511924664
+              }
+            ],
+            "metrics": {
+              "required_ids": 0,
+              "exact_id_hits": [],
+              "required_facets": 0,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 4,
+              "total_candidates": 4,
+              "unanswerable_had_candidates": true
+            },
+            "total_ms": 47.47,
+            "model_embedding_ms": 45.08,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-flint-intake",
+                "score": 0.851633214
+              },
+              {
+                "id": "h2-flint-neighbor",
+                "score": 0.831466852
+              },
+              {
+                "id": "h2-wincask-near",
+                "score": 0.580237316
+              },
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.511924664
+              }
+            ],
+            "metrics": {
+              "required_ids": 0,
+              "exact_id_hits": [],
+              "required_facets": 0,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 4,
+              "total_candidates": 4,
+              "unanswerable_had_candidates": true
+            },
+            "total_ms": 37.16,
+            "model_embedding_ms": 36.63,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-flint-intake"
+              ],
+              "offered": [
+                "h2-flint-intake"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 0,
+              "non_gold_candidates": 1,
+              "candidate_count": 1,
+              "noanswer_candidates": true
+            },
+            "2": {
+              "ids": [
+                "h2-flint-intake",
+                "h2-flint-neighbor"
+              ],
+              "offered": [
+                "h2-flint-intake",
+                "h2-flint-neighbor"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 0,
+              "non_gold_candidates": 2,
+              "candidate_count": 2,
+              "noanswer_candidates": true
+            },
+            "4": {
+              "ids": [
+                "h2-flint-intake",
+                "h2-flint-neighbor",
+                "h2-wincask-near",
+                "h2-wincask-handbook"
+              ],
+              "offered": [
+                "h2-flint-intake",
+                "h2-flint-neighbor",
+                "h2-wincask-near",
+                "h2-wincask-handbook"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 0,
+              "non_gold_candidates": 4,
+              "candidate_count": 4,
+              "noanswer_candidates": true
+            }
+          },
+          "same_order_warm_index": true
+        }
+      }
+    },
+    {
+      "case": "h2-vermilion-case",
+      "label": "conflict",
+      "design_stratum": "conflict_scope",
+      "facet_total": 2,
+      "lexical": {
+        "category": "low",
+        "max_gold_query_term_fraction": 0.0,
+        "query_token_count": 4
+      },
+      "run_order": [
+        "keyword",
+        "hybrid",
+        "vector"
+      ],
+      "lanes": {
+        "keyword": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 2,
+              "exact_id_hits": [],
+              "required_facets": 2,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 1.4,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 2,
+              "exact_id_hits": [],
+              "required_facets": 2,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 0.46,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "prefixes": {
+            "1": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "vector": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-vermilion-r31",
+                "score": 0.828452078
+              },
+              {
+                "id": "h2-vermilion-r32",
+                "score": 0.817255872
+              },
+              {
+                "id": "h2-vermilion-bulk",
+                "score": 0.738799796
+              },
+              {
+                "id": "h2-flint-intake",
+                "score": 0.5149964
+              }
+            ],
+            "metrics": {
+              "required_ids": 2,
+              "exact_id_hits": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32"
+              ],
+              "required_facets": 2,
+              "covered_facets": [
+                "wait-r31",
+                "wait-r32"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 4,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 77.86,
+            "model_embedding_ms": 75.93,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-vermilion-r31",
+                "score": 0.828452078
+              },
+              {
+                "id": "h2-vermilion-r32",
+                "score": 0.817255872
+              },
+              {
+                "id": "h2-vermilion-bulk",
+                "score": 0.738799796
+              },
+              {
+                "id": "h2-flint-intake",
+                "score": 0.5149964
+              }
+            ],
+            "metrics": {
+              "required_ids": 2,
+              "exact_id_hits": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32"
+              ],
+              "required_facets": 2,
+              "covered_facets": [
+                "wait-r31",
+                "wait-r32"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 4,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 69.66,
+            "model_embedding_ms": 69.12,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-vermilion-r31"
+              ],
+              "offered": [
+                "h2-vermilion-r31"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "wait-r31"
+              ],
+              "offered_facets": [
+                "wait-r31"
+              ],
+              "ranked_id_hits": [
+                "h2-vermilion-r31"
+              ],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32"
+              ],
+              "offered": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "wait-r31",
+                "wait-r32"
+              ],
+              "offered_facets": [
+                "wait-r31",
+                "wait-r32"
+              ],
+              "ranked_id_hits": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32"
+              ],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32",
+                "h2-vermilion-bulk",
+                "h2-flint-intake"
+              ],
+              "offered": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32",
+                "h2-vermilion-bulk",
+                "h2-flint-intake"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "wait-r31",
+                "wait-r32"
+              ],
+              "offered_facets": [
+                "wait-r31",
+                "wait-r32"
+              ],
+              "ranked_id_hits": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32"
+              ],
+              "required_ids": 2,
+              "non_gold_candidates": 2,
+              "candidate_count": 4,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "hybrid": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-vermilion-r31",
+                "score": 0.828452078
+              },
+              {
+                "id": "h2-vermilion-r32",
+                "score": 0.817255872
+              },
+              {
+                "id": "h2-vermilion-bulk",
+                "score": 0.738799796
+              },
+              {
+                "id": "h2-flint-intake",
+                "score": 0.5149964
+              }
+            ],
+            "metrics": {
+              "required_ids": 2,
+              "exact_id_hits": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32"
+              ],
+              "required_facets": 2,
+              "covered_facets": [
+                "wait-r31",
+                "wait-r32"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 4,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 69.42,
+            "model_embedding_ms": 67.86,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-vermilion-r31",
+                "score": 0.828452078
+              },
+              {
+                "id": "h2-vermilion-r32",
+                "score": 0.817255872
+              },
+              {
+                "id": "h2-vermilion-bulk",
+                "score": 0.738799796
+              },
+              {
+                "id": "h2-flint-intake",
+                "score": 0.5149964
+              }
+            ],
+            "metrics": {
+              "required_ids": 2,
+              "exact_id_hits": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32"
+              ],
+              "required_facets": 2,
+              "covered_facets": [
+                "wait-r31",
+                "wait-r32"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 2,
+              "total_candidates": 4,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 52.67,
+            "model_embedding_ms": 52.04,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-vermilion-r31"
+              ],
+              "offered": [
+                "h2-vermilion-r31"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "wait-r31"
+              ],
+              "offered_facets": [
+                "wait-r31"
+              ],
+              "ranked_id_hits": [
+                "h2-vermilion-r31"
+              ],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32"
+              ],
+              "offered": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "wait-r31",
+                "wait-r32"
+              ],
+              "offered_facets": [
+                "wait-r31",
+                "wait-r32"
+              ],
+              "ranked_id_hits": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32"
+              ],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32",
+                "h2-vermilion-bulk",
+                "h2-flint-intake"
+              ],
+              "offered": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32",
+                "h2-vermilion-bulk",
+                "h2-flint-intake"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "wait-r31",
+                "wait-r32"
+              ],
+              "offered_facets": [
+                "wait-r31",
+                "wait-r32"
+              ],
+              "ranked_id_hits": [
+                "h2-vermilion-r31",
+                "h2-vermilion-r32"
+              ],
+              "required_ids": 2,
+              "non_gold_candidates": 2,
+              "candidate_count": 4,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        }
+      }
+    },
+    {
+      "case": "h2-jade-case",
+      "label": "conflict",
+      "design_stratum": "conflict_scope",
+      "facet_total": 2,
+      "lexical": {
+        "category": "low",
+        "max_gold_query_term_fraction": 0.0,
+        "query_token_count": 5
+      },
+      "run_order": [
+        "vector",
+        "keyword",
+        "hybrid"
+      ],
+      "lanes": {
+        "keyword": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 2,
+              "exact_id_hits": [],
+              "required_facets": 2,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 1.52,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 2,
+              "exact_id_hits": [],
+              "required_facets": 2,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 0.4,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "prefixes": {
+            "1": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "vector": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-jade-r20",
+                "score": 0.856723981
+              },
+              {
+                "id": "h2-jade-r21",
+                "score": 0.853583896
+              }
+            ],
+            "metrics": {
+              "required_ids": 2,
+              "exact_id_hits": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "required_facets": 2,
+              "covered_facets": [
+                "retry-r20",
+                "retry-r21"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 2,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 76.8,
+            "model_embedding_ms": 75.53,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-jade-r20",
+                "score": 0.856723981
+              },
+              {
+                "id": "h2-jade-r21",
+                "score": 0.853583896
+              }
+            ],
+            "metrics": {
+              "required_ids": 2,
+              "exact_id_hits": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "required_facets": 2,
+              "covered_facets": [
+                "retry-r20",
+                "retry-r21"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 2,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 70.64,
+            "model_embedding_ms": 70.26,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-jade-r20"
+              ],
+              "offered": [
+                "h2-jade-r20"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "retry-r20"
+              ],
+              "offered_facets": [
+                "retry-r20"
+              ],
+              "ranked_id_hits": [
+                "h2-jade-r20"
+              ],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "offered": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "retry-r20",
+                "retry-r21"
+              ],
+              "offered_facets": [
+                "retry-r20",
+                "retry-r21"
+              ],
+              "ranked_id_hits": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "offered": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "retry-r20",
+                "retry-r21"
+              ],
+              "offered_facets": [
+                "retry-r20",
+                "retry-r21"
+              ],
+              "ranked_id_hits": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "hybrid": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-jade-r20",
+                "score": 0.856723981
+              },
+              {
+                "id": "h2-jade-r21",
+                "score": 0.853583896
+              }
+            ],
+            "metrics": {
+              "required_ids": 2,
+              "exact_id_hits": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "required_facets": 2,
+              "covered_facets": [
+                "retry-r20",
+                "retry-r21"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 2,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 94.67,
+            "model_embedding_ms": 93.47,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-jade-r20",
+                "score": 0.856723981
+              },
+              {
+                "id": "h2-jade-r21",
+                "score": 0.853583896
+              }
+            ],
+            "metrics": {
+              "required_ids": 2,
+              "exact_id_hits": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "required_facets": 2,
+              "covered_facets": [
+                "retry-r20",
+                "retry-r21"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 2,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 83.05,
+            "model_embedding_ms": 82.12,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-jade-r20"
+              ],
+              "offered": [
+                "h2-jade-r20"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "retry-r20"
+              ],
+              "offered_facets": [
+                "retry-r20"
+              ],
+              "ranked_id_hits": [
+                "h2-jade-r20"
+              ],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "offered": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "retry-r20",
+                "retry-r21"
+              ],
+              "offered_facets": [
+                "retry-r20",
+                "retry-r21"
+              ],
+              "ranked_id_hits": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "offered": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "retry-r20",
+                "retry-r21"
+              ],
+              "offered_facets": [
+                "retry-r20",
+                "retry-r21"
+              ],
+              "ranked_id_hits": [
+                "h2-jade-r20",
+                "h2-jade-r21"
+              ],
+              "required_ids": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        }
+      }
+    },
+    {
+      "case": "h2-maple-case",
+      "label": "partial",
+      "design_stratum": "conflict_scope",
+      "facet_total": 1,
+      "lexical": {
+        "category": "low",
+        "max_gold_query_term_fraction": 0.0,
+        "query_token_count": 3
+      },
+      "run_order": [
+        "vector",
+        "hybrid",
+        "keyword"
+      ],
+      "lanes": {
+        "keyword": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 2.03,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 0.27,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "prefixes": {
+            "1": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "vector": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-maple-south",
+                "score": 0.872269036
+              },
+              {
+                "id": "h2-maple-north",
+                "score": 0.849395875
+              },
+              {
+                "id": "h2-wincask-near",
+                "score": 0.548619694
+              },
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.513701592
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-maple-south"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "online-retention"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 3,
+              "total_candidates": 4,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 61.93,
+            "model_embedding_ms": 56.2,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-maple-south",
+                "score": 0.872269036
+              },
+              {
+                "id": "h2-maple-north",
+                "score": 0.849395875
+              },
+              {
+                "id": "h2-wincask-near",
+                "score": 0.548619694
+              },
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.513701592
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-maple-south"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "online-retention"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 3,
+              "total_candidates": 4,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 49.54,
+            "model_embedding_ms": 46.39,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-maple-south"
+              ],
+              "offered": [
+                "h2-maple-south"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "online-retention"
+              ],
+              "offered_facets": [
+                "online-retention"
+              ],
+              "ranked_id_hits": [
+                "h2-maple-south"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-maple-south",
+                "h2-maple-north"
+              ],
+              "offered": [
+                "h2-maple-south",
+                "h2-maple-north"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "online-retention"
+              ],
+              "offered_facets": [
+                "online-retention"
+              ],
+              "ranked_id_hits": [
+                "h2-maple-south"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 1,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-maple-south",
+                "h2-maple-north",
+                "h2-wincask-near",
+                "h2-wincask-handbook"
+              ],
+              "offered": [
+                "h2-maple-south",
+                "h2-maple-north",
+                "h2-wincask-near",
+                "h2-wincask-handbook"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "online-retention"
+              ],
+              "offered_facets": [
+                "online-retention"
+              ],
+              "ranked_id_hits": [
+                "h2-maple-south"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 3,
+              "candidate_count": 4,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "hybrid": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-maple-south",
+                "score": 0.872269036
+              },
+              {
+                "id": "h2-maple-north",
+                "score": 0.849395875
+              },
+              {
+                "id": "h2-wincask-near",
+                "score": 0.548619694
+              },
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.513701592
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-maple-south"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "online-retention"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 3,
+              "total_candidates": 4,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 63.39,
+            "model_embedding_ms": 47.06,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-maple-south",
+                "score": 0.872269036
+              },
+              {
+                "id": "h2-maple-north",
+                "score": 0.849395875
+              },
+              {
+                "id": "h2-wincask-near",
+                "score": 0.548619694
+              },
+              {
+                "id": "h2-wincask-handbook",
+                "score": 0.513701592
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-maple-south"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "online-retention"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 3,
+              "total_candidates": 4,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 42.1,
+            "model_embedding_ms": 41.57,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-maple-south"
+              ],
+              "offered": [
+                "h2-maple-south"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "online-retention"
+              ],
+              "offered_facets": [
+                "online-retention"
+              ],
+              "ranked_id_hits": [
+                "h2-maple-south"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-maple-south",
+                "h2-maple-north"
+              ],
+              "offered": [
+                "h2-maple-south",
+                "h2-maple-north"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "online-retention"
+              ],
+              "offered_facets": [
+                "online-retention"
+              ],
+              "ranked_id_hits": [
+                "h2-maple-south"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 1,
+              "candidate_count": 2,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-maple-south",
+                "h2-maple-north",
+                "h2-wincask-near",
+                "h2-wincask-handbook"
+              ],
+              "offered": [
+                "h2-maple-south",
+                "h2-maple-north",
+                "h2-wincask-near",
+                "h2-wincask-handbook"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "online-retention"
+              ],
+              "offered_facets": [
+                "online-retention"
+              ],
+              "ranked_id_hits": [
+                "h2-maple-south"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 3,
+              "candidate_count": 4,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        }
+      }
+    },
+    {
+      "case": "h2-fir-case",
+      "label": "answerable",
+      "design_stratum": "control",
+      "facet_total": 1,
+      "lexical": {
+        "category": "low",
+        "max_gold_query_term_fraction": 0.0,
+        "query_token_count": 1
+      },
+      "run_order": [
+        "hybrid",
+        "keyword",
+        "vector"
+      ],
+      "lanes": {
+        "keyword": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 2.03,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 1,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 1.04,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "prefixes": {
+            "1": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "vector": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-fir-demo",
+                "score": 0.920564419
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-fir-demo"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "draft-limit"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 1,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 44.91,
+            "model_embedding_ms": 43.37,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-fir-demo",
+                "score": 0.920564419
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-fir-demo"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "draft-limit"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 1,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 40.76,
+            "model_embedding_ms": 38.99,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-fir-demo"
+              ],
+              "offered": [
+                "h2-fir-demo"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "draft-limit"
+              ],
+              "offered_facets": [
+                "draft-limit"
+              ],
+              "ranked_id_hits": [
+                "h2-fir-demo"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-fir-demo"
+              ],
+              "offered": [
+                "h2-fir-demo"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "draft-limit"
+              ],
+              "offered_facets": [
+                "draft-limit"
+              ],
+              "ranked_id_hits": [
+                "h2-fir-demo"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-fir-demo"
+              ],
+              "offered": [
+                "h2-fir-demo"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "draft-limit"
+              ],
+              "offered_facets": [
+                "draft-limit"
+              ],
+              "ranked_id_hits": [
+                "h2-fir-demo"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "hybrid": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-fir-demo",
+                "score": 0.920564419
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-fir-demo"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "draft-limit"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 1,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 46.28,
+            "model_embedding_ms": 43.69,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-fir-demo",
+                "score": 0.920564419
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-fir-demo"
+              ],
+              "required_facets": 1,
+              "covered_facets": [
+                "draft-limit"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 1,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 60.93,
+            "model_embedding_ms": 60.25,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-fir-demo"
+              ],
+              "offered": [
+                "h2-fir-demo"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "draft-limit"
+              ],
+              "offered_facets": [
+                "draft-limit"
+              ],
+              "ranked_id_hits": [
+                "h2-fir-demo"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-fir-demo"
+              ],
+              "offered": [
+                "h2-fir-demo"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "draft-limit"
+              ],
+              "offered_facets": [
+                "draft-limit"
+              ],
+              "ranked_id_hits": [
+                "h2-fir-demo"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-fir-demo"
+              ],
+              "offered": [
+                "h2-fir-demo"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "draft-limit"
+              ],
+              "offered_facets": [
+                "draft-limit"
+              ],
+              "ranked_id_hits": [
+                "h2-fir-demo"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        }
+      }
+    },
+    {
+      "case": "h2-lantern-case",
+      "label": "answerable",
+      "design_stratum": "control",
+      "facet_total": 2,
+      "lexical": {
+        "category": "low",
+        "max_gold_query_term_fraction": 0.0,
+        "query_token_count": 2
+      },
+      "run_order": [
+        "hybrid",
+        "vector",
+        "keyword"
+      ],
+      "lanes": {
+        "keyword": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 2,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 2.13,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [],
+              "required_facets": 2,
+              "covered_facets": [],
+              "first_gold_rank": null,
+              "non_gold_candidates": 0,
+              "total_candidates": 0,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 0.28,
+            "model_embedding_ms": null,
+            "model_embedding_posted": 0
+          },
+          "prefixes": {
+            "1": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [],
+              "offered": [],
+              "budget_dropped": [],
+              "ranked_facets": [],
+              "offered_facets": [],
+              "ranked_id_hits": [],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "vector": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-lantern-indicator",
+                "score": 0.875607324
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-lantern-indicator"
+              ],
+              "required_facets": 2,
+              "covered_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 1,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 34.99,
+            "model_embedding_ms": 33.16,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-lantern-indicator",
+                "score": 0.875607324
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-lantern-indicator"
+              ],
+              "required_facets": 2,
+              "covered_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 1,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 34.52,
+            "model_embedding_ms": 34.21,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-lantern-indicator"
+              ],
+              "offered": [
+                "h2-lantern-indicator"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "offered_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "ranked_id_hits": [
+                "h2-lantern-indicator"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-lantern-indicator"
+              ],
+              "offered": [
+                "h2-lantern-indicator"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "offered_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "ranked_id_hits": [
+                "h2-lantern-indicator"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-lantern-indicator"
+              ],
+              "offered": [
+                "h2-lantern-indicator"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "offered_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "ranked_id_hits": [
+                "h2-lantern-indicator"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        },
+        "hybrid": {
+          "index_empty": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-lantern-indicator",
+                "score": 0.875607324
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-lantern-indicator"
+              ],
+              "required_facets": 2,
+              "covered_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 1,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 41.16,
+            "model_embedding_ms": 39.43,
+            "model_embedding_posted": 1
+          },
+          "index_warm": {
+            "status": "completed",
+            "rank": [
+              {
+                "id": "h2-lantern-indicator",
+                "score": 0.875607324
+              }
+            ],
+            "metrics": {
+              "required_ids": 1,
+              "exact_id_hits": [
+                "h2-lantern-indicator"
+              ],
+              "required_facets": 2,
+              "covered_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "first_gold_rank": 1,
+              "non_gold_candidates": 0,
+              "total_candidates": 1,
+              "unanswerable_had_candidates": null
+            },
+            "total_ms": 44.69,
+            "model_embedding_ms": 35.9,
+            "model_embedding_posted": 1
+          },
+          "prefixes": {
+            "1": {
+              "ids": [
+                "h2-lantern-indicator"
+              ],
+              "offered": [
+                "h2-lantern-indicator"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "offered_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "ranked_id_hits": [
+                "h2-lantern-indicator"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "2": {
+              "ids": [
+                "h2-lantern-indicator"
+              ],
+              "offered": [
+                "h2-lantern-indicator"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "offered_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "ranked_id_hits": [
+                "h2-lantern-indicator"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            },
+            "4": {
+              "ids": [
+                "h2-lantern-indicator"
+              ],
+              "offered": [
+                "h2-lantern-indicator"
+              ],
+              "budget_dropped": [],
+              "ranked_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "offered_facets": [
+                "enabled",
+                "disabled"
+              ],
+              "ranked_id_hits": [
+                "h2-lantern-indicator"
+              ],
+              "required_ids": 1,
+              "non_gold_candidates": 0,
+              "candidate_count": 1,
+              "noanswer_candidates": null
+            }
+          },
+          "same_order_warm_index": true
+        }
+      }
+    }
+  ],
+  "sealed_file_sha256": {
+    "holdout-cases.json": "95677ea65d4ed9d6fd82de96440aa17dceb346b7fccce0e4cc72df673cd04f84",
+    "holdout-docs.json": "c90698694ddca539f34b16679071b1428c71cba202920ac4dcf6a0cf03af7d02"
+  },
+  "bank": {
+    "documents": 25,
+    "embedded": 25,
+    "embedding_build_ms": 798.9,
+    "db_initial_sha256": "df47978ef7c4b51cbcd8f14f6ebd79f59ce5aed66f2fab023275282054b92033",
+    "bank_content_sha256": "1f693a0cf695d25e75d396b8538061374cfa001693a68a2910ff58a8a6b79807",
+    "snapshot_id": "rag-eval-v1-v2-holdout-1f693a0cf695"
+  },
+  "embedding_posts": 49,
+  "summary": {
+    "all": {
+      "counts": {
+        "1": {
+          "keyword": {
+            "attempted": 12,
+            "available": 12,
+            "operational_failures": 0,
+            "facet_denominator_available": 14,
+            "facets_in_rank": 0,
+            "facets_after_context_budget": 0,
+            "id_denominator_available": 13,
+            "ids_in_rank": 0,
+            "non_gold_candidates": 0,
+            "candidate_count": 0,
+            "unanswerable_with_candidates": 0,
+            "unanswerable_available": 1
+          },
+          "vector": {
+            "attempted": 12,
+            "available": 12,
+            "operational_failures": 0,
+            "facet_denominator_available": 14,
+            "facets_in_rank": 11,
+            "facets_after_context_budget": 11,
+            "id_denominator_available": 13,
+            "ids_in_rank": 10,
+            "non_gold_candidates": 2,
+            "candidate_count": 12,
+            "unanswerable_with_candidates": 1,
+            "unanswerable_available": 1
+          },
+          "hybrid": {
+            "attempted": 12,
+            "available": 12,
+            "operational_failures": 0,
+            "facet_denominator_available": 14,
+            "facets_in_rank": 11,
+            "facets_after_context_budget": 11,
+            "id_denominator_available": 13,
+            "ids_in_rank": 10,
+            "non_gold_candidates": 2,
+            "candidate_count": 12,
+            "unanswerable_with_candidates": 1,
+            "unanswerable_available": 1
+          }
+        },
+        "2": {
+          "keyword": {
+            "attempted": 12,
+            "available": 12,
+            "operational_failures": 0,
+            "facet_denominator_available": 14,
+            "facets_in_rank": 0,
+            "facets_after_context_budget": 0,
+            "id_denominator_available": 13,
+            "ids_in_rank": 0,
+            "non_gold_candidates": 0,
+            "candidate_count": 0,
+            "unanswerable_with_candidates": 0,
+            "unanswerable_available": 1
+          },
+          "vector": {
+            "attempted": 12,
+            "available": 12,
+            "operational_failures": 0,
+            "facet_denominator_available": 14,
+            "facets_in_rank": 13,
+            "facets_after_context_budget": 13,
+            "id_denominator_available": 13,
+            "ids_in_rank": 12,
+            "non_gold_candidates": 9,
+            "candidate_count": 21,
+            "unanswerable_with_candidates": 1,
+            "unanswerable_available": 1
+          },
+          "hybrid": {
+            "attempted": 12,
+            "available": 12,
+            "operational_failures": 0,
+            "facet_denominator_available": 14,
+            "facets_in_rank": 13,
+            "facets_after_context_budget": 13,
+            "id_denominator_available": 13,
+            "ids_in_rank": 12,
+            "non_gold_candidates": 9,
+            "candidate_count": 21,
+            "unanswerable_with_candidates": 1,
+            "unanswerable_available": 1
+          }
+        },
+        "4": {
+          "keyword": {
+            "attempted": 12,
+            "available": 12,
+            "operational_failures": 0,
+            "facet_denominator_available": 14,
+            "facets_in_rank": 0,
+            "facets_after_context_budget": 0,
+            "id_denominator_available": 13,
+            "ids_in_rank": 0,
+            "non_gold_candidates": 0,
+            "candidate_count": 0,
+            "unanswerable_with_candidates": 0,
+            "unanswerable_available": 1
+          },
+          "vector": {
+            "attempted": 12,
+            "available": 12,
+            "operational_failures": 0,
+            "facet_denominator_available": 14,
+            "facets_in_rank": 14,
+            "facets_after_context_budget": 14,
+            "id_denominator_available": 13,
+            "ids_in_rank": 13,
+            "non_gold_candidates": 19,
+            "candidate_count": 32,
+            "unanswerable_with_candidates": 1,
+            "unanswerable_available": 1
+          },
+          "hybrid": {
+            "attempted": 12,
+            "available": 12,
+            "operational_failures": 0,
+            "facet_denominator_available": 14,
+            "facets_in_rank": 14,
+            "facets_after_context_budget": 14,
+            "id_denominator_available": 13,
+            "ids_in_rank": 13,
+            "non_gold_candidates": 19,
+            "candidate_count": 32,
+            "unanswerable_with_candidates": 1,
+            "unanswerable_available": 1
+          }
+        }
+      },
+      "paired_at_4": {
+        "keyword_to_vector": {
+          "eligible_answerable_pairs": 11,
+          "excluded_operational_pairs": 0,
+          "gain_cases": 11,
+          "loss_cases": 0,
+          "same_cases": 0,
+          "mean_coverage_delta": 1.0,
+          "empirical_case_resample_95pct_range": [
+            1.0,
+            1.0
+          ],
+          "resamples": 1000,
+          "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+        },
+        "keyword_to_hybrid": {
+          "eligible_answerable_pairs": 11,
+          "excluded_operational_pairs": 0,
+          "gain_cases": 11,
+          "loss_cases": 0,
+          "same_cases": 0,
+          "mean_coverage_delta": 1.0,
+          "empirical_case_resample_95pct_range": [
+            1.0,
+            1.0
+          ],
+          "resamples": 1000,
+          "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+        },
+        "vector_to_hybrid": {
+          "eligible_answerable_pairs": 11,
+          "excluded_operational_pairs": 0,
+          "gain_cases": 0,
+          "loss_cases": 0,
+          "same_cases": 11,
+          "mean_coverage_delta": 0.0,
+          "empirical_case_resample_95pct_range": [
+            0.0,
+            0.0
+          ],
+          "resamples": 1000,
+          "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+        }
+      }
+    },
+    "by_design": {
+      "low_overlap": {
+        "counts": {
+          "1": {
+            "keyword": {
+              "attempted": 4,
+              "available": 4,
+              "operational_failures": 0,
+              "facet_denominator_available": 4,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 4,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 4,
+              "available": 4,
+              "operational_failures": 0,
+              "facet_denominator_available": 4,
+              "facets_in_rank": 4,
+              "facets_after_context_budget": 4,
+              "id_denominator_available": 4,
+              "ids_in_rank": 4,
+              "non_gold_candidates": 0,
+              "candidate_count": 4,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 4,
+              "available": 4,
+              "operational_failures": 0,
+              "facet_denominator_available": 4,
+              "facets_in_rank": 4,
+              "facets_after_context_budget": 4,
+              "id_denominator_available": 4,
+              "ids_in_rank": 4,
+              "non_gold_candidates": 0,
+              "candidate_count": 4,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          },
+          "2": {
+            "keyword": {
+              "attempted": 4,
+              "available": 4,
+              "operational_failures": 0,
+              "facet_denominator_available": 4,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 4,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 4,
+              "available": 4,
+              "operational_failures": 0,
+              "facet_denominator_available": 4,
+              "facets_in_rank": 4,
+              "facets_after_context_budget": 4,
+              "id_denominator_available": 4,
+              "ids_in_rank": 4,
+              "non_gold_candidates": 3,
+              "candidate_count": 7,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 4,
+              "available": 4,
+              "operational_failures": 0,
+              "facet_denominator_available": 4,
+              "facets_in_rank": 4,
+              "facets_after_context_budget": 4,
+              "id_denominator_available": 4,
+              "ids_in_rank": 4,
+              "non_gold_candidates": 3,
+              "candidate_count": 7,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          },
+          "4": {
+            "keyword": {
+              "attempted": 4,
+              "available": 4,
+              "operational_failures": 0,
+              "facet_denominator_available": 4,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 4,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 4,
+              "available": 4,
+              "operational_failures": 0,
+              "facet_denominator_available": 4,
+              "facets_in_rank": 4,
+              "facets_after_context_budget": 4,
+              "id_denominator_available": 4,
+              "ids_in_rank": 4,
+              "non_gold_candidates": 6,
+              "candidate_count": 10,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 4,
+              "available": 4,
+              "operational_failures": 0,
+              "facet_denominator_available": 4,
+              "facets_in_rank": 4,
+              "facets_after_context_budget": 4,
+              "id_denominator_available": 4,
+              "ids_in_rank": 4,
+              "non_gold_candidates": 6,
+              "candidate_count": 10,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          }
+        },
+        "paired_at_4": {
+          "keyword_to_vector": {
+            "eligible_answerable_pairs": 4,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 4,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": 1.0,
+            "empirical_case_resample_95pct_range": [
+              1.0,
+              1.0
+            ],
+            "resamples": 1000,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "keyword_to_hybrid": {
+            "eligible_answerable_pairs": 4,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 4,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": 1.0,
+            "empirical_case_resample_95pct_range": [
+              1.0,
+              1.0
+            ],
+            "resamples": 1000,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "vector_to_hybrid": {
+            "eligible_answerable_pairs": 4,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 4,
+            "mean_coverage_delta": 0.0,
+            "empirical_case_resample_95pct_range": [
+              0.0,
+              0.0
+            ],
+            "resamples": 1000,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          }
+        }
+      },
+      "hard_negative": {
+        "counts": {
+          "1": {
+            "keyword": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 2,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 2,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 1
+            },
+            "vector": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 2,
+              "facets_in_rank": 1,
+              "facets_after_context_budget": 1,
+              "id_denominator_available": 2,
+              "ids_in_rank": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 3,
+              "unanswerable_with_candidates": 1,
+              "unanswerable_available": 1
+            },
+            "hybrid": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 2,
+              "facets_in_rank": 1,
+              "facets_after_context_budget": 1,
+              "id_denominator_available": 2,
+              "ids_in_rank": 1,
+              "non_gold_candidates": 2,
+              "candidate_count": 3,
+              "unanswerable_with_candidates": 1,
+              "unanswerable_available": 1
+            }
+          },
+          "2": {
+            "keyword": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 2,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 2,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 1
+            },
+            "vector": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 2,
+              "facets_in_rank": 1,
+              "facets_after_context_budget": 1,
+              "id_denominator_available": 2,
+              "ids_in_rank": 1,
+              "non_gold_candidates": 5,
+              "candidate_count": 6,
+              "unanswerable_with_candidates": 1,
+              "unanswerable_available": 1
+            },
+            "hybrid": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 2,
+              "facets_in_rank": 1,
+              "facets_after_context_budget": 1,
+              "id_denominator_available": 2,
+              "ids_in_rank": 1,
+              "non_gold_candidates": 5,
+              "candidate_count": 6,
+              "unanswerable_with_candidates": 1,
+              "unanswerable_available": 1
+            }
+          },
+          "4": {
+            "keyword": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 2,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 2,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 1
+            },
+            "vector": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 2,
+              "facets_in_rank": 2,
+              "facets_after_context_budget": 2,
+              "id_denominator_available": 2,
+              "ids_in_rank": 2,
+              "non_gold_candidates": 8,
+              "candidate_count": 10,
+              "unanswerable_with_candidates": 1,
+              "unanswerable_available": 1
+            },
+            "hybrid": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 2,
+              "facets_in_rank": 2,
+              "facets_after_context_budget": 2,
+              "id_denominator_available": 2,
+              "ids_in_rank": 2,
+              "non_gold_candidates": 8,
+              "candidate_count": 10,
+              "unanswerable_with_candidates": 1,
+              "unanswerable_available": 1
+            }
+          }
+        },
+        "paired_at_4": {
+          "keyword_to_vector": {
+            "eligible_answerable_pairs": 2,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 2,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": 1.0,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "keyword_to_hybrid": {
+            "eligible_answerable_pairs": 2,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 2,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": 1.0,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "vector_to_hybrid": {
+            "eligible_answerable_pairs": 2,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 2,
+            "mean_coverage_delta": 0.0,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          }
+        }
+      },
+      "conflict_scope": {
+        "counts": {
+          "1": {
+            "keyword": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 5,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 5,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 5,
+              "facets_in_rank": 3,
+              "facets_after_context_budget": 3,
+              "id_denominator_available": 5,
+              "ids_in_rank": 3,
+              "non_gold_candidates": 0,
+              "candidate_count": 3,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 5,
+              "facets_in_rank": 3,
+              "facets_after_context_budget": 3,
+              "id_denominator_available": 5,
+              "ids_in_rank": 3,
+              "non_gold_candidates": 0,
+              "candidate_count": 3,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          },
+          "2": {
+            "keyword": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 5,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 5,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 5,
+              "facets_in_rank": 5,
+              "facets_after_context_budget": 5,
+              "id_denominator_available": 5,
+              "ids_in_rank": 5,
+              "non_gold_candidates": 1,
+              "candidate_count": 6,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 5,
+              "facets_in_rank": 5,
+              "facets_after_context_budget": 5,
+              "id_denominator_available": 5,
+              "ids_in_rank": 5,
+              "non_gold_candidates": 1,
+              "candidate_count": 6,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          },
+          "4": {
+            "keyword": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 5,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 5,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 5,
+              "facets_in_rank": 5,
+              "facets_after_context_budget": 5,
+              "id_denominator_available": 5,
+              "ids_in_rank": 5,
+              "non_gold_candidates": 5,
+              "candidate_count": 10,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 3,
+              "available": 3,
+              "operational_failures": 0,
+              "facet_denominator_available": 5,
+              "facets_in_rank": 5,
+              "facets_after_context_budget": 5,
+              "id_denominator_available": 5,
+              "ids_in_rank": 5,
+              "non_gold_candidates": 5,
+              "candidate_count": 10,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          }
+        },
+        "paired_at_4": {
+          "keyword_to_vector": {
+            "eligible_answerable_pairs": 3,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 3,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": 1.0,
+            "empirical_case_resample_95pct_range": [
+              1.0,
+              1.0
+            ],
+            "resamples": 1000,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "keyword_to_hybrid": {
+            "eligible_answerable_pairs": 3,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 3,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": 1.0,
+            "empirical_case_resample_95pct_range": [
+              1.0,
+              1.0
+            ],
+            "resamples": 1000,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "vector_to_hybrid": {
+            "eligible_answerable_pairs": 3,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 3,
+            "mean_coverage_delta": 0.0,
+            "empirical_case_resample_95pct_range": [
+              0.0,
+              0.0
+            ],
+            "resamples": 1000,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          }
+        }
+      },
+      "control": {
+        "counts": {
+          "1": {
+            "keyword": {
+              "attempted": 2,
+              "available": 2,
+              "operational_failures": 0,
+              "facet_denominator_available": 3,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 2,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 2,
+              "available": 2,
+              "operational_failures": 0,
+              "facet_denominator_available": 3,
+              "facets_in_rank": 3,
+              "facets_after_context_budget": 3,
+              "id_denominator_available": 2,
+              "ids_in_rank": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 2,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 2,
+              "available": 2,
+              "operational_failures": 0,
+              "facet_denominator_available": 3,
+              "facets_in_rank": 3,
+              "facets_after_context_budget": 3,
+              "id_denominator_available": 2,
+              "ids_in_rank": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 2,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          },
+          "2": {
+            "keyword": {
+              "attempted": 2,
+              "available": 2,
+              "operational_failures": 0,
+              "facet_denominator_available": 3,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 2,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 2,
+              "available": 2,
+              "operational_failures": 0,
+              "facet_denominator_available": 3,
+              "facets_in_rank": 3,
+              "facets_after_context_budget": 3,
+              "id_denominator_available": 2,
+              "ids_in_rank": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 2,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 2,
+              "available": 2,
+              "operational_failures": 0,
+              "facet_denominator_available": 3,
+              "facets_in_rank": 3,
+              "facets_after_context_budget": 3,
+              "id_denominator_available": 2,
+              "ids_in_rank": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 2,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          },
+          "4": {
+            "keyword": {
+              "attempted": 2,
+              "available": 2,
+              "operational_failures": 0,
+              "facet_denominator_available": 3,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 2,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 2,
+              "available": 2,
+              "operational_failures": 0,
+              "facet_denominator_available": 3,
+              "facets_in_rank": 3,
+              "facets_after_context_budget": 3,
+              "id_denominator_available": 2,
+              "ids_in_rank": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 2,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 2,
+              "available": 2,
+              "operational_failures": 0,
+              "facet_denominator_available": 3,
+              "facets_in_rank": 3,
+              "facets_after_context_budget": 3,
+              "id_denominator_available": 2,
+              "ids_in_rank": 2,
+              "non_gold_candidates": 0,
+              "candidate_count": 2,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          }
+        },
+        "paired_at_4": {
+          "keyword_to_vector": {
+            "eligible_answerable_pairs": 2,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 2,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": 1.0,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "keyword_to_hybrid": {
+            "eligible_answerable_pairs": 2,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 2,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": 1.0,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "vector_to_hybrid": {
+            "eligible_answerable_pairs": 2,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 2,
+            "mean_coverage_delta": 0.0,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          }
+        }
+      }
+    },
+    "by_measured_lexical_overlap": {
+      "low": {
+        "counts": {
+          "1": {
+            "keyword": {
+              "attempted": 11,
+              "available": 11,
+              "operational_failures": 0,
+              "facet_denominator_available": 14,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 13,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 11,
+              "available": 11,
+              "operational_failures": 0,
+              "facet_denominator_available": 14,
+              "facets_in_rank": 11,
+              "facets_after_context_budget": 11,
+              "id_denominator_available": 13,
+              "ids_in_rank": 10,
+              "non_gold_candidates": 1,
+              "candidate_count": 11,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 11,
+              "available": 11,
+              "operational_failures": 0,
+              "facet_denominator_available": 14,
+              "facets_in_rank": 11,
+              "facets_after_context_budget": 11,
+              "id_denominator_available": 13,
+              "ids_in_rank": 10,
+              "non_gold_candidates": 1,
+              "candidate_count": 11,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          },
+          "2": {
+            "keyword": {
+              "attempted": 11,
+              "available": 11,
+              "operational_failures": 0,
+              "facet_denominator_available": 14,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 13,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 11,
+              "available": 11,
+              "operational_failures": 0,
+              "facet_denominator_available": 14,
+              "facets_in_rank": 13,
+              "facets_after_context_budget": 13,
+              "id_denominator_available": 13,
+              "ids_in_rank": 12,
+              "non_gold_candidates": 7,
+              "candidate_count": 19,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 11,
+              "available": 11,
+              "operational_failures": 0,
+              "facet_denominator_available": 14,
+              "facets_in_rank": 13,
+              "facets_after_context_budget": 13,
+              "id_denominator_available": 13,
+              "ids_in_rank": 12,
+              "non_gold_candidates": 7,
+              "candidate_count": 19,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          },
+          "4": {
+            "keyword": {
+              "attempted": 11,
+              "available": 11,
+              "operational_failures": 0,
+              "facet_denominator_available": 14,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 13,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 11,
+              "available": 11,
+              "operational_failures": 0,
+              "facet_denominator_available": 14,
+              "facets_in_rank": 14,
+              "facets_after_context_budget": 14,
+              "id_denominator_available": 13,
+              "ids_in_rank": 13,
+              "non_gold_candidates": 15,
+              "candidate_count": 28,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 11,
+              "available": 11,
+              "operational_failures": 0,
+              "facet_denominator_available": 14,
+              "facets_in_rank": 14,
+              "facets_after_context_budget": 14,
+              "id_denominator_available": 13,
+              "ids_in_rank": 13,
+              "non_gold_candidates": 15,
+              "candidate_count": 28,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          }
+        },
+        "paired_at_4": {
+          "keyword_to_vector": {
+            "eligible_answerable_pairs": 11,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 11,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": 1.0,
+            "empirical_case_resample_95pct_range": [
+              1.0,
+              1.0
+            ],
+            "resamples": 1000,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "keyword_to_hybrid": {
+            "eligible_answerable_pairs": 11,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 11,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": 1.0,
+            "empirical_case_resample_95pct_range": [
+              1.0,
+              1.0
+            ],
+            "resamples": 1000,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "vector_to_hybrid": {
+            "eligible_answerable_pairs": 11,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 11,
+            "mean_coverage_delta": 0.0,
+            "empirical_case_resample_95pct_range": [
+              0.0,
+              0.0
+            ],
+            "resamples": 1000,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          }
+        }
+      },
+      "higher": {
+        "counts": {
+          "1": {
+            "keyword": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          },
+          "2": {
+            "keyword": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          },
+          "4": {
+            "keyword": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          }
+        },
+        "paired_at_4": {
+          "keyword_to_vector": {
+            "eligible_answerable_pairs": 0,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": null,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "keyword_to_hybrid": {
+            "eligible_answerable_pairs": 0,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": null,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "vector_to_hybrid": {
+            "eligible_answerable_pairs": 0,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": null,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          }
+        }
+      },
+      "unanswerable": {
+        "counts": {
+          "1": {
+            "keyword": {
+              "attempted": 1,
+              "available": 1,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 1
+            },
+            "vector": {
+              "attempted": 1,
+              "available": 1,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 1,
+              "candidate_count": 1,
+              "unanswerable_with_candidates": 1,
+              "unanswerable_available": 1
+            },
+            "hybrid": {
+              "attempted": 1,
+              "available": 1,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 1,
+              "candidate_count": 1,
+              "unanswerable_with_candidates": 1,
+              "unanswerable_available": 1
+            }
+          },
+          "2": {
+            "keyword": {
+              "attempted": 1,
+              "available": 1,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 1
+            },
+            "vector": {
+              "attempted": 1,
+              "available": 1,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 2,
+              "candidate_count": 2,
+              "unanswerable_with_candidates": 1,
+              "unanswerable_available": 1
+            },
+            "hybrid": {
+              "attempted": 1,
+              "available": 1,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 2,
+              "candidate_count": 2,
+              "unanswerable_with_candidates": 1,
+              "unanswerable_available": 1
+            }
+          },
+          "4": {
+            "keyword": {
+              "attempted": 1,
+              "available": 1,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 1
+            },
+            "vector": {
+              "attempted": 1,
+              "available": 1,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 4,
+              "candidate_count": 4,
+              "unanswerable_with_candidates": 1,
+              "unanswerable_available": 1
+            },
+            "hybrid": {
+              "attempted": 1,
+              "available": 1,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 4,
+              "candidate_count": 4,
+              "unanswerable_with_candidates": 1,
+              "unanswerable_available": 1
+            }
+          }
+        },
+        "paired_at_4": {
+          "keyword_to_vector": {
+            "eligible_answerable_pairs": 0,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": null,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "keyword_to_hybrid": {
+            "eligible_answerable_pairs": 0,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": null,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "vector_to_hybrid": {
+            "eligible_answerable_pairs": 0,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": null,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          }
+        }
+      },
+      "tokenization_empty": {
+        "counts": {
+          "1": {
+            "keyword": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          },
+          "2": {
+            "keyword": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          },
+          "4": {
+            "keyword": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "vector": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            },
+            "hybrid": {
+              "attempted": 0,
+              "available": 0,
+              "operational_failures": 0,
+              "facet_denominator_available": 0,
+              "facets_in_rank": 0,
+              "facets_after_context_budget": 0,
+              "id_denominator_available": 0,
+              "ids_in_rank": 0,
+              "non_gold_candidates": 0,
+              "candidate_count": 0,
+              "unanswerable_with_candidates": 0,
+              "unanswerable_available": 0
+            }
+          }
+        },
+        "paired_at_4": {
+          "keyword_to_vector": {
+            "eligible_answerable_pairs": 0,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": null,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "keyword_to_hybrid": {
+            "eligible_answerable_pairs": 0,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": null,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          },
+          "vector_to_hybrid": {
+            "eligible_answerable_pairs": 0,
+            "excluded_operational_pairs": 0,
+            "gain_cases": 0,
+            "loss_cases": 0,
+            "same_cases": 0,
+            "mean_coverage_delta": null,
+            "empirical_case_resample_95pct_range": null,
+            "resamples": 0,
+            "note": "Purpose-built synthetic cases; paired descriptive range, not population assurance."
+          }
+        }
+      }
+    }
+  },
+  "latency": {
+    "keyword": {
+      "index_empty": {
+        "total_ms": {
+          "median": 1.95,
+          "n": 12
+        },
+        "model_embedding_ms": {
+          "median": null,
+          "n": 0
+        }
+      },
+      "index_warm": {
+        "total_ms": {
+          "median": 0.42,
+          "n": 12
+        },
+        "model_embedding_ms": {
+          "median": null,
+          "n": 0
+        }
+      }
+    },
+    "vector": {
+      "index_empty": {
+        "total_ms": {
+          "median": 63.61,
+          "n": 12
+        },
+        "model_embedding_ms": {
+          "median": 57.52,
+          "n": 12
+        }
+      },
+      "index_warm": {
+        "total_ms": {
+          "median": 52.11,
+          "n": 12
+        },
+        "model_embedding_ms": {
+          "median": 50.41,
+          "n": 12
+        }
+      }
+    },
+    "hybrid": {
+      "index_empty": {
+        "total_ms": {
+          "median": 62.57,
+          "n": 12
+        },
+        "model_embedding_ms": {
+          "median": 55.34,
+          "n": 12
+        }
+      },
+      "index_warm": {
+        "total_ms": {
+          "median": 47.85,
+          "n": 12
+        },
+        "model_embedding_ms": {
+          "median": 46.02,
+          "n": 12
+        }
+      }
+    }
+  },
+  "real_answer_requests": 0
+}

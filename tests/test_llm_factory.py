@@ -20,7 +20,7 @@ def _provider(
     max_tokens: int = 2000,
 ):
     return SimpleNamespace(
-        name="test-provider",
+        id="test-provider", name="test-provider",
         api_key="test-key",
         protocol=protocol,
         active_model="test-model",

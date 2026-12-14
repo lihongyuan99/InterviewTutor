@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "dataset_id": "interviewtutor-chinese-rag-v1",
+  "sha256": {
+    "dev-cases.json": "49e43cbb5b4daca7b23bc3ea43e375354f7bbccf1f6fba2900b8c7d3713e366a",
+    "dev-docs.json": "f0e9b846130812921107a4cf3a0079b9c9c2462a76ad0995030188298754030d",
+    "holdout-cases.json": "615f8ce90d9d16310c2e2a71362cdd98f69114a6d77c683894af12b8ed188e67",
+    "holdout-docs.json": "4d273b133996e6568c027f9ac0ec7f3a556b1892bed3f577be84599d81c46c30"
+  }
+}

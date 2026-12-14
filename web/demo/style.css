@@ -1,0 +1,32 @@
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: #17233c;
+  background: #f5f7fb;
+  font-size: 14px;
+  line-height: 1.5;
+  --ink: #16213b;
+  --muted: #738098;
+  --workbench-muted: var(--muted);
+  --line: #e6ebf3;
+  --blue: #3168f6;
+  --pale: #edf3ff;
+  --shadow: 0 2px 5px rgba(35, 59, 108, .025);
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box }
+html, body, #root { margin: 0; min-height: 100% }
+body { min-width: 320px }
+button, input, textarea, select { color: inherit; font: inherit }
+button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation }
+button { border: 0; background: none; padding: 0; cursor: pointer; transition: background .16s, color .16s, box-shadow .16s }
+button:disabled { cursor: not-allowed; opacity: .5 }
+a { text-decoration: none; color: inherit }
+h1, h2, h3, p { margin: 0; overflow-wrap: anywhere }
+h1 { font-size: 26px; line-height: 1.35; letter-spacing: -.4px }
+h2 { font-size: 18px; font-weight: 650; line-height: 1.45 }
+h3 { font-size: 16px }
+svg { flex-shrink: 0 }
+.lucide { stroke-width: 1.85 }
+:focus-visible { outline: 3px solid #85acff; outline-offset: 2px }
+.loading { display: grid; place-content: center; min-height: 100vh; gap: 20px; color: var(--muted) }

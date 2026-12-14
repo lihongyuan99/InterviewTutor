@@ -6,7 +6,10 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
 from app.core import memory
+from app.api.speech import speech_id
 from app.core.reply_metrics import ReplyMetrics
+from app.core.context_usage import ReplyContextUsage
+from app.core.search_provenance import PublicSearchReport
 from app.core.summary.generator import summary_generator
 
 router = APIRouter()
@@ -29,8 +32,11 @@ class ChatMessageOut(BaseModel):
     message_id: str
     role: str
     content: str
+    speech_id: Optional[str] = None
     timestamp: str
     metrics: Optional[ReplyMetrics] = None
+    web_search: PublicSearchReport | None = None
+    context_usage: ReplyContextUsage | None = None
 
 
 class SessionMessagesResponse(BaseModel):
@@ -95,7 +101,11 @@ async def get_session_messages(session_id: str):
     session_data = memory.get_session_messages(session_id)
     if not session_data:
         raise HTTPException(status_code=404, detail=f"Session '{session_id}' 不存在")
-    return SessionMessagesResponse(**session_data)
+    response = SessionMessagesResponse(**session_data)
+    for message in response.messages:
+        if message.role == "assistant" and message.content:
+            message.speech_id = speech_id(message.content)
+    return response
 
 
 @router.get("/tasks/{task_id}/timeline", response_model=TaskTimelineResponse)

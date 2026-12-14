@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from app.interview.models import InterviewReport
+from app.utils.file_io import save_json
 
 
 REPORT_DIR = "memory/interview_reports"
@@ -19,10 +20,7 @@ def _report_file(report_id: str) -> Path:
 def save_report(report: InterviewReport) -> InterviewReport:
     path = _report_file(report.report_id)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
-        json.dumps(report.model_dump(), ensure_ascii=False, indent=2),
-        encoding="utf-8",
-    )
+    save_json(report.model_dump(), str(path))
     return report
 
 

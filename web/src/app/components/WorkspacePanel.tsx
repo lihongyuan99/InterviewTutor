@@ -16,16 +16,20 @@ import {
   X,
 } from "lucide-react";
 import { apiSend } from "../../lib/api";
+import { isLocalDemoGoal } from "../../lib/local-demo-goal";
 import { goalKeys, useGoal, useGoalPlan, useGoalProgress, useGoalReports, useGoalTimeline } from "../../lib/goals";
 import { normalizePlanSteps, type TaskPlan } from "../../lib/plan";
 
-type PanelTab = "overview" | "plan" | "activity" | "notes";
+import { PrepSidebar } from "./PrepWorkspace";
+
+type PanelTab = "overview" | "plan" | "activity" | "notes" | "materials";
 
 const tabs: Array<{ id: PanelTab; label: string }> = [
   { id: "overview", label: "概览" },
   { id: "plan", label: "计划" },
   { id: "activity", label: "动态" },
   { id: "notes", label: "笔记" },
+  { id: "materials", label: "材料" },
 ];
 
 export function WorkspacePanel({ goalId, open, onClose }: { goalId: string; open: boolean; onClose: () => void }) {
@@ -119,7 +123,7 @@ export function WorkspacePanel({ goalId, open, onClose }: { goalId: string; open
         </button>
       </div>
 
-      <div className="grid shrink-0 grid-cols-4 border-b border-gray-200 px-2 dark:border-gray-800">
+      <div className="grid shrink-0 grid-cols-5 border-b border-gray-200 px-2 dark:border-gray-800">
         {tabs.map((item) => (
           <button
             key={item.id}
@@ -132,6 +136,7 @@ export function WorkspacePanel({ goalId, open, onClose }: { goalId: string; open
       </div>
 
       <div className="flex-1 overflow-y-auto p-4">
+        {tab === "materials" && <PrepSidebar goalId={goalId} />}
         {tab === "overview" && (
           <div className="space-y-4">
             {plan?.draft_plan && <button onClick={() => setTab("plan")} className="flex w-full items-center gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-left dark:border-indigo-800 dark:bg-indigo-950/30"><ClipboardList className="h-4 w-4 shrink-0 text-indigo-600" /><div className="min-w-0 flex-1"><div className="text-xs font-semibold text-indigo-800 dark:text-indigo-200">有一份计划调整草案待确认</div><div className="mt-0.5 truncate text-[11px] text-gray-500">查看建议后再决定是否更新正式计划</div></div><ChevronRight className="h-4 w-4 text-indigo-400" /></button>}
@@ -159,11 +164,13 @@ export function WorkspacePanel({ goalId, open, onClose }: { goalId: string; open
                     <span key={item.dimension} className="rounded-full bg-amber-50 px-2 py-1 text-[11px] text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">{item.dimension_label} {Math.round(item.avg_mastery * 100)}%</span>
                   ))}
                 </div>
+                {!isLocalDemoGoal(goalId) && (
                 <button disabled={working} onClick={() => void proposePlan("progress")} className="mt-3 flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 disabled:opacity-50">基于薄弱项调整计划 <ArrowRight className="h-3 w-3" /></button>
+                )}
               </div>
             )}
 
-            {steps.length === 0 && (
+            {steps.length === 0 && !isLocalDemoGoal(goalId) && (
               <button disabled={working} onClick={() => void proposePlan("goal_setup")} className="flex w-full items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2.5 text-xs font-medium text-indigo-700 hover:bg-indigo-100 disabled:opacity-50 dark:border-indigo-800 dark:bg-indigo-950/30 dark:text-indigo-300">
                 {working ? <Loader2 className="h-4 w-4 animate-spin" /> : <ClipboardList className="h-4 w-4" />} 生成学习计划草案
               </button>

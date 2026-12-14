@@ -6,7 +6,6 @@ class Settings(BaseSettings):
     # os.getenv 兼容各部署平台的直接环境变量注入
     OPENAI_API_KEY: str = os.getenv("OPENAI_API_KEY", "")
     DEEPSEEK_API_KEY: str = os.getenv("DEEPSEEK_API_KEY", "")
-    BAIDU_API_KEY: str = os.getenv("BAIDU_API_KEY", "")
 
     # Model Configuration
     # 默认使用 deepseek-chat
@@ -29,6 +28,10 @@ class Settings(BaseSettings):
     CHAT_FAST_ROUTE_ENABLED: bool = True
     CHAT_ROUTER_TIMEOUT_SECONDS: float = 10.0
     CHAT_BACKGROUND_MAINTENANCE: bool = True
+    CHAT_CONTEXT_WINDOW_TOKENS: int = 8192
+    MAGPIE_TTS_PORT: int = 3425
+    MAGPIE_WEB_SEARCH_ENABLED: bool = True
+    MAGPIE_WEB_SEARCH_PORT: int = 3425
 
     # Knowledge Base Configuration (面试知识库，独立于对话记忆 RAG)
     KNOWLEDGE_DB_PATH: str = os.getenv("KNOWLEDGE_DB_PATH", "data/knowledge.db")

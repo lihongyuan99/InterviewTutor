@@ -1,0 +1,10 @@
+# Minimal RAG replay lane runtime, pinned to the original Mac baseline.
+# No vector daemon, GPU, browser, hosted model, or jieba (project fallback).
+langchain-core==1.5.6
+numpy==2.2.6
+requests==2.34.2
+cachetools==7.3.6
+httpx==0.28.1
+pydantic==2.13.4
+pydantic-settings==2.14.2
+pytest==9.1.1

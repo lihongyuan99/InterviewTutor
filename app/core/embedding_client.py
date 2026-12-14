@@ -30,6 +30,8 @@ class Qwen3EmbeddingClient(Embeddings):
         model: Optional[str] = None,
         api_key: Optional[str] = None,
         dim: Optional[int] = None,
+        *,
+        timeout: float = 300,
     ):
         from app.core.config import settings
 
@@ -37,6 +39,7 @@ class Qwen3EmbeddingClient(Embeddings):
         self.model = model or settings.KNOWLEDGE_EMBEDDING_MODEL
         self.api_key = api_key or settings.KNOWLEDGE_EMBEDDING_API_KEY
         self.dim = dim or settings.KNOWLEDGE_EMBEDDING_DIM
+        self.timeout = timeout
         self._session = None
 
     def _get_session(self):
@@ -55,7 +58,7 @@ class Qwen3EmbeddingClient(Embeddings):
             f"{self.base_url}/embeddings",
             json={"model": self.model, "input": texts},
             headers={"Authorization": f"Bearer {self.api_key}"},
-            timeout=300,
+            timeout=self.timeout,
         )
         resp.raise_for_status()
         data = resp.json()["data"]

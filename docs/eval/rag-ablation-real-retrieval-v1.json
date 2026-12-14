@@ -1,0 +1,3518 @@
+{
+  "version": 1,
+  "embedding": {
+    "origin": "local_omlx",
+    "model": "Qwen3-Embedding-0.6B-4bit-DWQ",
+    "dimension": 1024
+  },
+  "k": 4,
+  "threshold": 0.5,
+  "embedding_posts": 74,
+  "splits": {
+    "dev": {
+      "manifest": {
+        "documents": 13,
+        "embedded": 13,
+        "embedding_build_ms": 574.1,
+        "db_initial_sha256": "dd0171f994338fe3d6ae7175700b7ce51d2e9cad41c087829821c969ae400a35",
+        "bank_content_sha256": "311567d57939ad6ee965a949771de98f0e7a365c313753a017fe18469f5c2eac",
+        "snapshot": "rag-eval-v1-dev-311567d57939"
+      },
+      "sha256": {
+        "dev-cases.json": "49e43cbb5b4daca7b23bc3ea43e375354f7bbccf1f6fba2900b8c7d3713e366a",
+        "dev-docs.json": "f0e9b846130812921107a4cf3a0079b9c9c2462a76ad0995030188298754030d"
+      },
+      "rows": [
+        {
+          "case": "d01",
+          "label": "answerable",
+          "order": [
+            "keyword",
+            "vector",
+            "hybrid"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-queue",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-queue"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "queue_limit"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 3.44,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-queue",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-queue"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "queue_limit"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 1.29,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-queue",
+                    "score": 0.86375825
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-queue"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "queue_limit"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 34.35,
+                "model_embedding_ms": 33.31,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-queue",
+                    "score": 0.86375825
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-queue"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "queue_limit"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 36.67,
+                "model_embedding_ms": 36.28,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-queue",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-queue"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "queue_limit"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 51.23,
+                "model_embedding_ms": 40.28,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-queue",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-queue"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "queue_limit"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 32.77,
+                "model_embedding_ms": 32.25,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "d02",
+          "label": "answerable",
+          "order": [
+            "keyword",
+            "hybrid",
+            "vector"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-rhythm",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-rhythm"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "replicas"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 1.16,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-rhythm",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-rhythm"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "replicas"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 1.9,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-rhythm",
+                    "score": 0.900081259
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-rhythm"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "replicas"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 37.95,
+                "model_embedding_ms": 34.15,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-rhythm",
+                    "score": 0.900081259
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-rhythm"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "replicas"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 38.12,
+                "model_embedding_ms": 37.16,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-rhythm",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-rhythm"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "replicas"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 36.47,
+                "model_embedding_ms": 34.4,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-rhythm",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-rhythm"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "replicas"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 35.54,
+                "model_embedding_ms": 33.93,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "d03",
+          "label": "answerable",
+          "order": [
+            "vector",
+            "keyword",
+            "hybrid"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-journal",
+                    "score": 1.0
+                  },
+                  {
+                    "id": "dev-journal-decoy",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-journal"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "cursor"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 11.79,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-journal",
+                    "score": 1.0
+                  },
+                  {
+                    "id": "dev-journal-decoy",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-journal"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "cursor"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 0.91,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-journal",
+                    "score": 0.922537644
+                  },
+                  {
+                    "id": "dev-journal-decoy",
+                    "score": 0.732798411
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-journal"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "cursor"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 57.78,
+                "model_embedding_ms": 51.25,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-journal",
+                    "score": 0.922537644
+                  },
+                  {
+                    "id": "dev-journal-decoy",
+                    "score": 0.732798411
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-journal"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "cursor"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 79.81,
+                "model_embedding_ms": 79.05,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-journal",
+                    "score": 1.0
+                  },
+                  {
+                    "id": "dev-journal-decoy",
+                    "score": 0.856078252
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-journal"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "cursor"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 56.13,
+                "model_embedding_ms": 48.42,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-journal",
+                    "score": 1.0
+                  },
+                  {
+                    "id": "dev-journal-decoy",
+                    "score": 0.856078252
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-journal"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "cursor"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 54.06,
+                "model_embedding_ms": 45.67,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "d04",
+          "label": "conflict",
+          "order": [
+            "vector",
+            "hybrid",
+            "keyword"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-polar-a",
+                    "score": 0.666666667
+                  },
+                  {
+                    "id": "dev-polar-b",
+                    "score": 0.666666667
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "dev-polar-a",
+                    "dev-polar-b"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "a",
+                    "b"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 1.36,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-polar-a",
+                    "score": 0.666666667
+                  },
+                  {
+                    "id": "dev-polar-b",
+                    "score": 0.666666667
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "dev-polar-a",
+                    "dev-polar-b"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "a",
+                    "b"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 0.19,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-polar-a",
+                    "score": 0.924638937
+                  },
+                  {
+                    "id": "dev-polar-b",
+                    "score": 0.912358128
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "dev-polar-a",
+                    "dev-polar-b"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "a",
+                    "b"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 82.28,
+                "model_embedding_ms": 81.12,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-polar-a",
+                    "score": 0.924638937
+                  },
+                  {
+                    "id": "dev-polar-b",
+                    "score": 0.912358128
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "dev-polar-a",
+                    "dev-polar-b"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "a",
+                    "b"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 32.77,
+                "model_embedding_ms": 32.51,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-polar-a",
+                    "score": 1.0
+                  },
+                  {
+                    "id": "dev-polar-b",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "dev-polar-a",
+                    "dev-polar-b"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "a",
+                    "b"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 47.64,
+                "model_embedding_ms": 46.13,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-polar-a",
+                    "score": 1.0
+                  },
+                  {
+                    "id": "dev-polar-b",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "dev-polar-a",
+                    "dev-polar-b"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "a",
+                    "b"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 40.31,
+                "model_embedding_ms": 39.79,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "d05",
+          "label": "partial",
+          "order": [
+            "hybrid",
+            "keyword",
+            "vector"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-slate",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-slate"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "minutes"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 7.65,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-slate",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-slate"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "minutes"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 0.62,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-slate",
+                    "score": 0.841150992
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-slate"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "minutes"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 34.03,
+                "model_embedding_ms": 33.11,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-slate",
+                    "score": 0.841150992
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-slate"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "minutes"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 39.03,
+                "model_embedding_ms": 38.62,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-slate",
+                    "score": 0.975266091
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-slate"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "minutes"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 35.93,
+                "model_embedding_ms": 34.42,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-slate",
+                    "score": 0.975266091
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-slate"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "minutes"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 39.93,
+                "model_embedding_ms": 39.44,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "d06",
+          "label": "answerable",
+          "order": [
+            "hybrid",
+            "vector",
+            "keyword"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-storm",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-storm"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "probe"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 6.47,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-storm",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-storm"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "probe"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 0.36,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-storm",
+                    "score": 0.814783273
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-storm"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "probe"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 24.71,
+                "model_embedding_ms": 23.2,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-storm",
+                    "score": 0.814783273
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-storm"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "probe"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 28.97,
+                "model_embedding_ms": 28.68,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-storm",
+                    "score": 0.996261601
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-storm"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "probe"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 24.33,
+                "model_embedding_ms": 22.79,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-storm",
+                    "score": 0.996261601
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-storm"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "probe"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 42.15,
+                "model_embedding_ms": 41.46,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "d07",
+          "label": "answerable",
+          "order": [
+            "keyword",
+            "vector",
+            "hybrid"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-prompt",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-prompt"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "sample"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 1.47,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-prompt",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-prompt"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "sample"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 0.89,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-prompt",
+                    "score": 0.868016025
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-prompt"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "sample"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 36.14,
+                "model_embedding_ms": 34.49,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-prompt",
+                    "score": 0.868016025
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-prompt"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "sample"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 27.16,
+                "model_embedding_ms": 26.71,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-prompt",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-prompt"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "sample"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 45.87,
+                "model_embedding_ms": 37.77,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-prompt",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "dev-prompt"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "sample"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 29.22,
+                "model_embedding_ms": 27.83,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "d08",
+          "label": "answerable",
+          "order": [
+            "keyword",
+            "hybrid",
+            "vector"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-slow",
+                    "score": 0.5
+                  },
+                  {
+                    "id": "dev-bad-a",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "dev-slow",
+                    "dev-bad-a"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "seconds",
+                    "deadletter"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 4.73,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-slow",
+                    "score": 0.5
+                  },
+                  {
+                    "id": "dev-bad-a",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "dev-slow",
+                    "dev-bad-a"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "seconds",
+                    "deadletter"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 6.23,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-bad-a",
+                    "score": 0.703549833
+                  },
+                  {
+                    "id": "dev-slow",
+                    "score": 0.680259221
+                  },
+                  {
+                    "id": "dev-bad-b",
+                    "score": 0.645301392
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "dev-bad-a",
+                    "dev-slow"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "seconds",
+                    "deadletter"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 3,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 58.09,
+                "model_embedding_ms": 56.81,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-bad-a",
+                    "score": 0.703549833
+                  },
+                  {
+                    "id": "dev-slow",
+                    "score": 0.680259221
+                  },
+                  {
+                    "id": "dev-bad-b",
+                    "score": 0.645301392
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "dev-bad-a",
+                    "dev-slow"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "seconds",
+                    "deadletter"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 3,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 39.83,
+                "model_embedding_ms": 39.53,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-bad-a",
+                    "score": 0.823904817
+                  },
+                  {
+                    "id": "dev-slow",
+                    "score": 0.798285143
+                  },
+                  {
+                    "id": "dev-bad-b",
+                    "score": 0.734831531
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "dev-bad-a",
+                    "dev-slow"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "seconds",
+                    "deadletter"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 3,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 70.99,
+                "model_embedding_ms": 59.03,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-bad-a",
+                    "score": 0.823904817
+                  },
+                  {
+                    "id": "dev-slow",
+                    "score": 0.798285143
+                  },
+                  {
+                    "id": "dev-bad-b",
+                    "score": 0.734831531
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "dev-bad-a",
+                    "dev-slow"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "seconds",
+                    "deadletter"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 3,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 46.39,
+                "model_embedding_ms": 45.54,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 2
+        },
+        {
+          "case": "d09",
+          "label": "unanswerable",
+          "order": [
+            "vector",
+            "keyword",
+            "hybrid"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-dist",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": true
+                },
+                "total_ms": 3.65,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-dist",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": true
+                },
+                "total_ms": 1.12,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-dist",
+                    "score": 0.723923403
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": true
+                },
+                "total_ms": 44.82,
+                "model_embedding_ms": 41.44,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-dist",
+                    "score": 0.723923403
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": true
+                },
+                "total_ms": 81.87,
+                "model_embedding_ms": 81.53,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-dist",
+                    "score": 0.846315743
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": true
+                },
+                "total_ms": 93.91,
+                "model_embedding_ms": 78.07,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "dev-dist",
+                    "score": 0.846315743
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": true
+                },
+                "total_ms": 54.7,
+                "model_embedding_ms": 54.03,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "d10",
+          "label": "unanswerable",
+          "order": [
+            "vector",
+            "hybrid",
+            "keyword"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 0,
+                  "unanswerable_had_candidates": false
+                },
+                "total_ms": 1.35,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 0,
+                  "unanswerable_had_candidates": false
+                },
+                "total_ms": 0.18,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 0,
+                  "unanswerable_had_candidates": false
+                },
+                "total_ms": 51.41,
+                "model_embedding_ms": 49.81,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 0,
+                  "unanswerable_had_candidates": false
+                },
+                "total_ms": 39.76,
+                "model_embedding_ms": 39.15,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 0,
+                  "unanswerable_had_candidates": false
+                },
+                "total_ms": 88.19,
+                "model_embedding_ms": 78.32,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 0,
+                  "unanswerable_had_candidates": false
+                },
+                "total_ms": 47.82,
+                "model_embedding_ms": 47.45,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        }
+      ],
+      "summary": {
+        "keyword": {
+          "attempted_queries": 10,
+          "ok_queries": 10,
+          "status_counts": {
+            "completed": 10
+          },
+          "query_top4_hit_cases": 8,
+          "answerable_successful_queries": 8,
+          "exact_id_hits": 10,
+          "relevant_ids_in_successful_queries": 10,
+          "facet_hits": 10,
+          "required_facets_in_successful_queries": 10,
+          "non_gold_candidates": 2,
+          "total_candidates": 12,
+          "unanswerable_with_candidates": 1,
+          "unanswerable_successful_queries": 2,
+          "mrr_at_k_answerable_successful": 1.0,
+          "rank_agreement_first_vs_warm": 10,
+          "timing": {
+            "first_index_lookup": {
+              "total_ms": {
+                "n": 10,
+                "median": 3.54
+              },
+              "model_embedding_ms": {
+                "n": 0,
+                "median": null
+              }
+            },
+            "warm_index_repeat": {
+              "total_ms": {
+                "n": 10,
+                "median": 0.9
+              },
+              "model_embedding_ms": {
+                "n": 0,
+                "median": null
+              }
+            }
+          }
+        },
+        "vector": {
+          "attempted_queries": 10,
+          "ok_queries": 10,
+          "status_counts": {
+            "completed": 10
+          },
+          "query_top4_hit_cases": 8,
+          "answerable_successful_queries": 8,
+          "exact_id_hits": 10,
+          "relevant_ids_in_successful_queries": 10,
+          "facet_hits": 10,
+          "required_facets_in_successful_queries": 10,
+          "non_gold_candidates": 3,
+          "total_candidates": 13,
+          "unanswerable_with_candidates": 1,
+          "unanswerable_successful_queries": 2,
+          "mrr_at_k_answerable_successful": 1.0,
+          "rank_agreement_first_vs_warm": 10,
+          "timing": {
+            "first_index_lookup": {
+              "total_ms": {
+                "n": 10,
+                "median": 41.39
+              },
+              "model_embedding_ms": {
+                "n": 10,
+                "median": 37.97
+              }
+            },
+            "warm_index_repeat": {
+              "total_ms": {
+                "n": 10,
+                "median": 38.58
+              },
+              "model_embedding_ms": {
+                "n": 10,
+                "median": 37.89
+              }
+            }
+          }
+        },
+        "hybrid": {
+          "attempted_queries": 10,
+          "ok_queries": 10,
+          "status_counts": {
+            "completed": 10
+          },
+          "query_top4_hit_cases": 8,
+          "answerable_successful_queries": 8,
+          "exact_id_hits": 10,
+          "relevant_ids_in_successful_queries": 10,
+          "facet_hits": 10,
+          "required_facets_in_successful_queries": 10,
+          "non_gold_candidates": 3,
+          "total_candidates": 13,
+          "unanswerable_with_candidates": 1,
+          "unanswerable_successful_queries": 2,
+          "mrr_at_k_answerable_successful": 1.0,
+          "rank_agreement_first_vs_warm": 10,
+          "timing": {
+            "first_index_lookup": {
+              "total_ms": {
+                "n": 10,
+                "median": 49.44
+              },
+              "model_embedding_ms": {
+                "n": 10,
+                "median": 43.2
+              }
+            },
+            "warm_index_repeat": {
+              "total_ms": {
+                "n": 10,
+                "median": 41.23
+              },
+              "model_embedding_ms": {
+                "n": 10,
+                "median": 40.62
+              }
+            }
+          }
+        }
+      }
+    },
+    "holdout": {
+      "manifest": {
+        "documents": 10,
+        "embedded": 10,
+        "embedding_build_ms": 238.48,
+        "db_initial_sha256": "ad93c5d3a426397ea190345f1e2e75c0f1c9dec225ee10ff15e0e4c7fa522525",
+        "bank_content_sha256": "7a19cb5c200a9fc5a74c20a5a96b44dcd0316471b8ffae8bd09a32cf26db418e",
+        "snapshot": "rag-eval-v1-holdout-7a19cb5c200a"
+      },
+      "sha256": {
+        "holdout-cases.json": "615f8ce90d9d16310c2e2a71362cdd98f69114a6d77c683894af12b8ed188e67",
+        "holdout-docs.json": "4d273b133996e6568c027f9ac0ec7f3a556b1892bed3f577be84599d81c46c30"
+      },
+      "rows": [
+        {
+          "case": "h01",
+          "label": "answerable",
+          "order": [
+            "keyword",
+            "vector",
+            "hybrid"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-grain",
+                    "score": 1.0
+                  },
+                  {
+                    "id": "h-biased",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-grain"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "order"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 1.37,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-grain",
+                    "score": 1.0
+                  },
+                  {
+                    "id": "h-biased",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-grain"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "order"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 1.07,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-grain",
+                    "score": 0.915100273
+                  },
+                  {
+                    "id": "h-biased",
+                    "score": 0.858050724
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-grain"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "order"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 37.43,
+                "model_embedding_ms": 33.95,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-grain",
+                    "score": 0.915100273
+                  },
+                  {
+                    "id": "h-biased",
+                    "score": 0.858050724
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-grain"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "order"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 51.1,
+                "model_embedding_ms": 50.42,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-grain",
+                    "score": 1.0
+                  },
+                  {
+                    "id": "h-biased",
+                    "score": 0.993855796
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-grain"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "order"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 62.55,
+                "model_embedding_ms": 57.64,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-grain",
+                    "score": 1.0
+                  },
+                  {
+                    "id": "h-biased",
+                    "score": 0.993855796
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-grain"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "order"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 38.97,
+                "model_embedding_ms": 37.94,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "h02",
+          "label": "answerable",
+          "order": [
+            "keyword",
+            "hybrid",
+            "vector"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-marble",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-marble"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "length"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 3.11,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-marble",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-marble"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "length"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 0.44,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-marble",
+                    "score": 0.894023958
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-marble"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "length"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 33.36,
+                "model_embedding_ms": 32.1,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-marble",
+                    "score": 0.894023958
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-marble"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "length"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 31.28,
+                "model_embedding_ms": 30.79,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-marble",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-marble"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "length"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 63.17,
+                "model_embedding_ms": 59.04,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-marble",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-marble"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "length"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 48.75,
+                "model_embedding_ms": 47.58,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "h03",
+          "label": "answerable",
+          "order": [
+            "vector",
+            "keyword",
+            "hybrid"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-breeze",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-breeze"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "store"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 1.11,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-breeze",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-breeze"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "store"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 0.4,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-breeze",
+                    "score": 0.843160927
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-breeze"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "store"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 27.43,
+                "model_embedding_ms": 26.21,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-breeze",
+                    "score": 0.843160927
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-breeze"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "store"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 27.62,
+                "model_embedding_ms": 27.38,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-breeze",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-breeze"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "store"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 34.17,
+                "model_embedding_ms": 33.28,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-breeze",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-breeze"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "store"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 29.6,
+                "model_embedding_ms": 28.97,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "h04",
+          "label": "conflict",
+          "order": [
+            "vector",
+            "hybrid",
+            "keyword"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-copper-a",
+                    "score": 0.666666667
+                  },
+                  {
+                    "id": "h-copper-b",
+                    "score": 0.666666667
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "h-copper-a",
+                    "h-copper-b"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "old",
+                    "new"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 5.49,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-copper-a",
+                    "score": 0.666666667
+                  },
+                  {
+                    "id": "h-copper-b",
+                    "score": 0.666666667
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "h-copper-a",
+                    "h-copper-b"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "old",
+                    "new"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 0.82,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-copper-b",
+                    "score": 0.924791575
+                  },
+                  {
+                    "id": "h-copper-a",
+                    "score": 0.905123867
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "h-copper-b",
+                    "h-copper-a"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "old",
+                    "new"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 44.99,
+                "model_embedding_ms": 43.02,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-copper-b",
+                    "score": 0.924791575
+                  },
+                  {
+                    "id": "h-copper-a",
+                    "score": 0.905123867
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "h-copper-b",
+                    "h-copper-a"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "old",
+                    "new"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 47.2,
+                "model_embedding_ms": 46.46,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-copper-b",
+                    "score": 1.0
+                  },
+                  {
+                    "id": "h-copper-a",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "h-copper-b",
+                    "h-copper-a"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "old",
+                    "new"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 43.16,
+                "model_embedding_ms": 38.93,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-copper-b",
+                    "score": 1.0
+                  },
+                  {
+                    "id": "h-copper-a",
+                    "score": 1.0
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "h-copper-b",
+                    "h-copper-a"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "old",
+                    "new"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 44.13,
+                "model_embedding_ms": 43.32,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 2
+        },
+        {
+          "case": "h05",
+          "label": "partial",
+          "order": [
+            "hybrid",
+            "keyword",
+            "vector"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-web",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-web"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "frame"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 3.03,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-web",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-web"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "frame"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 1.36,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-web",
+                    "score": 0.831138159
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-web"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "frame"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 47.82,
+                "model_embedding_ms": 45.31,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-web",
+                    "score": 0.831138159
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-web"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "frame"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 44.77,
+                "model_embedding_ms": 44.17,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-web",
+                    "score": 0.964251975
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-web"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "frame"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 58.08,
+                "model_embedding_ms": 53.76,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-web",
+                    "score": 0.964251975
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 1,
+                  "exact_id_hits": [
+                    "h-web"
+                  ],
+                  "required_facets": 1,
+                  "covered_facets": [
+                    "frame"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 44.31,
+                "model_embedding_ms": 42.17,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "h06",
+          "label": "answerable",
+          "order": [
+            "hybrid",
+            "vector",
+            "keyword"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-primary",
+                    "score": 0.5
+                  },
+                  {
+                    "id": "h-secondary",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "h-primary",
+                    "h-secondary"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "write",
+                    "read"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 10.93,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-primary",
+                    "score": 0.5
+                  },
+                  {
+                    "id": "h-secondary",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "h-primary",
+                    "h-secondary"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "write",
+                    "read"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 2,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 1.15,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-primary",
+                    "score": 0.775729106
+                  },
+                  {
+                    "id": "h-secondary",
+                    "score": 0.729173544
+                  },
+                  {
+                    "id": "h-breeze",
+                    "score": 0.52986611
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "h-primary",
+                    "h-secondary"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "write",
+                    "read"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 3,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 62.43,
+                "model_embedding_ms": 59.47,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-primary",
+                    "score": 0.775729106
+                  },
+                  {
+                    "id": "h-secondary",
+                    "score": 0.729173544
+                  },
+                  {
+                    "id": "h-breeze",
+                    "score": 0.52986611
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "h-primary",
+                    "h-secondary"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "write",
+                    "read"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 3,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 94.01,
+                "model_embedding_ms": 93.57,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-primary",
+                    "score": 0.903302017
+                  },
+                  {
+                    "id": "h-secondary",
+                    "score": 0.852090898
+                  },
+                  {
+                    "id": "h-breeze",
+                    "score": 0.52986611
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "h-primary",
+                    "h-secondary"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "write",
+                    "read"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 3,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 49.89,
+                "model_embedding_ms": 42.46,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-primary",
+                    "score": 0.903302017
+                  },
+                  {
+                    "id": "h-secondary",
+                    "score": 0.852090898
+                  },
+                  {
+                    "id": "h-breeze",
+                    "score": 0.52986611
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 2,
+                  "exact_id_hits": [
+                    "h-primary",
+                    "h-secondary"
+                  ],
+                  "required_facets": 2,
+                  "covered_facets": [
+                    "write",
+                    "read"
+                  ],
+                  "first_gold_rank": 1,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 3,
+                  "unanswerable_had_candidates": null
+                },
+                "total_ms": 56.0,
+                "model_embedding_ms": 54.65,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 2
+        },
+        {
+          "case": "h07",
+          "label": "unanswerable",
+          "order": [
+            "keyword",
+            "vector",
+            "hybrid"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-misdirect",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": true
+                },
+                "total_ms": 14.33,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-misdirect",
+                    "score": 0.5
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": true
+                },
+                "total_ms": 0.35,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-misdirect",
+                    "score": 0.861588268
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": true
+                },
+                "total_ms": 112.43,
+                "model_embedding_ms": 108.93,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-misdirect",
+                    "score": 0.861588268
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": true
+                },
+                "total_ms": 33.95,
+                "model_embedding_ms": 33.68,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-misdirect",
+                    "score": 0.997747094
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": true
+                },
+                "total_ms": 95.64,
+                "model_embedding_ms": 83.16,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [
+                  {
+                    "id": "h-misdirect",
+                    "score": 0.997747094
+                  }
+                ],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 1,
+                  "total_candidates": 1,
+                  "unanswerable_had_candidates": true
+                },
+                "total_ms": 42.98,
+                "model_embedding_ms": 40.48,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        },
+        {
+          "case": "h08",
+          "label": "unanswerable",
+          "order": [
+            "keyword",
+            "hybrid",
+            "vector"
+          ],
+          "lanes": {
+            "keyword": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 0,
+                  "unanswerable_had_candidates": false
+                },
+                "total_ms": 2.48,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 0,
+                  "unanswerable_had_candidates": false
+                },
+                "total_ms": 0.3,
+                "model_embedding_ms": null,
+                "model_embedding_posted": 0
+              }
+            },
+            "vector": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 0,
+                  "unanswerable_had_candidates": false
+                },
+                "total_ms": 65.52,
+                "model_embedding_ms": 63.47,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 0,
+                  "unanswerable_had_candidates": false
+                },
+                "total_ms": 61.27,
+                "model_embedding_ms": 60.48,
+                "model_embedding_posted": 1
+              }
+            },
+            "hybrid": {
+              "first_index_lookup": {
+                "status": "completed",
+                "rank": [],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 0,
+                  "unanswerable_had_candidates": false
+                },
+                "total_ms": 49.76,
+                "model_embedding_ms": 48.28,
+                "model_embedding_posted": 1
+              },
+              "warm_index_repeat": {
+                "status": "completed",
+                "rank": [],
+                "metrics": {
+                  "required_ids": 0,
+                  "exact_id_hits": [],
+                  "required_facets": 0,
+                  "covered_facets": [],
+                  "first_gold_rank": null,
+                  "non_gold_candidates": 0,
+                  "total_candidates": 0,
+                  "unanswerable_had_candidates": false
+                },
+                "total_ms": 43.33,
+                "model_embedding_ms": 42.41,
+                "model_embedding_posted": 1
+              }
+            }
+          },
+          "unique_ranked_contexts": 1
+        }
+      ],
+      "summary": {
+        "keyword": {
+          "attempted_queries": 8,
+          "ok_queries": 8,
+          "status_counts": {
+            "completed": 8
+          },
+          "query_top4_hit_cases": 6,
+          "answerable_successful_queries": 6,
+          "exact_id_hits": 8,
+          "relevant_ids_in_successful_queries": 8,
+          "facet_hits": 8,
+          "required_facets_in_successful_queries": 8,
+          "non_gold_candidates": 2,
+          "total_candidates": 10,
+          "unanswerable_with_candidates": 1,
+          "unanswerable_successful_queries": 2,
+          "mrr_at_k_answerable_successful": 1.0,
+          "rank_agreement_first_vs_warm": 8,
+          "timing": {
+            "first_index_lookup": {
+              "total_ms": {
+                "n": 8,
+                "median": 3.07
+              },
+              "model_embedding_ms": {
+                "n": 0,
+                "median": null
+              }
+            },
+            "warm_index_repeat": {
+              "total_ms": {
+                "n": 8,
+                "median": 0.63
+              },
+              "model_embedding_ms": {
+                "n": 0,
+                "median": null
+              }
+            }
+          }
+        },
+        "vector": {
+          "attempted_queries": 8,
+          "ok_queries": 8,
+          "status_counts": {
+            "completed": 8
+          },
+          "query_top4_hit_cases": 6,
+          "answerable_successful_queries": 6,
+          "exact_id_hits": 8,
+          "relevant_ids_in_successful_queries": 8,
+          "facet_hits": 8,
+          "required_facets_in_successful_queries": 8,
+          "non_gold_candidates": 3,
+          "total_candidates": 11,
+          "unanswerable_with_candidates": 1,
+          "unanswerable_successful_queries": 2,
+          "mrr_at_k_answerable_successful": 1.0,
+          "rank_agreement_first_vs_warm": 8,
+          "timing": {
+            "first_index_lookup": {
+              "total_ms": {
+                "n": 8,
+                "median": 46.41
+              },
+              "model_embedding_ms": {
+                "n": 8,
+                "median": 44.17
+              }
+            },
+            "warm_index_repeat": {
+              "total_ms": {
+                "n": 8,
+                "median": 45.98
+              },
+              "model_embedding_ms": {
+                "n": 8,
+                "median": 45.31
+              }
+            }
+          }
+        },
+        "hybrid": {
+          "attempted_queries": 8,
+          "ok_queries": 8,
+          "status_counts": {
+            "completed": 8
+          },
+          "query_top4_hit_cases": 6,
+          "answerable_successful_queries": 6,
+          "exact_id_hits": 8,
+          "relevant_ids_in_successful_queries": 8,
+          "facet_hits": 8,
+          "required_facets_in_successful_queries": 8,
+          "non_gold_candidates": 3,
+          "total_candidates": 11,
+          "unanswerable_with_candidates": 1,
+          "unanswerable_successful_queries": 2,
+          "mrr_at_k_answerable_successful": 1.0,
+          "rank_agreement_first_vs_warm": 8,
+          "timing": {
+            "first_index_lookup": {
+              "total_ms": {
+                "n": 8,
+                "median": 53.98
+              },
+              "model_embedding_ms": {
+                "n": 8,
+                "median": 51.02
+              }
+            },
+            "warm_index_repeat": {
+              "total_ms": {
+                "n": 8,
+                "median": 43.73
+              },
+              "model_embedding_ms": {
+                "n": 8,
+                "median": 42.29
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "code_manifest": {
+    "paths_sha256": {
+      "scripts/eval_rag_retrieval_ablation.py": "cbd4bbf61165ec9cdcbd8e39e64cd57f8cab88b0c230541a7ef213c40240056d",
+      "scripts/eval_rag_three_arm.py": "e72f773cc16ebfd9d0d96722d16db588ae005c4f540be4ebd3ee30bcce5790b6",
+      "scripts/rag_eval_contract.py": "51bc411b8c0e01470b646808b542b6d314663f373380f58e8d806268a56c43a6",
+      "scripts/rag_eval_transport.py": "c7a89c966bcc71763eb4b958c28e0c2b5ffb3500b200eb92f321e695cdd37fc0",
+      "app/knowledge/retriever.py": "ed030826185b44ce2a1d7414e78971dfd0c78c97ebc61762821d4afe1bfde8d2",
+      "app/knowledge/search_index.py": "128844cf2496899ef0300597247bf61c28f48466f3e3e27b6a79891c5b90010e",
+      "app/knowledge/indexer.py": "79e01787ebf85b96574fe16d9d3c0e37321dca6cf64f4bb47c9cbba29c71f0bf",
+      "app/core/embedding_client.py": "6fb8c0a7cea3638415247f4236e601689c494d811a63790cd299c524e0175a17",
+      "app/interview/learn.py": "27e1df268289762dd83ada85a19959fae440201e4952d30f0e24a669cc40e2f0"
+    },
+    "versions": {
+      "jieba": null,
+      "numpy": "2.2.6",
+      "pydantic": "2.13.4",
+      "langchain-core": "1.5.6",
+      "httpx": "0.28.1"
+    },
+    "python": "3.10.18",
+    "sqlite": "3.50.2",
+    "tokenizer": "project_built_in_fallback"
+  }
+}

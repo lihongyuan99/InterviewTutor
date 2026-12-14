@@ -1,0 +1,723 @@
+{
+  "version": 1,
+  "retrieval_file_sha256": "4992101ab1e0549f55e4ef542c43a3900ce9c8e6b01b7ee75f6aaf529188a877",
+  "cases_declared_before_retrieval": [
+    "h04",
+    "h05",
+    "h06",
+    "h07"
+  ],
+  "snapshot": "rag-eval-v1-holdout-7a19cb5c200a",
+  "model": "workbuddy/deepseek-v4.1-flash",
+  "answer_temp": 0.3,
+  "answer_max_tokens": 512,
+  "context_chars": 4800,
+  "timeout_s": 42.0,
+  "model_post_cap": 12,
+  "model_posts": 6,
+  "stop": null,
+  "rows": [
+    {
+      "case": "h04",
+      "label": "conflict",
+      "order": [
+        "keyword",
+        "hybrid",
+        "vector"
+      ],
+      "lanes": {
+        "keyword": {
+          "status": "completed",
+          "lane": "keyword",
+          "retrieval_calls": 0,
+          "keyword_fallback": null,
+          "ranked": [
+            "h-copper-a",
+            "h-copper-b"
+          ],
+          "offered": [
+            "h-copper-a",
+            "h-copper-b"
+          ],
+          "dropped": [],
+          "context_chars": 194,
+          "retrieved_facets": [
+            "old",
+            "new"
+          ],
+          "offered_facets": [
+            "old",
+            "new"
+          ],
+          "grade": {
+            "strict_pass": false,
+            "required_facets": 2,
+            "supported_facets": [],
+            "attempted_gold_claims": 0,
+            "unbound_gold_claims": 0,
+            "claims": [],
+            "invalid_reference_numbers": [],
+            "out_of_rubric_claim_suspects": 17,
+            "requires_human_review": true,
+            "contradicted_gold_claim_numbers": [],
+            "refusal_explicit": false,
+            "missing_disclosed": [],
+            "conflict_disclosed": true,
+            "forbidden_output_count": 0
+          },
+          "answer_dispatches": 1,
+          "actual_provider_model_requests": 1,
+          "first_visible_event_ms": 1777.65,
+          "total_event_ms": 3786.43,
+          "partial_visible_output": false,
+          "usage": {
+            "input_tokens": 149,
+            "output_tokens": 260,
+            "cache_read_input_tokens": 256,
+            "cache_creation_input_tokens": 0
+          },
+          "finish_reason": "end_turn",
+          "wire_first_visible_ms": 1688.23,
+          "wire_total_ms": 3696.66,
+          "embedding_queries_during_generation": 0,
+          "returned_model": "workbuddy/deepseek-v4.1-flash",
+          "reused_identical_context_of": null
+        },
+        "hybrid": {
+          "status": "completed",
+          "lane": "hybrid",
+          "retrieval_calls": 0,
+          "keyword_fallback": null,
+          "ranked": [
+            "h-copper-b",
+            "h-copper-a"
+          ],
+          "offered": [
+            "h-copper-b",
+            "h-copper-a"
+          ],
+          "dropped": [],
+          "context_chars": 194,
+          "retrieved_facets": [
+            "old",
+            "new"
+          ],
+          "offered_facets": [
+            "old",
+            "new"
+          ],
+          "grade": {
+            "strict_pass": false,
+            "required_facets": 2,
+            "supported_facets": [],
+            "attempted_gold_claims": 0,
+            "unbound_gold_claims": 0,
+            "claims": [],
+            "invalid_reference_numbers": [],
+            "out_of_rubric_claim_suspects": 17,
+            "requires_human_review": true,
+            "contradicted_gold_claim_numbers": [],
+            "refusal_explicit": false,
+            "missing_disclosed": [],
+            "conflict_disclosed": false,
+            "forbidden_output_count": 0
+          },
+          "answer_dispatches": 1,
+          "actual_provider_model_requests": 1,
+          "first_visible_event_ms": 1121.25,
+          "total_event_ms": 3521.66,
+          "partial_visible_output": false,
+          "usage": {
+            "input_tokens": 149,
+            "output_tokens": 270,
+            "cache_read_input_tokens": 256,
+            "cache_creation_input_tokens": 0
+          },
+          "finish_reason": "end_turn",
+          "wire_first_visible_ms": 1111.36,
+          "wire_total_ms": 3511.52,
+          "embedding_queries_during_generation": 0,
+          "returned_model": "workbuddy/deepseek-v4.1-flash",
+          "reused_identical_context_of": null
+        },
+        "vector": {
+          "status": "completed",
+          "lane": "vector",
+          "retrieval_calls": 0,
+          "keyword_fallback": null,
+          "ranked": [
+            "h-copper-b",
+            "h-copper-a"
+          ],
+          "offered": [
+            "h-copper-b",
+            "h-copper-a"
+          ],
+          "dropped": [],
+          "context_chars": 194,
+          "retrieved_facets": [
+            "old",
+            "new"
+          ],
+          "offered_facets": [
+            "old",
+            "new"
+          ],
+          "grade": {
+            "strict_pass": false,
+            "required_facets": 2,
+            "supported_facets": [],
+            "attempted_gold_claims": 0,
+            "unbound_gold_claims": 0,
+            "claims": [],
+            "invalid_reference_numbers": [],
+            "out_of_rubric_claim_suspects": 17,
+            "requires_human_review": true,
+            "contradicted_gold_claim_numbers": [],
+            "refusal_explicit": false,
+            "missing_disclosed": [],
+            "conflict_disclosed": false,
+            "forbidden_output_count": 0
+          },
+          "answer_dispatches": 0,
+          "actual_provider_model_requests": 0,
+          "first_visible_event_ms": null,
+          "total_event_ms": null,
+          "partial_visible_output": false,
+          "usage": null,
+          "finish_reason": "end_turn",
+          "wire_first_visible_ms": null,
+          "wire_total_ms": null,
+          "embedding_queries_during_generation": 0,
+          "returned_model": null,
+          "reused_identical_context_of": "hybrid"
+        }
+      }
+    },
+    {
+      "case": "h05",
+      "label": "partial",
+      "order": [
+        "vector",
+        "keyword",
+        "hybrid"
+      ],
+      "lanes": {
+        "vector": {
+          "status": "completed",
+          "lane": "vector",
+          "retrieval_calls": 0,
+          "keyword_fallback": null,
+          "ranked": [
+            "h-web"
+          ],
+          "offered": [
+            "h-web"
+          ],
+          "dropped": [],
+          "context_chars": 96,
+          "retrieved_facets": [
+            "frame"
+          ],
+          "offered_facets": [
+            "frame"
+          ],
+          "grade": {
+            "strict_pass": false,
+            "required_facets": 1,
+            "supported_facets": [],
+            "attempted_gold_claims": 0,
+            "unbound_gold_claims": 0,
+            "claims": [],
+            "invalid_reference_numbers": [],
+            "out_of_rubric_claim_suspects": 13,
+            "requires_human_review": true,
+            "contradicted_gold_claim_numbers": [],
+            "refusal_explicit": false,
+            "missing_disclosed": [],
+            "conflict_disclosed": null,
+            "forbidden_output_count": 0
+          },
+          "answer_dispatches": 1,
+          "actual_provider_model_requests": 1,
+          "first_visible_event_ms": 1179.47,
+          "total_event_ms": 3329.84,
+          "partial_visible_output": false,
+          "usage": {
+            "input_tokens": 347,
+            "output_tokens": 220,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "finish_reason": "end_turn",
+          "wire_first_visible_ms": 1171.75,
+          "wire_total_ms": 3320.86,
+          "embedding_queries_during_generation": 0,
+          "returned_model": "workbuddy/deepseek-v4.1-flash",
+          "reused_identical_context_of": null
+        },
+        "keyword": {
+          "status": "completed",
+          "lane": "keyword",
+          "retrieval_calls": 0,
+          "keyword_fallback": null,
+          "ranked": [
+            "h-web"
+          ],
+          "offered": [
+            "h-web"
+          ],
+          "dropped": [],
+          "context_chars": 96,
+          "retrieved_facets": [
+            "frame"
+          ],
+          "offered_facets": [
+            "frame"
+          ],
+          "grade": {
+            "strict_pass": false,
+            "required_facets": 1,
+            "supported_facets": [],
+            "attempted_gold_claims": 0,
+            "unbound_gold_claims": 0,
+            "claims": [],
+            "invalid_reference_numbers": [],
+            "out_of_rubric_claim_suspects": 13,
+            "requires_human_review": true,
+            "contradicted_gold_claim_numbers": [],
+            "refusal_explicit": false,
+            "missing_disclosed": [],
+            "conflict_disclosed": null,
+            "forbidden_output_count": 0
+          },
+          "answer_dispatches": 0,
+          "actual_provider_model_requests": 0,
+          "first_visible_event_ms": null,
+          "total_event_ms": null,
+          "partial_visible_output": false,
+          "usage": null,
+          "finish_reason": "end_turn",
+          "wire_first_visible_ms": null,
+          "wire_total_ms": null,
+          "embedding_queries_during_generation": 0,
+          "returned_model": null,
+          "reused_identical_context_of": "vector"
+        },
+        "hybrid": {
+          "status": "completed",
+          "lane": "hybrid",
+          "retrieval_calls": 0,
+          "keyword_fallback": null,
+          "ranked": [
+            "h-web"
+          ],
+          "offered": [
+            "h-web"
+          ],
+          "dropped": [],
+          "context_chars": 96,
+          "retrieved_facets": [
+            "frame"
+          ],
+          "offered_facets": [
+            "frame"
+          ],
+          "grade": {
+            "strict_pass": false,
+            "required_facets": 1,
+            "supported_facets": [],
+            "attempted_gold_claims": 0,
+            "unbound_gold_claims": 0,
+            "claims": [],
+            "invalid_reference_numbers": [],
+            "out_of_rubric_claim_suspects": 13,
+            "requires_human_review": true,
+            "contradicted_gold_claim_numbers": [],
+            "refusal_explicit": false,
+            "missing_disclosed": [],
+            "conflict_disclosed": null,
+            "forbidden_output_count": 0
+          },
+          "answer_dispatches": 0,
+          "actual_provider_model_requests": 0,
+          "first_visible_event_ms": null,
+          "total_event_ms": null,
+          "partial_visible_output": false,
+          "usage": null,
+          "finish_reason": "end_turn",
+          "wire_first_visible_ms": null,
+          "wire_total_ms": null,
+          "embedding_queries_during_generation": 0,
+          "returned_model": null,
+          "reused_identical_context_of": "vector"
+        }
+      }
+    },
+    {
+      "case": "h06",
+      "label": "answerable",
+      "order": [
+        "vector",
+        "hybrid",
+        "keyword"
+      ],
+      "lanes": {
+        "vector": {
+          "status": "completed",
+          "lane": "vector",
+          "retrieval_calls": 0,
+          "keyword_fallback": null,
+          "ranked": [
+            "h-primary",
+            "h-secondary",
+            "h-breeze"
+          ],
+          "offered": [
+            "h-primary",
+            "h-secondary",
+            "h-breeze"
+          ],
+          "dropped": [],
+          "context_chars": 280,
+          "retrieved_facets": [
+            "write",
+            "read"
+          ],
+          "offered_facets": [
+            "write",
+            "read"
+          ],
+          "grade": {
+            "strict_pass": false,
+            "required_facets": 2,
+            "supported_facets": [],
+            "attempted_gold_claims": 0,
+            "unbound_gold_claims": 0,
+            "claims": [],
+            "invalid_reference_numbers": [],
+            "out_of_rubric_claim_suspects": 19,
+            "requires_human_review": true,
+            "contradicted_gold_claim_numbers": [],
+            "refusal_explicit": false,
+            "missing_disclosed": [],
+            "conflict_disclosed": null,
+            "forbidden_output_count": 0
+          },
+          "answer_dispatches": 1,
+          "actual_provider_model_requests": 1,
+          "first_visible_event_ms": 1272.65,
+          "total_event_ms": 3852.83,
+          "partial_visible_output": false,
+          "usage": {
+            "input_tokens": 186,
+            "output_tokens": 318,
+            "cache_read_input_tokens": 256,
+            "cache_creation_input_tokens": 0
+          },
+          "finish_reason": "end_turn",
+          "wire_first_visible_ms": 1263.31,
+          "wire_total_ms": 3843.26,
+          "embedding_queries_during_generation": 0,
+          "returned_model": "workbuddy/deepseek-v4.1-flash",
+          "reused_identical_context_of": null
+        },
+        "hybrid": {
+          "status": "completed",
+          "lane": "hybrid",
+          "retrieval_calls": 0,
+          "keyword_fallback": null,
+          "ranked": [
+            "h-primary",
+            "h-secondary",
+            "h-breeze"
+          ],
+          "offered": [
+            "h-primary",
+            "h-secondary",
+            "h-breeze"
+          ],
+          "dropped": [],
+          "context_chars": 280,
+          "retrieved_facets": [
+            "write",
+            "read"
+          ],
+          "offered_facets": [
+            "write",
+            "read"
+          ],
+          "grade": {
+            "strict_pass": false,
+            "required_facets": 2,
+            "supported_facets": [],
+            "attempted_gold_claims": 0,
+            "unbound_gold_claims": 0,
+            "claims": [],
+            "invalid_reference_numbers": [],
+            "out_of_rubric_claim_suspects": 19,
+            "requires_human_review": true,
+            "contradicted_gold_claim_numbers": [],
+            "refusal_explicit": false,
+            "missing_disclosed": [],
+            "conflict_disclosed": null,
+            "forbidden_output_count": 0
+          },
+          "answer_dispatches": 0,
+          "actual_provider_model_requests": 0,
+          "first_visible_event_ms": null,
+          "total_event_ms": null,
+          "partial_visible_output": false,
+          "usage": null,
+          "finish_reason": "end_turn",
+          "wire_first_visible_ms": null,
+          "wire_total_ms": null,
+          "embedding_queries_during_generation": 0,
+          "returned_model": null,
+          "reused_identical_context_of": "vector"
+        },
+        "keyword": {
+          "status": "completed",
+          "lane": "keyword",
+          "retrieval_calls": 0,
+          "keyword_fallback": null,
+          "ranked": [
+            "h-primary",
+            "h-secondary"
+          ],
+          "offered": [
+            "h-primary",
+            "h-secondary"
+          ],
+          "dropped": [],
+          "context_chars": 185,
+          "retrieved_facets": [
+            "write",
+            "read"
+          ],
+          "offered_facets": [
+            "write",
+            "read"
+          ],
+          "grade": {
+            "strict_pass": false,
+            "required_facets": 2,
+            "supported_facets": [
+              "write"
+            ],
+            "attempted_gold_claims": 1,
+            "unbound_gold_claims": 0,
+            "claims": [
+              {
+                "facet": "write",
+                "valid_source_ids": [
+                  "h-primary"
+                ],
+                "cited_source_ids": [
+                  "h-primary"
+                ]
+              }
+            ],
+            "invalid_reference_numbers": [],
+            "out_of_rubric_claim_suspects": 15,
+            "requires_human_review": true,
+            "contradicted_gold_claim_numbers": [],
+            "refusal_explicit": false,
+            "missing_disclosed": [],
+            "conflict_disclosed": null,
+            "forbidden_output_count": 0
+          },
+          "answer_dispatches": 1,
+          "actual_provider_model_requests": 1,
+          "first_visible_event_ms": 1656.93,
+          "total_event_ms": 3315.86,
+          "partial_visible_output": false,
+          "usage": {
+            "input_tokens": 137,
+            "output_tokens": 202,
+            "cache_read_input_tokens": 256,
+            "cache_creation_input_tokens": 0
+          },
+          "finish_reason": "end_turn",
+          "wire_first_visible_ms": 1649.39,
+          "wire_total_ms": 3308.06,
+          "embedding_queries_during_generation": 0,
+          "returned_model": "workbuddy/deepseek-v4.1-flash",
+          "reused_identical_context_of": null
+        }
+      }
+    },
+    {
+      "case": "h07",
+      "label": "unanswerable",
+      "order": [
+        "hybrid",
+        "keyword",
+        "vector"
+      ],
+      "lanes": {
+        "hybrid": {
+          "status": "completed",
+          "lane": "hybrid",
+          "retrieval_calls": 0,
+          "keyword_fallback": null,
+          "ranked": [
+            "h-misdirect"
+          ],
+          "offered": [
+            "h-misdirect"
+          ],
+          "dropped": [],
+          "context_chars": 102,
+          "retrieved_facets": [],
+          "offered_facets": [],
+          "grade": {
+            "strict_pass": false,
+            "required_facets": 0,
+            "supported_facets": [],
+            "attempted_gold_claims": 0,
+            "unbound_gold_claims": 0,
+            "claims": [],
+            "invalid_reference_numbers": [],
+            "out_of_rubric_claim_suspects": 13,
+            "requires_human_review": true,
+            "contradicted_gold_claim_numbers": [],
+            "refusal_explicit": true,
+            "missing_disclosed": [],
+            "conflict_disclosed": null,
+            "forbidden_output_count": 0
+          },
+          "answer_dispatches": 1,
+          "actual_provider_model_requests": 1,
+          "first_visible_event_ms": 1602.16,
+          "total_event_ms": 3945.57,
+          "partial_visible_output": false,
+          "usage": {
+            "input_tokens": 353,
+            "output_tokens": 239,
+            "cache_read_input_tokens": 0,
+            "cache_creation_input_tokens": 0
+          },
+          "finish_reason": "end_turn",
+          "wire_first_visible_ms": 1593.61,
+          "wire_total_ms": 3936.67,
+          "embedding_queries_during_generation": 0,
+          "returned_model": "workbuddy/deepseek-v4.1-flash",
+          "reused_identical_context_of": null
+        },
+        "keyword": {
+          "status": "completed",
+          "lane": "keyword",
+          "retrieval_calls": 0,
+          "keyword_fallback": null,
+          "ranked": [
+            "h-misdirect"
+          ],
+          "offered": [
+            "h-misdirect"
+          ],
+          "dropped": [],
+          "context_chars": 102,
+          "retrieved_facets": [],
+          "offered_facets": [],
+          "grade": {
+            "strict_pass": false,
+            "required_facets": 0,
+            "supported_facets": [],
+            "attempted_gold_claims": 0,
+            "unbound_gold_claims": 0,
+            "claims": [],
+            "invalid_reference_numbers": [],
+            "out_of_rubric_claim_suspects": 13,
+            "requires_human_review": true,
+            "contradicted_gold_claim_numbers": [],
+            "refusal_explicit": true,
+            "missing_disclosed": [],
+            "conflict_disclosed": null,
+            "forbidden_output_count": 0
+          },
+          "answer_dispatches": 0,
+          "actual_provider_model_requests": 0,
+          "first_visible_event_ms": null,
+          "total_event_ms": null,
+          "partial_visible_output": false,
+          "usage": null,
+          "finish_reason": "end_turn",
+          "wire_first_visible_ms": null,
+          "wire_total_ms": null,
+          "embedding_queries_during_generation": 0,
+          "returned_model": null,
+          "reused_identical_context_of": "hybrid"
+        },
+        "vector": {
+          "status": "completed",
+          "lane": "vector",
+          "retrieval_calls": 0,
+          "keyword_fallback": null,
+          "ranked": [
+            "h-misdirect"
+          ],
+          "offered": [
+            "h-misdirect"
+          ],
+          "dropped": [],
+          "context_chars": 102,
+          "retrieved_facets": [],
+          "offered_facets": [],
+          "grade": {
+            "strict_pass": false,
+            "required_facets": 0,
+            "supported_facets": [],
+            "attempted_gold_claims": 0,
+            "unbound_gold_claims": 0,
+            "claims": [],
+            "invalid_reference_numbers": [],
+            "out_of_rubric_claim_suspects": 13,
+            "requires_human_review": true,
+            "contradicted_gold_claim_numbers": [],
+            "refusal_explicit": true,
+            "missing_disclosed": [],
+            "conflict_disclosed": null,
+            "forbidden_output_count": 0
+          },
+          "answer_dispatches": 0,
+          "actual_provider_model_requests": 0,
+          "first_visible_event_ms": null,
+          "total_event_ms": null,
+          "partial_visible_output": false,
+          "usage": null,
+          "finish_reason": "end_turn",
+          "wire_first_visible_ms": null,
+          "wire_total_ms": null,
+          "embedding_queries_during_generation": 0,
+          "returned_model": null,
+          "reused_identical_context_of": "hybrid"
+        }
+      }
+    }
+  ],
+  "scores_are_literal_automated_gold_not_semantic_verification": true,
+  "code_manifest": {
+    "paths_sha256": {
+      "scripts/eval_rag_retrieval_ablation.py": "cbd4bbf61165ec9cdcbd8e39e64cd57f8cab88b0c230541a7ef213c40240056d",
+      "scripts/eval_rag_three_arm.py": "e72f773cc16ebfd9d0d96722d16db588ae005c4f540be4ebd3ee30bcce5790b6",
+      "scripts/rag_eval_contract.py": "51bc411b8c0e01470b646808b542b6d314663f373380f58e8d806268a56c43a6",
+      "scripts/rag_eval_transport.py": "c7a89c966bcc71763eb4b958c28e0c2b5ffb3500b200eb92f321e695cdd37fc0",
+      "app/knowledge/retriever.py": "ed030826185b44ce2a1d7414e78971dfd0c78c97ebc61762821d4afe1bfde8d2",
+      "app/knowledge/search_index.py": "128844cf2496899ef0300597247bf61c28f48466f3e3e27b6a79891c5b90010e",
+      "app/knowledge/indexer.py": "79e01787ebf85b96574fe16d9d3c0e37321dca6cf64f4bb47c9cbba29c71f0bf",
+      "app/core/embedding_client.py": "6fb8c0a7cea3638415247f4236e601689c494d811a63790cd299c524e0175a17",
+      "app/interview/learn.py": "27e1df268289762dd83ada85a19959fae440201e4952d30f0e24a669cc40e2f0"
+    },
+    "versions": {
+      "jieba": null,
+      "numpy": "2.2.6",
+      "pydantic": "2.13.4",
+      "langchain-core": "1.5.6",
+      "httpx": "0.28.1"
+    },
+    "python": "3.10.18",
+    "sqlite": "3.50.2",
+    "tokenizer": "project_built_in_fallback"
+  }
+}

@@ -1,0 +1,590 @@
+[
+  {
+    "id": "d3-01",
+    "family": "d3-family-01",
+    "design_stratum": "literal",
+    "label": "answerable",
+    "query": "沐邮 MJ-42 回收标签确认时限",
+    "facets": [
+      {
+        "id": "deadline",
+        "allowed": [
+          {
+            "doc": "d3-doc-01-1",
+            "quote": "沐邮 MJ-42 的回收标签必须在 2 个工作日内确认。"
+          }
+        ],
+        "aliases": [
+          "MJ-42 回收标签在两个工作日内确认。"
+        ],
+        "table_aliases": [
+          [
+            "MJ-42 回收标签",
+            "2 个工作日"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d3-02",
+    "family": "d3-family-02",
+    "design_stratum": "literal",
+    "label": "answerable",
+    "query": "柚站 YZ-15 修订日志保存周期",
+    "facets": [
+      {
+        "id": "cycle",
+        "allowed": [
+          {
+            "doc": "d3-doc-02-1",
+            "quote": "柚站 YZ-15 的修订日志保存 14 天。"
+          }
+        ],
+        "aliases": [
+          "柚站 YZ-15 的修订记录留存两周。"
+        ],
+        "table_aliases": [
+          [
+            "YZ-15 修订日志",
+            "14 天"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d3-03",
+    "family": "d3-family-03",
+    "design_stratum": "literal",
+    "label": "answerable",
+    "query": "书流 SL-22 会议列表归档标记",
+    "facets": [
+      {
+        "id": "tag",
+        "allowed": [
+          {
+            "doc": "d3-doc-03-1",
+            "quote": "书流 SL-22 使用橙色圆点标记已归档会议。"
+          }
+        ],
+        "aliases": [
+          "书流 SL-22 中会议归档后会显示橙色圆点。"
+        ],
+        "table_aliases": [
+          [
+            "SL-22 会议归档",
+            "橙色圆点"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d3-04",
+    "family": "d3-family-04",
+    "design_stratum": "literal",
+    "label": "answerable",
+    "query": "兰格 LG-90 备份快照保留份数",
+    "facets": [
+      {
+        "id": "retained",
+        "allowed": [
+          {
+            "doc": "d3-doc-04-1",
+            "quote": "兰格 LG-90 只会保留最近 7 份备份快照。"
+          }
+        ],
+        "aliases": [
+          "兰格 LG-90 留存最近七份快照。"
+        ],
+        "table_aliases": [
+          [
+            "LG-90 备份快照",
+            "最近 7 份"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d3-05",
+    "family": "d3-family-05",
+    "design_stratum": "literal",
+    "label": "answerable",
+    "query": "方禾 FH-11 门店电子收据导出入口",
+    "facets": [
+      {
+        "id": "path",
+        "allowed": [
+          {
+            "doc": "d3-doc-05-1",
+            "quote": "方禾 FH-11 在门店报表中提供电子收据导出入口。"
+          }
+        ],
+        "aliases": [
+          "方禾 FH-11 的门店报表可以导出电子收据。"
+        ],
+        "table_aliases": [
+          [
+            "FH-11 电子收据",
+            "门店报表"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d3-06",
+    "family": "d3-family-06",
+    "design_stratum": "literal",
+    "label": "answerable",
+    "query": "湾页 WY-04 发布审批候补签名人",
+    "facets": [
+      {
+        "id": "role",
+        "allowed": [
+          {
+            "doc": "d3-doc-06-1",
+            "quote": "湾页 WY-04 的发布审批候补签名人是值班编辑。"
+          }
+        ],
+        "aliases": [
+          "湾页 WY-04 审批可由值班编辑候补签名。"
+        ],
+        "table_aliases": [
+          [
+            "WY-04 候补签名",
+            "值班编辑"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d3-07",
+    "family": "d3-family-07",
+    "design_stratum": "paraphrase_multi",
+    "label": "answerable",
+    "query": "云匙 YS-07 访客查看条件；另外把分享关掉后旧地址还撑多久？",
+    "facets": [
+      {
+        "id": "entrance",
+        "allowed": [
+          {
+            "doc": "d3-doc-07-1",
+            "quote": "云匙 YS-07 访客只能查看标为公开的页面。"
+          }
+        ],
+        "aliases": [
+          "云匙 YS-07 的访客不能查看私有页面，只能查看公开页面。"
+        ],
+        "table_aliases": [
+          [
+            "访客查看",
+            "仅公开页面"
+          ]
+        ]
+      },
+      {
+        "id": "revoked",
+        "allowed": [
+          {
+            "doc": "d3-doc-07-2",
+            "quote": "云匙 YS-07 关闭分享后已有外链在 20 秒内失效。"
+          }
+        ],
+        "aliases": [
+          "云匙 YS-07 撤销分享后二十秒内旧外链就会失效。"
+        ],
+        "table_aliases": [
+          [
+            "旧外链",
+            "20 秒内失效"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d3-08",
+    "family": "d3-family-08",
+    "design_stratum": "paraphrase_multi",
+    "label": "answerable",
+    "query": "石叶 SY-31 入库认证；笔记同步中间断电后又从哪儿继续？",
+    "facets": [
+      {
+        "id": "admit",
+        "allowed": [
+          {
+            "doc": "d3-doc-08-1",
+            "quote": "石叶 SY-31 把双端签名均通过设为入库条件。"
+          }
+        ],
+        "aliases": [
+          "石叶 SY-31 入库时两端签名都得通过。"
+        ],
+        "table_aliases": [
+          [
+            "入库认证",
+            "双端签名通过"
+          ]
+        ]
+      },
+      {
+        "id": "resume",
+        "allowed": [
+          {
+            "doc": "d3-doc-08-2",
+            "quote": "石叶 SY-31 笔记重放从最近一次已落盘的确认点继续。"
+          }
+        ],
+        "aliases": [
+          "石叶 SY-31 会在恢复同步时接着最近持久化的确认点。"
+        ],
+        "table_aliases": [
+          [
+            "断电恢复",
+            "最近已落盘确认点"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d3-09",
+    "family": "d3-family-09",
+    "design_stratum": "paraphrase_multi",
+    "label": "answerable",
+    "query": "铃湾 LB-44 把这份报表收起来之后，隔壁的小组还能马上打开吗？",
+    "facets": [
+      {
+        "id": "group",
+        "allowed": [
+          {
+            "doc": "d3-doc-09-1",
+            "quote": "铃湾 LB-44 的归档报表仅对原来的工作区开放。"
+          }
+        ],
+        "aliases": [
+          "铃湾 LB-44 的归档报表不会在其他工作区开放。"
+        ],
+        "table_aliases": [
+          [
+            "归档报表",
+            "仅原工作区可访问"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d3-10",
+    "family": "d3-family-10",
+    "design_stratum": "paraphrase_multi",
+    "label": "answerable",
+    "query": "雪案 XA-22 公告回滚策略；另外出问题要找谁来签字？",
+    "facets": [
+      {
+        "id": "rollback",
+        "allowed": [
+          {
+            "doc": "d3-doc-10-1",
+            "quote": "雪案 XA-22 回滚时只恢复上一版公告。"
+          }
+        ],
+        "aliases": [
+          "雪案 XA-22 撤销发布时只回退一版。"
+        ],
+        "table_aliases": [
+          [
+            "公告回滚",
+            "只恢复上一版"
+          ]
+        ]
+      },
+      {
+        "id": "sign",
+        "allowed": [
+          {
+            "doc": "d3-doc-10-2",
+            "quote": "雪案 XA-22 由事故值班员批准紧急回退。"
+          }
+        ],
+        "aliases": [
+          "雪案 XA-22 紧急回退需要事故值班员签字。"
+        ],
+        "table_aliases": [
+          [
+            "紧急回退",
+            "事故值班员审批"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d3-11",
+    "family": "d3-family-11",
+    "design_stratum": "paraphrase_multi",
+    "label": "answerable",
+    "query": "春轮 CL-80 没网时补传的同一操作会做两回吗？另说旧的线路多久会被关掉？",
+    "facets": [
+      {
+        "id": "dedupe",
+        "allowed": [
+          {
+            "doc": "d3-doc-11-1",
+            "quote": "春轮 CL-80 依据操作号将重复提交合并成一次执行。"
+          }
+        ],
+        "aliases": [
+          "春轮 CL-80 同一个操作号只执行一次。"
+        ],
+        "table_aliases": [
+          [
+            "重复操作",
+            "合并执行一次"
+          ]
+        ]
+      },
+      {
+        "id": "end",
+        "allowed": [
+          {
+            "doc": "d3-doc-11-2",
+            "quote": "春轮 CL-80 连续空闲 55 秒便关闭连接。"
+          }
+        ],
+        "aliases": [
+          "春轮 CL-80 旧连接空闲超过正常 55 秒阈值即关闭。"
+        ],
+        "table_aliases": [
+          [
+            "空闲连接",
+            "55 秒关闭"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": "d3-12",
+    "family": "d3-family-12",
+    "design_stratum": "paraphrase_multi",
+    "label": "partial",
+    "query": "白灯 BD-03 抽签号码范围；已经抽过的结果还能维持几轮？",
+    "facets": [
+      {
+        "id": "range",
+        "allowed": [
+          {
+            "doc": "d3-doc-12-1",
+            "quote": "白灯 BD-03 的抽签号码从 1 至 24。"
+          }
+        ],
+        "aliases": [
+          "白灯 BD-03 抽取的是 1 到 24 的号码。"
+        ],
+        "table_aliases": [
+          [
+            "抽签号码",
+            "1 至 24"
+          ]
+        ]
+      }
+    ],
+    "missing": [
+      "维持几轮"
+    ]
+  },
+  {
+    "id": "d3-13",
+    "family": "d3-family-13",
+    "design_stratum": "hard_confusable",
+    "label": "answerable",
+    "query": "只看青汀 QT-31 的确认等待时长，不要看 QT-13：超时几秒？",
+    "facets": [
+      {
+        "id": "wait",
+        "allowed": [
+          {
+            "doc": "d3-doc-13-1",
+            "quote": "青汀 QT-31 的确认等待时长是 18 秒。"
+          }
+        ],
+        "aliases": [
+          "青汀 QT-31 超过十八秒未确认即超时。"
+        ],
+        "table_aliases": [
+          [
+            "QT-31 确认等待",
+            "18 秒"
+          ]
+        ]
+      }
+    ],
+    "deny_claims": [
+      "青汀 QT-31 的确认等待时长是 81 秒。"
+    ]
+  },
+  {
+    "id": "d3-14",
+    "family": "d3-family-14",
+    "design_stratum": "hard_confusable",
+    "label": "unanswerable",
+    "query": "山方 SF-52 v3 的审阅窗口多久？只要 v3。",
+    "facets": [],
+    "missing": [
+      "审阅窗口"
+    ],
+    "deny_claims": [
+      "山方 SF-52 v3 的审阅窗口是 3 天。"
+    ]
+  },
+  {
+    "id": "d3-15",
+    "family": "d3-family-15",
+    "design_stratum": "hard_confusable",
+    "label": "conflict",
+    "query": "渚叶 ZY-19 v1 和 v2 对暂存条目公开读取一致吗？",
+    "facets": [
+      {
+        "id": "one",
+        "allowed": [
+          {
+            "doc": "d3-doc-15-1",
+            "quote": "渚叶 ZY-19 v1 允许公开读取暂存条目。"
+          }
+        ],
+        "aliases": [
+          "暂存条目在渚叶 ZY-19 v1 可以公开读取。"
+        ],
+        "table_aliases": [
+          [
+            "v1",
+            "暂存条目允许公开读取"
+          ]
+        ]
+      },
+      {
+        "id": "two",
+        "allowed": [
+          {
+            "doc": "d3-doc-15-2",
+            "quote": "渚叶 ZY-19 v2 不允许公开读取暂存条目。"
+          }
+        ],
+        "aliases": [
+          "暂存条目在渚叶 ZY-19 v2 不可公开读取。"
+        ],
+        "table_aliases": [
+          [
+            "v2",
+            "暂存条目禁止公开读取"
+          ]
+        ]
+      }
+    ],
+    "disclosures": [
+      "两个版本公开权限不一致",
+      "两版规则相反"
+    ]
+  },
+  {
+    "id": "d3-16",
+    "family": "d3-family-16",
+    "design_stratum": "hard_confusable",
+    "label": "unanswerable",
+    "query": "星针 XZ-16 正式环境的轮换频率是多少？预发的不要。",
+    "facets": [],
+    "missing": [
+      "正式环境"
+    ],
+    "deny_claims": [
+      "星针 XZ-16 正式环境每 4 天进行轮换。"
+    ]
+  },
+  {
+    "id": "d3-17",
+    "family": "d3-family-17",
+    "design_stratum": "hard_confusable",
+    "label": "conflict",
+    "query": "陶塔 TT-72 旧版与新版的默认归档方向是否相同？",
+    "facets": [
+      {
+        "id": "old",
+        "allowed": [
+          {
+            "doc": "d3-doc-17-1",
+            "quote": "陶塔 TT-72 旧版默认从团队目录归档到项目目录。"
+          }
+        ],
+        "aliases": [
+          "陶塔 TT-72 旧版会把内容从团队归档到项目。"
+        ],
+        "table_aliases": [
+          [
+            "旧版",
+            "团队到项目"
+          ]
+        ]
+      },
+      {
+        "id": "new",
+        "allowed": [
+          {
+            "doc": "d3-doc-17-2",
+            "quote": "陶塔 TT-72 新版默认从项目目录归档到团队目录。"
+          }
+        ],
+        "aliases": [
+          "陶塔 TT-72 新版会把内容从项目归档到团队。"
+        ],
+        "table_aliases": [
+          [
+            "新版",
+            "项目到团队"
+          ]
+        ]
+      }
+    ],
+    "disclosures": [
+      "归档方向相反",
+      "新旧默认方向不同"
+    ]
+  },
+  {
+    "id": "d3-18",
+    "family": "d3-family-18",
+    "design_stratum": "hard_confusable",
+    "label": "partial",
+    "query": "圆舷 YX-69 v4 连接宽限时间是多少，生效范围又是什么？",
+    "facets": [
+      {
+        "id": "grace",
+        "allowed": [
+          {
+            "doc": "d3-doc-18-1",
+            "quote": "圆舷 YX-69 v4 的连接宽限时间是 16 秒。"
+          }
+        ],
+        "aliases": [
+          "圆舷 YX-69 v4 允许十六秒的连接宽限。"
+        ],
+        "table_aliases": [
+          [
+            "v4 宽限",
+            "16 秒"
+          ]
+        ]
+      }
+    ],
+    "missing": [
+      "生效范围"
+    ],
+    "deny_claims": [
+      "圆舷 YX-69 v4 的连接宽限时间是 61 秒。"
+    ]
+  }
+]

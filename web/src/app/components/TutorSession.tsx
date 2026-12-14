@@ -1,60 +1,57 @@
-import { Link, useNavigate, useOutletContext, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+  ArrowUp,
   Brain,
   BookOpen,
   Building2,
   CalendarDays,
   CheckCircle,
-  ChevronDown,
   ChevronRight,
-  Circle,
   Loader2,
   MessageCircleQuestion,
-  PanelRightClose,
-  PanelRightOpen,
-  Send,
+  Mic,
   Sparkles,
   Square,
-  Target,
-  XCircle,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { MarkdownPreview } from "./MarkdownPreview";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import "./TutorConversation.css";
+import { TutorReplySources } from "./TutorReplySources";
+import { observedWebSearch, pendingReplyBody, replySourceView, type ReplySearchReport } from "../../lib/reply-sources";
 import { API_BASE_URL, ENABLE_STREAMING, apiSend } from "../../lib/api";
 import { clearDraftTask, loadDraftTask } from "../../lib/draftTask";
 import { normalizePlanSteps, type TaskPlan } from "../../lib/plan";
 import { EVENT_REQUEST_PLAN } from "../../lib/events";
-import { apiGet } from "../../lib/api";
 import { goalKeys, rememberActiveGoal, useGoal } from "../../lib/goals";
-import { ModelSwitcher } from "./ModelSwitcher";
+import { TutorTurnMenu, useTutorTurnOptions, type TutorTurnOptions } from "./TutorTurnMenu";
+import { TutorSpeechButton, useTutorSpeech } from "./TutorSpeech";
+import { DictationControls, useTutorDictation } from "./TutorDictation";
+import { TutorPrepButton } from "./PrepWorkspace";
+import { KnowledgeModelPicker, TutorKnowledgeFeed, useTutorKnowledge } from "./TutorKnowledge";
+import type { KnowledgeScope } from "../../lib/knowledge-route";
+import { readTutorContextUsage, type TutorContextUsage } from "../../lib/tutor-context-usage";
+import { TutorBranchBar, TutorForkDialog, TutorMessageForkActions } from "./TutorBranches";
+import { branchFetch, branchPath, isBranchId, newBranchOperation, type Branch, type ForkAnchor } from "../../lib/session-branches";
 
 interface ReplyMetrics {
   elapsed_ms: number;
-  input_tokens: number;
-  output_tokens: number;
-  total_tokens: number;
+  first_visible_ms: number | null;
+  first_visible_mode: "model_stream" | "buffered" | null;
+  input_tokens: number | null;
+  output_tokens: number | null;
+  total_tokens: number | null;
   llm_calls: number;
+  usage_reported_calls: number | null;
+  cache_read_input_tokens: number | null;
+  cache_write_input_tokens: number | null;
+  other_input_tokens: number | null;
 }
 
-type ProcessStepStatus = "pending" | "active" | "complete" | "stopped" | "error";
 type ReplyProcessState = "running" | "complete" | "stopped" | "error";
-
-interface ProcessStep {
-  id: "analyze" | "modules" | "compose";
-  label: string;
-  detail?: string;
-  status: ProcessStepStatus;
-}
-
-interface ReplyProcess {
-  state: ReplyProcessState;
-  expanded: boolean;
-  steps: ProcessStep[];
-}
 
 interface Message {
   id: string;
+  speechId?: string;
   role: "user" | "assistant" | "divider";
   content: string;
   timestamp: string;
@@ -63,11 +60,14 @@ interface Message {
   planError?: string;
   suggestedReplies?: string[];
   metrics?: ReplyMetrics;
-  process?: ReplyProcess;
+  process?: ReplyProcessState;
+  webSearch?: ReplySearchReport;
+  loadedHistory?: boolean;
+  contextUsage?: TutorContextUsage;
+  savedId?: string;
 }
 
 interface OutletContext {
-  isPanelOpen: boolean;
   setIsPanelOpen: (open: boolean) => void;
 }
 
@@ -86,10 +86,13 @@ interface TaskSessionsResponse {
 
 interface SessionMessage {
   message_id: string;
+  speech_id?: string;
   role: "user" | "assistant";
   content: string;
   timestamp: string;
   metrics?: ReplyMetrics;
+  web_search?: ReplySearchReport;
+  context_usage?: TutorContextUsage | null;
 }
 
 interface SessionMessagesResponse {
@@ -101,199 +104,46 @@ interface SessionMessagesResponse {
 }
 
 interface StreamEvent {
-  event: "start" | "delta" | "done" | "error" | "interrupted" | "intent" | "node" | "progress";
+  event: "start" | "delta" | "done" | "error" | "interrupted" | "intent" | "node" | "progress" | "action";
   data: Record<string, any>;
+}
+
+interface ChatPayload {
+  task_id: string;
+  session_id: string;
+  message: string;
+  topic: string;
+  plan_hint: boolean;
+  summarize_session: boolean;
+  tutor_options?: TutorTurnOptions;
 }
 
 const SUMMARY_TRIGGER = "\u751f\u6210\u5b66\u4e60\u603b\u7ed3";
 
-const MODULE_LABELS: Record<string, string> = {
-  tutor_answer: "知识讲解",
-  judge: "回答评估",
-  inquiry: "引导追问",
-  summary: "生成总结",
-  plan: "制定学习计划",
-  concluding: "整理学习笔记",
+const searchStatus: Record<ReplySearchReport["status"], string> = {
+  found: "已联网搜索（Magpie）",
+  empty: "联网搜索未找到可引用结果（Magpie）",
+  failed: "联网搜索失败（Magpie）",
+  cached: "使用了 Magpie 的缓存搜索结果（未重新联网）",
 };
 
-function createInitialReplyProcess(): ReplyProcess {
-  return {
-    state: "running",
-    expanded: true,
-    steps: [
-      { id: "analyze", label: "理解问题", status: "active" },
-      { id: "compose", label: "组织回复", status: "pending" },
-    ],
-  };
-}
-
-function processAfterAnalysis(process: ReplyProcess | undefined, modulesValue: unknown): ReplyProcess {
-  const current = process ?? createInitialReplyProcess();
-  const rawModules = Array.isArray(modulesValue)
-    ? modulesValue.filter((item): item is string => typeof item === "string")
-    : [];
-  const moduleLabels = rawModules
-    .map((moduleName) => MODULE_LABELS[moduleName])
-    .filter((label): label is string => Boolean(label));
-  const hasModules = rawModules.length > 0;
-
-  return {
-    ...current,
-    state: "running",
-    steps: [
-      { id: "analyze", label: "理解问题", status: "complete" },
-      ...(hasModules
-        ? [{
-            id: "modules" as const,
-            label: "调用教学模块",
-            detail: moduleLabels.length > 0 ? moduleLabels.join("、") : "处理学习请求",
-            status: "active" as const,
-          }]
-        : []),
-      {
-        id: "compose",
-        label: "组织回复",
-        status: hasModules ? "pending" : "active",
-      },
-    ],
-  };
-}
-
-function processForGenericProgress(process: ReplyProcess | undefined): ReplyProcess {
-  const current = process ?? createInitialReplyProcess();
-  const hasDetailedProgress = current.steps.some(
-    (step) => step.id === "modules" || (step.id === "compose" && step.status === "active"),
-  );
-  if (hasDetailedProgress) {
-    return current;
-  }
-  return processAfterAnalysis(current, ["unknown"]);
-}
-
-function processForComposition(process: ReplyProcess | undefined): ReplyProcess {
-  const current = process ?? createInitialReplyProcess();
-  return {
-    ...current,
-    state: "running",
-    steps: current.steps.map((step) => ({
-      ...step,
-      status: step.id === "compose" ? "active" : "complete",
-    })),
-  };
-}
-
-function completeReplyProcess(process: ReplyProcess | undefined): ReplyProcess {
-  const current = process ?? createInitialReplyProcess();
-  return {
-    ...current,
-    state: "complete",
-    expanded: false,
-    steps: current.steps.map((step) => ({ ...step, status: "complete" })),
-  };
-}
-
-function finishReplyProcess(
-  process: ReplyProcess | undefined,
-  state: "stopped" | "error",
-): ReplyProcess {
-  const current = process ?? createInitialReplyProcess();
-  const terminalStatus: ProcessStepStatus = state === "stopped" ? "stopped" : "error";
-  let markedTerminal = false;
-  const steps = current.steps.map((step) => {
-    if (!markedTerminal && step.status === "active") {
-      markedTerminal = true;
-      return { ...step, status: terminalStatus };
-    }
-    return step;
-  });
-
-  return {
-    ...current,
-    state,
-    expanded: true,
-    steps,
-  };
-}
-
 function stopReplyMessage(message: Message): Message {
-  return {
-    ...message,
-    content: message.content.includes("[已停止生成]")
-      ? message.content
-      : `${message.content}${message.content ? "\n\n" : ""}[已停止生成]`,
-    process: finishReplyProcess(message.process, "stopped"),
-  };
+  return { ...message, process: "stopped" };
 }
 
-function processTitle(process: ReplyProcess): string {
-  if (process.state === "complete") return `已完成 ${process.steps.length} 个步骤`;
-  if (process.state === "stopped") return "生成已停止";
-  if (process.state === "error") return "处理失败";
-  const activeStep = process.steps.find((step) => step.status === "active");
-  return activeStep ? `正在${activeStep.label}` : "正在处理请求";
-}
-
-function ProcessStatusIcon({ status }: { status: ProcessStepStatus }) {
-  if (status === "active") {
-    return <Loader2 className="h-4 w-4 shrink-0 animate-spin text-indigo-500" aria-hidden="true" />;
-  }
-  if (status === "complete") {
-    return <CheckCircle className="h-4 w-4 shrink-0 text-emerald-500" aria-hidden="true" />;
-  }
-  if (status === "stopped") {
-    return <Square className="h-3.5 w-3.5 shrink-0 text-amber-500" aria-hidden="true" />;
-  }
-  if (status === "error") {
-    return <XCircle className="h-4 w-4 shrink-0 text-red-500" aria-hidden="true" />;
-  }
-  return <Circle className="h-3.5 w-3.5 shrink-0 text-gray-300 dark:text-gray-600" aria-hidden="true" />;
-}
-
-function ReplyProcessCard({
-  messageId,
-  process,
-  onToggle,
-}: {
-  messageId: string;
-  process: ReplyProcess;
-  onToggle: () => void;
-}) {
-  const panelId = `reply-process-${messageId}`;
-  const summaryStatus: ProcessStepStatus =
-    process.state === "running" ? "active" : process.state;
-
+function ReplyStatus({ message, compactSources }: { message: Message; compactSources: boolean }) {
+  const observed = message.webSearch && searchStatus[message.webSearch.status];
+  const running = message.process === "running" && !message.content && !observed;
+  const outcome = message.process === "stopped" ? "已停止生成"
+    : message.process === "error" ? "回复未完成" : "";
+  const line = [outcome, observed].filter(Boolean).join(" · ") || (running ? "正在生成回复…" : "");
+  if (!line) return null;
   return (
-    <div className="mb-3 w-full overflow-hidden rounded-xl border border-indigo-100 bg-indigo-50/60 dark:border-indigo-800/70 dark:bg-indigo-950/30">
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={process.expanded}
-        aria-controls={panelId}
-        className="flex w-full items-center gap-2.5 px-4 py-3 text-left text-sm font-medium text-gray-700 transition-colors hover:bg-indigo-100/60 dark:text-gray-200 dark:hover:bg-indigo-900/30"
-      >
-        <ProcessStatusIcon status={summaryStatus} />
-        <span className="flex-1">{processTitle(process)}</span>
-        {process.expanded ? (
-          <ChevronDown className="h-4 w-4 text-gray-400" aria-hidden="true" />
-        ) : (
-          <ChevronRight className="h-4 w-4 text-gray-400" aria-hidden="true" />
-        )}
-      </button>
-      {process.expanded && (
-        <div id={panelId} className="space-y-2.5 border-t border-indigo-100 px-4 py-3 dark:border-indigo-800/70">
-          {process.steps.map((step) => (
-            <div key={step.id} className="flex items-start gap-2.5 text-sm">
-              <ProcessStatusIcon status={step.status} />
-              <div className="min-w-0">
-                <div className="text-gray-700 dark:text-gray-200">{step.label}</div>
-                {step.detail && (
-                  <div className="mt-0.5 text-gray-500 dark:text-gray-400">{step.detail}</div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
+    <div className="chat-reply-status" role="status" data-state={message.process || "complete"}>
+      {running && <Loader2 size={13} className="chat-reply-spinner" aria-hidden="true" />}
+      <span>{line}</span>
+      {!compactSources && message.webSearch && message.webSearch.source_count > 0 &&
+        <span className="chat-reply-source-count">· {message.webSearch.source_count} 条来源</span>}
     </div>
   );
 }
@@ -313,12 +163,20 @@ function normalizeReplyMetrics(value: unknown): ReplyMetrics | undefined {
     const parsed = Number(raw[key]);
     return Number.isFinite(parsed) ? Math.max(0, Math.round(parsed)) : 0;
   };
+  const count = (key: string) => typeof raw[key] === "number" && Number.isFinite(raw[key]) && raw[key] >= 0 ? Math.round(raw[key]) : null;
+  const tokenCount = (key: string) => raw.usage_reported_calls == null && raw[key] === 0 && numberValue("llm_calls") > 0 ? null : count(key);
   return {
     elapsed_ms: numberValue("elapsed_ms"),
-    input_tokens: numberValue("input_tokens"),
-    output_tokens: numberValue("output_tokens"),
-    total_tokens: numberValue("total_tokens"),
+    first_visible_ms: count("first_visible_ms"),
+    first_visible_mode: raw.first_visible_mode === "model_stream" || raw.first_visible_mode === "buffered" ? raw.first_visible_mode : null,
+    input_tokens: tokenCount("input_tokens"),
+    output_tokens: tokenCount("output_tokens"),
+    total_tokens: tokenCount("total_tokens"),
     llm_calls: numberValue("llm_calls"),
+    usage_reported_calls: count("usage_reported_calls"),
+    cache_read_input_tokens: count("cache_read_input_tokens"),
+    cache_write_input_tokens: count("cache_write_input_tokens"),
+    other_input_tokens: count("other_input_tokens"),
   };
 }
 
@@ -328,11 +186,11 @@ function formatElapsed(elapsedMs: number) {
   return `${seconds < 10 ? seconds.toFixed(1) : seconds.toFixed(0)} 秒`;
 }
 
-function formatTokens(tokens: number) {
-  return Math.max(0, Math.round(tokens)).toLocaleString("zh-CN");
+function formatTokens(tokens: number | null) {
+  return tokens == null ? "未报告" : tokens.toLocaleString("zh-CN");
 }
 
-function makeMessage(role: "user" | "assistant", content: string): Message {
+function makeMessage(role: Message["role"], content: string): Message {
   return {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     role,
@@ -351,7 +209,28 @@ function createChatSessionId(taskId: string): string {
 
 export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
   const { taskId, goalId } = useParams<{ taskId: string; goalId: string }>();
+  // 同一路由切换目标时，卸载旧会话并中止其在途请求，隔离输入框、草案及笔记状态。
+  return <TutorConversation key={goalId || taskId} readOnly={readOnly} />;
+}
+
+function TutorConversation({ readOnly }: { readOnly: boolean }) {
+  const composerHintId = useId();
+  const { taskId, goalId } = useParams<{ taskId: string; goalId: string }>();
+  const location = useLocation();
   const navigate = useNavigate();
+  const modeParams = new URLSearchParams(location.search);
+  const knowledgeMode = !!goalId && !readOnly && modeParams.get("knowledge") === "1";
+  const branchParam = modeParams.get("branch");
+  const branchThread = !!goalId && !readOnly && !knowledgeMode && branchParam !== null;
+  const explicitSession = !branchThread && !knowledgeMode && goalId ? modeParams.get("session") : null;
+  const threadKey = branchThread ? `branch:${branchParam}` : `main:${explicitSession || "latest"}`;
+  const knowledgeScope: KnowledgeScope = {
+    question_id: modeParams.get("question_id") || undefined,
+    snapshot_id: modeParams.get("snapshot_id") || undefined,
+    dimension: modeParams.get("dimension") || undefined,
+    source_file: modeParams.get("source_file") || modeParams.get("source") || undefined,
+  };
+  const knowledge = useTutorKnowledge(knowledgeMode, goalId || "");
   const queryClient = useQueryClient();
   const routeTaskId = goalId || taskId;
   const rawTaskId = routeTaskId ? (routeTaskId.startsWith("task_") ? routeTaskId.slice(5) : routeTaskId) : "";
@@ -363,12 +242,31 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
   const { data: goal } = useGoal(currentTaskId === "task_default" ? undefined : currentTaskId);
   const context = useOutletContext<OutletContext>();
   const [messages, setMessages] = useState<Message[]>([]);
+  // Do not reach past the previous reply to an older measured one; an
+  // unsupported, interrupted or old turn is explicitly unknown.
+  const previousUsage = [...messages].reverse().find(
+    (message) => message.role === "assistant" && message.process !== "running",
+  )?.contextUsage;
   const [inputText, setInputText] = useState("");
+  const [branch, setBranch] = useState<Branch>();
+  const [forkAnchor, setForkAnchor] = useState<ForkAnchor>();
+  const [searchPublic, setSearchPublic] = useState(false);
+  const pendingBranchOperation = useRef<{ key: string; id: string } | undefined>(undefined);
+  const branchDrafts = useRef(new Map<string, string>());
+  const [branchesAvailable, setBranchesAvailable] = useState(false);
+  const searchAllowed = branch && !branch.archived && (!branch.next_is_first || branch.mode === "rebuild");
+  const fixedRetryDraft = !!branch?.next_is_first && branch.mode === "retry";
+  function updateInputDraft(value: string) {
+    branchDrafts.current.set(threadKey, value);
+    setInputText(value);
+  }
   const [isSending, setIsSending] = useState(false);
+  const turnControl = useTutorTurnOptions(!readOnly && !knowledgeMode);
   const [isSummarizing, setIsSummarizing] = useState(false);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
   const [errorText, setErrorText] = useState<string | null>(null);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const speech = useTutorSpeech(currentTaskId, activeSessionId);
   const [confirmingPlanId, setConfirmingPlanId] = useState<string | null>(null);
   const [taskTitleDisplay, setTaskTitleDisplay] = useState("学习任务");
   const [isStopping, setIsStopping] = useState(false);
@@ -379,15 +277,38 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
     loadDraftTask()
   );
   const [planStatus, setPlanStatus] = useState<string | null>(null);
-  const summaryAssistantIdRef = useRef<string | null>(null);
-  const summaryBufferRef = useRef<string>("");
   const activeAssistantIdRef = useRef<string | null>(null);
   const activeSessionIdRef = useRef<string | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const isComposingRef = useRef(false);
   const compositionEndedAtRef = useRef(0);
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
+  const voice = useTutorDictation(activeSessionId, (text) => {
+    setInputText((draft) => draft + (draft && !/\s$/.test(draft) ? " " : "") + text);
+    inputRef.current?.focus();
+  });
   const [isGeneratingGoalPlan, setIsGeneratingGoalPlan] = useState(false);
+  const feedRef = useRef<HTMLDivElement>(null);
+  const followReply = useRef(true);
+
+  // 计划任务可以带入问题，但由用户决定是否发送。
+  useEffect(() => {
+    const prompt = location.state?.prompt;
+    if (knowledgeMode) {
+      const query = new URLSearchParams(location.search).get("q");
+      if (query) knowledge.setDraft(query.slice(0, 4000));
+      else if (knowledgeScope.question_id) knowledge.setDraft((current) => current || "请讲解这道题。");
+      return;
+    }
+    if (branchThread || readOnly || typeof prompt !== "string" || !prompt.trim()) return;
+    setInputText(prompt);
+    inputRef.current?.focus();
+  }, [location.key, location.state, readOnly, knowledgeMode, branchThread]);
+
+  useLayoutEffect(() => {
+    const feed = feedRef.current;
+    if (feed && followReply.current && !readOnly) feed.scrollTop = feed.scrollHeight;
+  }, [messages, readOnly, showAcceptNoteButton, knowledgeMode, knowledge.replies, knowledge.stage]);
 
   useEffect(() => {
     activeSessionIdRef.current = activeSessionId;
@@ -409,25 +330,39 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
     );
   };
 
-  const toggleReplyProcess = (assistantId: string) => {
-    updateAssistantMessage(assistantId, (message) =>
-      message.process
-        ? {
-            ...message,
-            process: {
-              ...message.process,
-              expanded: !message.process.expanded,
-            },
-          }
-        : message
-    );
+  function openThread(kind: "branch" | "session", id: string) {
+    if (isSending || isGeneratingGoalPlan || voice.busy) return;
+    branchDrafts.current.set(threadKey, inputText);
+    if (!branchThread && activeSessionIdRef.current) {
+      branchDrafts.current.set(`main:${activeSessionIdRef.current}`, inputText);
+    }
+    speech.stop();
+    setForkAnchor(undefined);
+    navigate({ pathname: location.pathname, search: "?" + new URLSearchParams({ [kind]: id }).toString() });
+  }
+
+  const acceptSessionId = (sessionId: string, assistantId: string) => {
+    if (sessionId === activeSessionIdRef.current) return;
+    // 普通提问跨日时后端会另开会话。保留本轮提问和回复，使屏幕与总结范围一致。
+    setMessages((previous) => {
+      const replyIndex = previous.findIndex((item) => item.id === assistantId);
+      if (replyIndex < 2) return previous;
+      return [
+        makeMessage("divider", "已开启新会话，之前的对话可在历史记录中查看"),
+        ...previous.slice(replyIndex - 1),
+      ];
+    });
+    setShowAcceptNoteButton(false);
+    setLatestSummary("");
+    activeSessionIdRef.current = sessionId;
+    setActiveSessionId(sessionId);
   };
 
   const readStreamResponse = async (
     response: Response,
     assistantId: string,
     signal: AbortSignal,
-  ): Promise<{ sessionId?: string; isConcluded?: boolean; planProposal?: TaskPlan | null; planStatus?: string | null; suggestedReplies?: string[]; metrics?: ReplyMetrics }> => {
+  ): Promise<{ replyText?: string; isConcluded?: boolean; planProposal?: TaskPlan | null; planStatus?: string | null; suggestedReplies?: string[]; metrics?: ReplyMetrics; userSavedId?: string; assistantSavedId?: string; branchRevision?: string }> => {
     const reader = response.body?.getReader();
     if (!reader) {
       throw new Error("流式响应不可读");
@@ -435,12 +370,15 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
 
     const decoder = new TextDecoder("utf-8");
     let buffer = "";
-    let finalSessionId: string | undefined;
+    let replyText = "";
     let finalConcluded = false;
     let finalPlan: TaskPlan | null = null;
     let finalPlanStatus: string | null | undefined;
     let finalSuggestedReplies: string[] | undefined;
     let finalMetrics: ReplyMetrics | undefined;
+    let userSavedId: string | undefined;
+    let assistantSavedId: string | undefined;
+    let branchRevision: string | undefined;
     let interrupted = false;
     let receivedDone = false;
 
@@ -465,52 +403,30 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
           const evt = JSON.parse(line) as StreamEvent;
           if (evt.event === "start") {
             if (evt.data?.session_id) {
-              finalSessionId = String(evt.data.session_id);
-              activeSessionIdRef.current = finalSessionId;
-              setActiveSessionId(finalSessionId);
+              acceptSessionId(String(evt.data.session_id), assistantId);
             }
-          } else if (evt.event === "intent") {
-            const intentStatus = String(evt.data?.status ?? "");
-            updateAssistantMessage(assistantId, (message) => ({
-              ...message,
-              process:
-                intentStatus === "analyzed"
-                  ? processAfterAnalysis(message.process, evt.data?.modules)
-                  : message.process ?? createInitialReplyProcess(),
-            }));
-          } else if (evt.event === "progress") {
-            updateAssistantMessage(assistantId, (message) => ({
-              ...message,
-              process: Array.isArray(evt.data?.modules)
-                ? processAfterAnalysis(message.process, evt.data.modules)
-                : processForGenericProgress(message.process),
-            }));
-          } else if (evt.event === "node") {
-            if (evt.data?.status === "processing") {
-              updateAssistantMessage(assistantId, (message) => ({
-                ...message,
-                process: processForComposition(message.process),
-              }));
-            }
+          } else if (evt.event === "action" && evt.data?.action === "web_search") {
+            const webSearch = observedWebSearch(evt.data.report);
+            if (webSearch) updateAssistantMessage(assistantId, (message) => ({ ...message, webSearch }));
           } else if (evt.event === "delta") {
             const delta = String(evt.data?.text ?? "");
             if (delta) {
+              replyText += delta;
               updateAssistantMessage(assistantId, (message) => ({
                 ...message,
                 content: message.content + delta,
-                process: processForComposition(message.process),
               }));
-              if (summaryAssistantIdRef.current === assistantId) {
-                summaryBufferRef.current += delta;
-              }
             }
           } else if (evt.event === "interrupted") {
             interrupted = true;
             updateAssistantMessage(assistantId, stopReplyMessage);
           } else if (evt.event === "done") {
             receivedDone = true;
+            userSavedId = evt.data?.user_message_id;
+            assistantSavedId = evt.data?.assistant_message_id;
+            branchRevision = evt.data?.branch_revision;
             if (evt.data?.session_id) {
-              finalSessionId = String(evt.data.session_id);
+              acceptSessionId(String(evt.data.session_id), assistantId);
             }
             finalConcluded = Boolean(evt.data?.is_concluded);
             if (evt.data?.plan_proposal) {
@@ -526,12 +442,11 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
             updateAssistantMessage(assistantId, (message) => ({
               ...message,
               metrics: finalMetrics ?? message.metrics,
-              process: completeReplyProcess(message.process),
+              speechId: evt.data?.speech_id,
+              process: "complete",
+              webSearch: observedWebSearch(evt.data?.web_search) ?? message.webSearch,
+              contextUsage: readTutorContextUsage(evt.data?.context_usage),
             }));
-            // 如果是总结完成，显示接受笔记更新按钮
-            if (finalConcluded) {
-              setShowAcceptNoteButton(true);
-            }
           } else if (evt.event === "error") {
             const err = evt.data?.message || "流式响应失败";
             throw new Error(String(err));
@@ -543,34 +458,26 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
 
     // 如果被中断，不要返回正常的完成状态
     if (interrupted) {
-      return { sessionId: finalSessionId, isConcluded: false, planProposal: null };
+      return { isConcluded: false, planProposal: null };
     }
     if (!receivedDone) {
       throw new Error("流式响应提前结束");
     }
 
-    return { sessionId: finalSessionId, isConcluded: finalConcluded, planProposal: finalPlan, planStatus: finalPlanStatus, suggestedReplies: finalSuggestedReplies, metrics: finalMetrics };
+    return { replyText, isConcluded: finalConcluded, planProposal: finalPlan, planStatus: finalPlanStatus, suggestedReplies: finalSuggestedReplies, metrics: finalMetrics, userSavedId, assistantSavedId, branchRevision };
   };
 
-  const fallbackSendMessage = async (
-    messageText: string,
+  const sendPlainMessage = async (
+    payload: ChatPayload,
     assistantId: string,
-    sessionId: string,
-    signal?: AbortSignal,
+    signal: AbortSignal,
   ) => {
-    const planHint = false;
     const response = await fetch(`${API_BASE_URL}/chat`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({
-        task_id: currentTaskId,
-        session_id: sessionId,
-        message: messageText,
-        topic: taskTitleDisplay,
-        plan_hint: planHint,
-      }),
+      body: JSON.stringify(payload),
       signal,
     });
 
@@ -582,12 +489,8 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
 
     const replyText = data?.reply || "抱歉，我暂时没有生成有效回复。";
 
-    if (messageText === SUMMARY_TRIGGER) {
-      setLatestSummary(replyText);
-    }
     if (data?.session_id) {
-      activeSessionIdRef.current = data.session_id;
-      setActiveSessionId(data.session_id);
+      acceptSessionId(data.session_id, assistantId);
     }
     if (typeof data?.plan_status !== "undefined") {
       setPlanStatus(data.plan_status ?? null);
@@ -599,28 +502,25 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
     updateAssistantMessage(assistantId, (message) => ({
       ...message,
       content: replyText,
+      speechId: data?.speech_id,
       planProposal: data?.plan_proposal
         ? data.plan_proposal as TaskPlan
         : message.planProposal,
       suggestedReplies: suggestedReplies ?? message.suggestedReplies,
       metrics: metrics ?? message.metrics,
-      process: completeReplyProcess(message.process),
+      process: "complete",
+      webSearch: observedWebSearch(data?.web_search),
+      contextUsage: readTutorContextUsage(data?.context_usage),
     }));
 
-    // 如果是总结请求，重置 isSummarizing 状态并显示接受笔记更新按钮
-    if (data?.is_concluded) {
-      setIsSummarizing(false);
+    if ((data?.is_concluded || payload.summarize_session) && data?.reply) {
+      setLatestSummary(replyText);
       setShowAcceptNoteButton(true);
-    } else {
-      // 备用逻辑：如果用户发送的是SUMMARY_TRIGGER，也显示按钮
-      if (messageText === SUMMARY_TRIGGER) {
-        setShowAcceptNoteButton(true);
-      }
     }
+    return replyText;
   };
 
   // Provide default values if context is undefined
-  const isPanelOpen = context?.isPanelOpen ?? true;
   const setIsPanelOpen = context?.setIsPanelOpen ?? (() => {});
 
   const isDraftTask = Boolean(draftTask && currentTaskId === draftTask.id);
@@ -639,7 +539,11 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
   }, [goalId]);
   useEffect(() => {
     let cancelled = false;
-    const fallbackTitle = taskId ? "学习任务" : "欢迎使用 InterviewTutor";
+    const fallbackTitle = knowledgeMode ? "AI 导师" : taskId ? "学习任务" : "欢迎使用 InterviewTutor";
+    if (knowledgeMode && !goal) {
+      setTaskTitleDisplay(fallbackTitle);
+      return;
+    }
 
     if (goal) {
       setTaskTitleDisplay(goal.title);
@@ -677,13 +581,25 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
     return () => {
       cancelled = true;
     };
-  }, [currentTaskId, rawTaskId, taskId, goal]);
+  }, [currentTaskId, rawTaskId, taskId, goal, knowledgeMode]);
   useEffect(() => {
+    if (knowledgeMode) { setIsLoadingHistory(false); return; }
     let isCancelled = false;
+    const controller = new AbortController();
 
     const loadHistory = async () => {
       setIsLoadingHistory(true);
       setErrorText(null);
+      setSearchPublic(false);
+      setBranch(undefined);
+      setPlanStatus(null);
+      setShowAcceptNoteButton(false);
+      setLatestSummary("");
+      setMessages([]);
+      activeSessionIdRef.current = null;
+      setActiveSessionId(null);
+      if (branchThread || explicitSession) setInputText(branchDrafts.current.get(threadKey) || "");
+      pendingBranchOperation.current = undefined;
 
       if (isDraftTask) {
         setActiveSessionId(null);
@@ -694,13 +610,36 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
       }
 
       try {
-        const sessionsResp = await fetch(`${API_BASE_URL}/history/tasks/${currentTaskId}/sessions`);
+        if (branchThread) {
+          if (!isBranchId(branchParam)) throw new Error("分支链接无效。");
+          const result = await branchFetch<Branch>(branchPath(currentTaskId, branchParam), { signal: controller.signal });
+          if (result.task_id !== currentTaskId || result.branch_id !== branchParam) throw new Error("分支不属于当前目标。");
+          if (isCancelled) return;
+          setBranch(result);
+          const persisted = branchDrafts.current.get(threadKey) ?? result.draft;
+          setInputText(result.next_is_first && result.mode === "retry" ? result.draft : persisted);
+          activeSessionIdRef.current = result.branch_id;
+          setActiveSessionId(result.branch_id);
+          setMessages(result.messages.map((item) => ({
+            id: item.message_id, savedId: item.message_id, role: item.role, content: item.content,
+            timestamp: item.timestamp ? item.timestamp.slice(11, 16) : formatTime(),
+            metrics: normalizeReplyMetrics(item.metrics),
+            contextUsage: item.role === "assistant" ? readTutorContextUsage(item.context_usage) : undefined,
+            webSearch: item.role === "assistant" ? observedWebSearch(item.web_search) : undefined,
+          })));
+          return;
+        }
+
+        const sessionsResp = await fetch(`${API_BASE_URL}/history/tasks/${encodeURIComponent(currentTaskId)}/sessions`,
+          { signal: controller.signal });
         if (!sessionsResp.ok) {
           throw new Error(`读取任务会话失败（${sessionsResp.status}）`);
         }
 
         const sessionsData: TaskSessionsResponse = await sessionsResp.json();
-        const latestSession = sessionsData.sessions?.[0];
+        const latestSession = explicitSession ? sessionsData.sessions?.find((session) => session.session_id === explicitSession)
+          : sessionsData.sessions?.[0];
+        if (explicitSession && !latestSession) throw new Error("没有找到当前目标中的来源会话。");
 
         if (!latestSession) {
           if (!isCancelled) {
@@ -710,24 +649,37 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
           return;
         }
 
-        const messageResp = await fetch(`${API_BASE_URL}/history/sessions/${latestSession.session_id}/messages`);
+        const messageResp = await fetch(`${API_BASE_URL}/history/sessions/${encodeURIComponent(latestSession.session_id)}/messages`,
+          { signal: controller.signal });
         if (!messageResp.ok) {
           throw new Error(`读取会话消息失败（${messageResp.status}）`);
         }
 
         const messageData: SessionMessagesResponse = await messageResp.json();
+        if (
+          messageData.session_id !== latestSession.session_id ||
+          (messageData.task_id && messageData.task_id !== currentTaskId)
+        ) {
+          throw new Error("会话不属于当前任务，请重新加载");
+        }
         const historyMessages: Message[] = (messageData.messages || []).map((item) => ({
           id: item.message_id || `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
           role: item.role,
           content: item.content,
+          speechId: item.speech_id,
           timestamp: item.timestamp ? item.timestamp.slice(11, 16) : formatTime(),
           metrics: normalizeReplyMetrics(item.metrics),
+          webSearch: item.role === "assistant" ? observedWebSearch(item.web_search) : undefined,
+          loadedHistory: true,
+          contextUsage: item.role === "assistant" ? readTutorContextUsage(item.context_usage) : undefined,
+          savedId: item.message_id,
         }));
 
         let draftPlan: TaskPlan | null = null;
         try {
-          const planResp = await fetch(`${API_BASE_URL}/notes/task?task_id=${currentTaskId}`);
-          if (planResp.ok) {
+          const planResp = await fetch(`${API_BASE_URL}/notes/task?task_id=${encodeURIComponent(currentTaskId)}`,
+            { signal: controller.signal });
+          if (planResp.ok && !isCancelled) {
             const planData = await planResp.json();
             if (planData?.draft_plan && typeof planData.draft_plan === "object") {
               draftPlan = planData.draft_plan as TaskPlan;
@@ -740,7 +692,7 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
           }
         } catch {
           draftPlan = null;
-          setPlanStatus(null);
+          if (!isCancelled) setPlanStatus(null);
         }
 
         if (!readOnly && draftPlan && historyMessages.length > 0) {
@@ -787,8 +739,13 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
     void loadHistory();
     return () => {
       isCancelled = true;
+      controller.abort();
+      abortControllerRef.current?.abort();
+      abortControllerRef.current = null;
+      activeAssistantIdRef.current = null;
+      setIsSending(false);
     };
-  }, [currentTaskId, readOnly]);
+  }, [currentTaskId, readOnly, knowledgeMode, branchThread, branchParam, explicitSession, threadKey]);
 
   useEffect(() => {
     return () => {
@@ -823,15 +780,52 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
     }
   };
 
+  function editKnowledgeMode(next: boolean, clear = false) {
+    const search = new URLSearchParams(location.search);
+    if (next) search.set("knowledge", "1"); else search.delete("knowledge");
+    if (!next || clear) {
+      for (const key of ["q", "question_id", "snapshot_id", "dimension", "source", "source_file"]) search.delete(key);
+    }
+    if (next) speech.stop();
+    navigate({ pathname: location.pathname, search: search.toString() ? "?" + search : "", hash: location.hash },
+      { replace: true, state: next ? location.state : null });
+    inputRef.current?.focus();
+  }
+  const sendCurrent = () => {
+    if (knowledgeMode) {
+      followReply.current = true;
+      void knowledge.send(knowledgeScope);
+    } else void sendMessage();
+  };
+
+  async function addSavedForkAnchors(sessionId: string, user: Message, assistantId: string, reply?: string) {
+    if (!goalId || !sessionId || !reply) return;
+    try {
+      const history = await branchFetch<SessionMessagesResponse>(`${API_BASE_URL}/history/sessions/${encodeURIComponent(sessionId)}/messages`);
+      if (activeSessionIdRef.current !== sessionId || history.session_id !== sessionId || history.task_id !== currentTaskId) return;
+      const [storedUser, storedReply] = history.messages.slice(-2);
+      if (storedUser?.role !== "user" || storedReply?.role !== "assistant" ||
+        storedUser.content !== user.content || storedReply.content !== reply) return;
+      setMessages((rows) => rows.map((row) =>
+        row.id === user.id ? { ...row, savedId: storedUser.message_id } :
+        row.id === assistantId ? { ...row, savedId: storedReply.message_id } : row));
+    } catch { /* Stable rows remain available after a history refresh. */ }
+  }
+
   const sendMessage = async (text?: string) => {
-    const messageText = text !== undefined ? text : inputText.trim();
-    if (readOnly || !messageText || isSending) return;
+    if (voice.busy) return;
+    const activeBranch = branchThread ? branch : undefined;
+    const messageText = activeBranch && fixedRetryDraft ? activeBranch.draft : text !== undefined ? text : inputText.trim();
+    if (branchThread && (!activeBranch || activeBranch.archived || text !== undefined)) return;
+    if (knowledgeMode || readOnly || !messageText.trim() || isSending || isGeneratingGoalPlan || isLoadingHistory) return;
+    followReply.current = true;
 
     if (isDraftTask) {
       await ensureDraftTaskCreated();
     }
 
     const assistantId = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const userMessage = makeMessage("user", messageText);
     activeAssistantIdRef.current = assistantId;
     const requestSessionId = activeSessionIdRef.current || activeSessionId || createChatSessionId(currentTaskId);
     activeSessionIdRef.current = requestSessionId;
@@ -840,62 +834,97 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
     setErrorText(null);
     setMessages((prev) => [
       ...prev,
-      makeMessage("user", messageText),
+      userMessage,
       {
         id: assistantId,
         role: "assistant",
         content: "",
         timestamp: formatTime(),
-        process: createInitialReplyProcess(),
+        process: "running",
       },
     ]);
-    setInputText("");
+    updateInputDraft("");
     setIsSending(true);
-
-    // 如果是生成学习总结的消息，先隐藏按钮
-    if (messageText === SUMMARY_TRIGGER) {
-      setShowAcceptNoteButton(false);
-    }
 
     // 创建 AbortController 用于取消请求
     const controller = new AbortController();
     abortControllerRef.current = controller;
 
-    if (messageText === SUMMARY_TRIGGER) {
-      summaryAssistantIdRef.current = assistantId;
-      summaryBufferRef.current = "";
+    const payload: ChatPayload = {
+      task_id: currentTaskId,
+      session_id: requestSessionId,
+      tutor_options: messageText === SUMMARY_TRIGGER ? undefined : turnControl.request,
+      message: messageText,
+      topic: taskTitleDisplay,
+      plan_hint: false,
+      summarize_session: messageText === SUMMARY_TRIGGER,
+    };
+    if (payload.summarize_session) {
+      setShowAcceptNoteButton(false);
       setLatestSummary("");
     }
 
+    const selectedSearch = !!(activeBranch && searchAllowed && searchPublic);
+    let branchOperationId: string | undefined;
+    if (activeBranch) {
+      const key = JSON.stringify([activeBranch.branch_id, messageText, selectedSearch, turnControl.request]);
+      if (pendingBranchOperation.current?.key !== key) pendingBranchOperation.current = { key, id: newBranchOperation() };
+      branchOperationId = pendingBranchOperation.current.id;
+    }
     try {
-      if (!ENABLE_STREAMING) {
-        await fallbackSendMessage(messageText, assistantId, requestSessionId, controller.signal);
+      if (!activeBranch && !ENABLE_STREAMING) {
+        const reply = await sendPlainMessage(payload, assistantId, controller.signal);
+        void addSavedForkAnchors(activeSessionIdRef.current || requestSessionId, userMessage, assistantId, reply);
         return;
       }
 
-      const response = await fetch(`${API_BASE_URL}/chat/stream`, {
+      const streamUrl = activeBranch ? `${API_BASE_URL}/chat/branches/${encodeURIComponent(activeBranch.branch_id)}/stream` :
+        `${API_BASE_URL}/chat/stream`;
+      const streamBody = activeBranch ? {
+        task_id: currentTaskId, revision: activeBranch.revision, message: messageText,
+        operation_id: branchOperationId, tutor_options: turnControl.request, search_public: selectedSearch,
+      } : payload;
+      const response = await fetch(streamUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          task_id: currentTaskId,
-          session_id: requestSessionId,
-          message: messageText,
-          topic: taskTitleDisplay,
-          plan_hint: false,
-        }),
+        body: JSON.stringify(streamBody),
         signal: controller.signal,
       });
 
+      // 只在服务端明确不支持流式接口时降级。断流或网络错误时，该轮可能已经保存。
+      if (!activeBranch && [404, 405, 501].includes(response.status)) {
+        const reply = await sendPlainMessage(payload, assistantId, controller.signal);
+        void addSavedForkAnchors(activeSessionIdRef.current || requestSessionId, userMessage, assistantId, reply);
+        return;
+      }
       if (!response.ok) {
-        throw new Error(`请求失败（${response.status}）`);
+        const data = await response.json().catch(() => null);
+        if (response.status === 409 && payload.tutor_options) {
+          turnControl.refresh(true);
+          setMessages((previous) => previous.filter((m) => m.id !== assistantId && m.id !== userMessage.id));
+          setInputText((current) => current || messageText);
+          setErrorText(typeof data?.detail === "string" ? data.detail : "本轮选项变更，请重新选择。");
+          return;
+        }
+        throw new Error(typeof data?.detail === "string" ? data.detail : `请求失败（${response.status}）`);
       }
 
       const streamResult = await readStreamResponse(response, assistantId, controller.signal);
-      if (streamResult.sessionId) {
-        activeSessionIdRef.current = streamResult.sessionId;
-        setActiveSessionId(streamResult.sessionId);
+      if (activeBranch) {
+        if (!streamResult.branchRevision || !streamResult.userSavedId || !streamResult.assistantSavedId) {
+          throw new Error("没有确认保存分支，请重试或重新打开分支查看。");
+        }
+        const { branchRevision, userSavedId, assistantSavedId } = streamResult;
+        setBranch((current) => current?.branch_id === activeBranch.branch_id
+          ? { ...current, revision: branchRevision, draft: "", next_is_first: false } : current);
+        setMessages((rows) => rows.map((row) => row.id === userMessage.id ? { ...row, savedId: userSavedId } :
+          row.id === assistantId ? { ...row, savedId: assistantSavedId } : row));
+        pendingBranchOperation.current = undefined;
+        setSearchPublic(false);
+      } else {
+        void addSavedForkAnchors(activeSessionIdRef.current || requestSessionId, userMessage, assistantId, streamResult.replyText);
       }
       if (typeof streamResult.planStatus !== "undefined") {
         setPlanStatus(streamResult.planStatus ?? null);
@@ -909,54 +938,40 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
             : message.suggestedReplies,
         metrics: streamResult.metrics ?? message.metrics,
       }));
-      // 如果总结完成，重置 isSummarizing 状态并显示按钮
-      if (streamResult.isConcluded) {
-        setIsSummarizing(false);
+      if ((streamResult.isConcluded || payload.summarize_session) && streamResult.replyText) {
+        setLatestSummary(streamResult.replyText);
         setShowAcceptNoteButton(true);
-      } else {
-        // 备用逻辑：如果用户发送的是SUMMARY_TRIGGER，也显示按钮
-        if (messageText === SUMMARY_TRIGGER) {
-          setShowAcceptNoteButton(true);
+      }
+    } catch (error) {
+      if (activeBranch) {
+        if (activeSessionIdRef.current === activeBranch.branch_id) {
+          setMessages((rows) => rows.filter((row) => row.id !== userMessage.id && row.id !== assistantId));
+          updateInputDraft(messageText);
+          if (!controller.signal.aborted) setErrorText(error instanceof Error ? error.message : "分支中断，请重试。");
         }
+        return;
       }
-      if (summaryAssistantIdRef.current === assistantId) {
-        setLatestSummary(summaryBufferRef.current);
-      }
-    } catch {
       if (controller.signal.aborted) {
         updateAssistantMessage(assistantId, stopReplyMessage);
         return;
       }
-      try {
-        await fallbackSendMessage(messageText, assistantId, requestSessionId, controller.signal);
-      } catch (fallbackError) {
-        if (controller.signal.aborted) {
-          updateAssistantMessage(assistantId, stopReplyMessage);
-          return;
-        }
-        const failureMessage = fallbackError instanceof Error
-          ? fallbackError.message
-          : "网络异常，请稍后重试。";
-        const failureText = `接口调用失败：${failureMessage}`;
-        setErrorText(failureMessage);
-        updateAssistantMessage(assistantId, (message) => ({
-          ...message,
-          content: message.content
-            ? `${message.content}\n\n${failureText}`
-            : failureText,
-          process: finishReplyProcess(message.process, "error"),
-        }));
-      }
+      setErrorText(error instanceof Error ? error.message : "网络异常，请检查连接。");
+      updateAssistantMessage(assistantId, (message) => ({
+        ...message,
+        content: message.content || "未收到回复，请先查看历史记录，确认是否需要重新发送。",
+        process: "error",
+      }));
     } finally {
       if (abortControllerRef.current === controller) {
         abortControllerRef.current = null;
       }
       if (activeAssistantIdRef.current === assistantId) {
         setIsSending(false);
+        if (messageText === SUMMARY_TRIGGER) setIsSummarizing(false);
         activeAssistantIdRef.current = null;
       }
 
-      await queryClient.invalidateQueries({ queryKey: goalKeys.timeline(currentTaskId) });
+      if (!activeBranch) await queryClient.invalidateQueries({ queryKey: goalKeys.timeline(currentTaskId) });
     }
   };
 
@@ -966,14 +981,14 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
       if (detail?.taskId && detail.taskId !== currentTaskId) {
         return;
       }
-      if (isSending) return;
+      if (isSending || branchThread) return;
       void sendMessage("帮我生成一份学习计划。");
     };
     window.addEventListener(EVENT_REQUEST_PLAN, handleRequestPlan);
     return () => {
       window.removeEventListener(EVENT_REQUEST_PLAN, handleRequestPlan);
     };
-  }, [currentTaskId, isSending]);
+  }, [currentTaskId, isSending, isGeneratingGoalPlan, isLoadingHistory, knowledgeMode, branchThread]);
   const handleStopGeneration = async () => {
     if (isStopping) return;
     const controller = abortControllerRef.current;
@@ -992,7 +1007,7 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
     setIsSummarizing(false);
 
     const sessionId = activeSessionIdRef.current || activeSessionId;
-    if (sessionId) {
+    if (sessionId && !branchThread) {
       const interruptController = new AbortController();
       const timeoutId = window.setTimeout(() => interruptController.abort(), 1500);
       try {
@@ -1021,21 +1036,12 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
   };
 
   const handleEndSession = async () => {
-    if (isSummarizing) return; // 防止重复点击
-
-    // 添加分割线
-    const dividerMessage: Message = {
-      id: `${Date.now()}-divider`,
-      role: "divider",
-      content: `-------------------${SUMMARY_TRIGGER}-------------------`,
-      timestamp: formatTime(),
-    };
-    setMessages((prev) => [...prev, dividerMessage]);
+    if (isSummarizing || !activeSessionId) return;
+    setMessages((prev) => [...prev, makeMessage("divider", SUMMARY_TRIGGER)]);
 
     setIsSummarizing(true);
     setShowAcceptNoteButton(false); // 重置按钮状态
     await sendMessage(SUMMARY_TRIGGER);
-    // 注意：isSummarizing 会在总结完成后由 stream 结果自动重置
   };
 
   const handleAcceptNoteUpdate = async () => {
@@ -1071,7 +1077,7 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
       const successMessage: Message = {
         id: `${Date.now()}-note-accepted`,
         role: "assistant",
-        content: "✅ 已将任务学习总结更新到任务笔记。点击右上角【任务笔记】按钮查看。",
+        content: "✅ 已将任务学习总结更新到任务笔记。点击「任务笔记」查看。",
         timestamp: formatTime(),
       };
       setMessages((prev) => [...prev, successMessage]);
@@ -1187,7 +1193,7 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
         "我已根据岗位、公司、面试日期和当前水平生成一版计划草案。确认后才会写入正式计划。",
       );
       planMessage.planProposal = result.proposal;
-      setMessages([planMessage]);
+      setMessages((prev) => [...prev, planMessage]);
       await queryClient.invalidateQueries({ queryKey: goalKeys.plan(currentTaskId) });
       setIsPanelOpen(true);
     } catch (caught) {
@@ -1198,70 +1204,76 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#f7f7f8] dark:bg-gray-950">
-      {/* Header */}
-      <div className="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800 px-4 py-3 sm:px-6">
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex items-center gap-1 text-[11px] text-gray-400">
-              <span>{readOnly ? "历史学习" : "面试目标"}</span><ChevronRight className="h-3 w-3" /><span>{readOnly ? "只读记录" : "工作区"}</span>
-            </div>
-            <h1 className="mt-0.5 truncate text-xl font-semibold text-gray-900 dark:text-gray-100">{taskTitleDisplay}</h1>
-            <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-gray-500 dark:text-gray-400">
-              {goal?.target_companies?.map((company) => <span key={company} className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1 dark:bg-gray-800"><Building2 className="h-3 w-3" />{company}</span>)}
-              {goal?.interview_date && <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2 py-1 dark:bg-gray-800"><CalendarDays className="h-3 w-3" />{goal.interview_date}</span>}
-              {!goal?.target_companies?.length && !goal?.interview_date && <span>{currentDate}</span>}
-              {readOnly && <span className="rounded-full bg-amber-50 px-2 py-1 text-amber-700 dark:bg-amber-950/30 dark:text-amber-300">只读</span>}
-            </div>
-            {isPlanActive && (
-              <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 text-xs font-medium px-3 py-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" />
-                计划调整中
-              </div>
-            )}
-            {isPlanPaused && (
-              <div className="mt-2 inline-flex items-center gap-2 rounded-full bg-amber-50 text-amber-700 text-xs font-medium px-3 py-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse" />
-                计划已挂起，等待继续
-              </div>
-            )}
-          </div>
-          <div className="flex shrink-0 items-center gap-1">
-            {!readOnly && <Link to={`/goals/${currentTaskId}/notes`} className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-800 dark:text-gray-300 dark:hover:bg-gray-800"><BookOpen className="h-4 w-4" /><span className="hidden sm:inline">笔记</span></Link>}
-            {!readOnly && <button onClick={handleEndSession} disabled={isSummarizing} className="flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm text-gray-500 hover:bg-gray-100 hover:text-gray-800 disabled:opacity-50 dark:text-gray-300 dark:hover:bg-gray-800"><CheckCircle className="h-4 w-4" /><span className="hidden sm:inline">总结本次学习</span></button>}
-            {!readOnly && <button onClick={() => setIsPanelOpen(!isPanelOpen)} className="hidden rounded-lg p-2 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800 lg:inline-flex" aria-label="目标面板">{isPanelOpen ? <PanelRightClose className="h-4 w-4" /> : <PanelRightOpen className="h-4 w-4" />}</button>}
+    <div className="goal-chat">
+      <div className="chat-frame chat-heading">
+        <div className="min-w-0">
+          <h1>{goal?.target_role || taskTitleDisplay}</h1>
+          <div className="chat-subtitle">
+            {readOnly && <span className="text-amber-600 dark:text-amber-400">只读</span>}
+            {goal?.target_companies?.map((company) => (
+              <span key={company}><Building2 size={15} />{company}</span>
+            ))}
+            {goal?.interview_date && <span><CalendarDays size={15} />{goal.interview_date}</span>}
+            {!goal?.target_companies?.length && !goal?.interview_date && <span>{currentDate}</span>}
           </div>
         </div>
+        {!readOnly && !knowledgeMode && !branchThread && (
+          <div className="chat-actions">
+            <Link to={`/goals/${currentTaskId}/notes`} aria-label="任务笔记" title="任务笔记">
+              <BookOpen size={16} /><span>任务笔记</span>
+            </Link>
+            <button
+              onClick={handleEndSession}
+              disabled={!activeSessionId || isSummarizing || isSending || isLoadingHistory || isGeneratingGoalPlan}
+              aria-label="总结本次学习"
+              title="总结本次学习"
+            >
+              {isSummarizing ? <Loader2 size={16} className="animate-spin" /> : <CheckCircle size={16} />}
+              <span>总结本次学习</span>
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Chat Messages Area */}
-      <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-950 p-6">
-        <div className="max-w-4xl mx-auto relative min-h-[60vh]">
-          {!isLoadingHistory && !errorText && messages.length === 0 && !readOnly && (
-            <div className="flex min-h-[58vh] items-center justify-center">
-              <div className="w-full max-w-2xl">
-                <div className="text-center">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-300"><Target className="h-6 w-6" /></div>
-                  <h2 className="mt-4 text-xl font-semibold text-gray-900 dark:text-white">从一个下一步开始</h2>
-                  <p className="mt-2 text-sm text-gray-500 dark:text-gray-400">所有问答、训练证据、计划和复习进度都会归入“{taskTitleDisplay}”。</p>
-                </div>
-                <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                  <button onClick={() => void handleGenerateGoalPlan()} disabled={isGeneratingGoalPlan} className="group rounded-2xl border border-gray-200 bg-white p-4 text-left shadow-sm hover:border-indigo-200 hover:bg-indigo-50/30 disabled:opacity-50 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-indigo-900">
-                    <Sparkles className="h-5 w-5 text-indigo-600" /><div className="mt-3 text-sm font-semibold text-gray-900 dark:text-white">{isGeneratingGoalPlan ? "正在生成…" : "生成学习计划"}</div><div className="mt-1 text-xs leading-5 text-gray-400">先生成草案，确认后写入</div>
-                  </button>
-                  <button onClick={() => navigate(`/goals/${currentTaskId}/diagnostic`)} className="group rounded-2xl border border-gray-200 bg-white p-4 text-left shadow-sm hover:border-indigo-200 hover:bg-indigo-50/30 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-indigo-900">
-                    <Brain className="h-5 w-5 text-indigo-600" /><div className="mt-3 text-sm font-semibold text-gray-900 dark:text-white">开始能力诊断</div><div className="mt-1 text-xs leading-5 text-gray-400">连续 3 题建立能力基线</div>
-                  </button>
-                  <button onClick={() => inputRef.current?.focus()} className="group rounded-2xl border border-gray-200 bg-white p-4 text-left shadow-sm hover:border-indigo-200 hover:bg-indigo-50/30 dark:border-gray-800 dark:bg-gray-900 dark:hover:border-indigo-900">
-                    <MessageCircleQuestion className="h-5 w-5 text-indigo-600" /><div className="mt-3 text-sm font-semibold text-gray-900 dark:text-white">直接向教练提问</div><div className="mt-1 text-xs leading-5 text-gray-400">从当前最关心的问题开始</div>
-                  </button>
-                </div>
-              </div>
-            </div>
+      <div
+        className="chat-feed"
+        ref={feedRef}
+        onScroll={(event) => {
+          const feed = event.currentTarget;
+          followReply.current = feed.scrollHeight - feed.scrollTop - feed.clientHeight < 56;
+        }}
+      >
+        <div className="chat-frame">
+          {goalId && !readOnly && !knowledgeMode && <TutorBranchBar branch={branch} taskId={currentTaskId}
+            busy={isSending || isGeneratingGoalPlan || voice.busy}
+            onOpen={(id) => openThread("branch", id)} onOriginal={(id) => openThread("session", id)}
+            onUpdate={setBranch} onAvailability={setBranchesAvailable} />}
+          {branchThread && !branch && errorText && <button type="button"
+            className="tutor-branch-exit" onClick={() => navigate({ pathname: location.pathname, search: "" })}>返回导师会话</button>}
+          {knowledgeMode ? (
+            <TutorKnowledgeFeed goalId={goalId!} replies={knowledge.replies} stage={knowledge.stage} error={knowledge.error} />
+          ) : <>
+          {!isLoadingHistory && !errorText && messages.length === 0 && !readOnly && !branchThread && (
+            <section className="chat-welcome">
+              <div className="chat-emblem"><Sparkles size={24} /></div>
+              <h2>今天想怎么准备面试？</h2>
+              <p>选择一项训练，或告诉我你在准备中遇到的具体问题。</p>
+              <button onClick={() => void handleGenerateGoalPlan()} disabled={isGeneratingGoalPlan}>
+                {isGeneratingGoalPlan ? <Loader2 className="animate-spin" /> : <CalendarDays />}
+                {isGeneratingGoalPlan ? "正在生成计划草案…" : "生成学习计划"}
+                <ChevronRight />
+              </button>
+              <button onClick={() => navigate(`/goals/${currentTaskId}/diagnostic`)}>
+                <Brain />开始能力诊断<ChevronRight />
+              </button>
+              <button onClick={() => inputRef.current?.focus()}>
+                <MessageCircleQuestion />直接向教练提问<ChevronRight />
+              </button>
+            </section>
           )}
           {!isLoadingHistory && !errorText && messages.length === 0 && readOnly && <div className="flex min-h-[50vh] items-center justify-center text-sm text-gray-400">该历史学习没有可展示的对话记录。</div>}
 
-          <div className="relative z-10 space-y-6">
+          <div className="chat-thread">
             {isLoadingHistory && (
               <div className="space-y-4">
                 <div className="flex justify-end">
@@ -1277,11 +1289,14 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
             )}
 
             {errorText && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">
                 {errorText}
               </div>
             )}
 
+            {branch && !isLoadingHistory && !messages.length && <p className="tutor-branch-empty">
+              这是独立分支。发送一条消息后，就从此处开始。
+            </p>}
             {messages.map((message, messageIndex) => {
             const isLastAssistant =
               message.role === "assistant" &&
@@ -1304,34 +1319,31 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
               );
             }
 
+            const replyView = message.role !== "assistant" ? { body: "", sources: [] }
+              : message.process === "running"
+                ? { body: pendingReplyBody(message.content, message.webSearch), sources: [] }
+                : replySourceView(message.content, message.webSearch, message.loadedHistory);
             return (
               <div
                 key={message.id}
-                className={`flex ${
+                className={`chat-message-row flex ${
                   message.role === "user" ? "justify-end" : "justify-start"
                 }`}
               >
                 <div
-                  className={message.role === "user"
-                    ? "max-w-[82%] rounded-2xl rounded-tr-sm bg-indigo-600 px-4 py-3 text-white shadow-sm"
-                    : "w-full max-w-3xl px-0 py-1 text-gray-800 dark:text-gray-100"}
+                  className={message.role === "user" ? "chat-bubble" : "chat-reply"}
                 >
                   {/* Message Content with Markdown Support */}
                   {message.role === "user" ? (
-                    <p>{message.content}</p>
+                    <p className="whitespace-pre-wrap">{message.content}</p>
                   ) : (
                     <div className="relative">
-                      {message.process && (
-                        <ReplyProcessCard
-                          messageId={message.id}
-                          process={message.process}
-                          onToggle={() => toggleReplyProcess(message.id)}
-                        />
-                      )}
-                      {message.content && <MarkdownPreview content={message.content} />}
+                      <div className="chat-author"><Sparkles size={17} />AI 导师</div>
+                      <ReplyStatus message={message} compactSources={replyView.sources.length > 0} />
+                      <TutorReplySources {...replyView} textOnlySources={branchThread} />
                       {isLastAssistant && isSending && message.content && (
                         <span
-                          className="inline-block w-[2px] h-[1.1em] ml-1 rounded-full bg-indigo-400 align-text-bottom"
+                          className="inline-block w-[2px] h-[1.1em] ml-1 rounded-full bg-blue-400 align-text-bottom"
                           style={{ animation: "cursor-breathe 1.1s ease-in-out infinite" }}
                           aria-hidden="true"
                         />
@@ -1340,15 +1352,24 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
                   )}
 
                   {/* Timestamp */}
-                  <div className={`mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ${message.role === "user" ? "text-indigo-200" : "text-gray-400 dark:text-gray-500"}`}>
+                  <div className="chat-message-meta">
                     <span>{message.timestamp}</span>
+                    {branchesAvailable && !readOnly && goalId && message.savedId && activeSessionId &&
+                      <TutorMessageForkActions role={message.role}
+                        disabled={isSending || isGeneratingGoalPlan || isLoadingHistory || voice.busy}
+                        open={(mode) => setForkAnchor({ source_id: activeSessionId, anchor_id: message.savedId!, mode })} />}
+                    {message.role === "assistant" && message.speechId && activeSessionId && !voice.busy &&
+                      (!message.process || message.process === "complete") && (
+                        <TutorSpeechButton player={speech} id={message.id} speechId={message.speechId} />
+                      )}
                     {message.role === "assistant" && message.metrics && (
                       <details className="relative">
-                        <summary className="cursor-pointer list-none hover:text-gray-600 dark:hover:text-gray-300">回复详情</summary>
-                        <div className="absolute left-0 top-6 z-20 w-64 rounded-xl border border-gray-200 bg-white p-3 text-xs leading-5 text-gray-500 shadow-xl dark:border-gray-700 dark:bg-gray-800 dark:text-gray-300">
-                          <div>耗时 {formatElapsed(message.metrics.elapsed_ms)}</div>
+                        <summary className="chat-reply-metrics-toggle">回复详情 · {formatElapsed(message.metrics.elapsed_ms)}</summary>
+                        <div className="chat-reply-metrics">
+                          <div>服务端首段：{message.metrics.first_visible_ms == null ? "未测量" : `${formatElapsed(message.metrics.first_visible_ms)}（${message.metrics.first_visible_mode === "buffered" ? "缓冲后发送" : "流式正文"}）`}</div>
                           <div>Token {formatTokens(message.metrics.total_tokens)}（输入 {formatTokens(message.metrics.input_tokens)} / 输出 {formatTokens(message.metrics.output_tokens)}）</div>
-                          <div>{message.metrics.llm_calls} 次模型调用</div>
+                          <div>{message.metrics.llm_calls} 次已观测模型调用{message.metrics.usage_reported_calls != null && ` · ${message.metrics.usage_reported_calls} 次完整上报用量`}</div>
+                          {message.metrics.llm_calls > 0 && <div>缓存读 {formatTokens(message.metrics.cache_read_input_tokens)} / 缓存写 {formatTokens(message.metrics.cache_write_input_tokens)} / 其他输入 {formatTokens(message.metrics.other_input_tokens)}</div>}
                         </div>
                       </details>
                     )}
@@ -1406,7 +1427,7 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
                             void confirmPlanUpdate(message.id, message.planProposal as TaskPlan)
                           }
                           disabled={message.planConfirmed || confirmingPlanId === message.id}
-                          className="px-3 py-1.5 text-xs font-medium bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+                          className="px-3 py-1.5 text-xs font-medium bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:opacity-50"
                         >
                           {confirmingPlanId === message.id ? "更新中..." : "确认更新学习计划"}
                         </button>
@@ -1430,7 +1451,7 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
               <button
                 onClick={handleAcceptNoteUpdate}
                 disabled={isAcceptingNote}
-                className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-indigo-600 to-purple-600 text-white rounded-xl hover:from-indigo-700 hover:to-purple-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl"
+                className="flex items-center gap-2 rounded-xl bg-[#3168f6] px-5 py-3 text-sm text-white hover:bg-blue-700 disabled:opacity-50"
               >
                 <CheckCircle className="w-5 h-5" />
                 <span className="font-medium">{isAcceptingNote ? "更新中..." : "接受笔记更新"}</span>
@@ -1438,16 +1459,19 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
             </div>
           )}
           </div>
+          </>}
         </div>
       </div>
 
+      {forkAnchor && <TutorForkDialog taskId={currentTaskId} anchor={forkAnchor} close={() => setForkAnchor(undefined)}
+        onCreated={(value) => openThread("branch", value.branch_id)} />}
       {/* Chat Input Footer */}
       {!readOnly && <div
         data-testid="workspace-chat-footer"
-        className="workspace-bottom-dock flex shrink-0 items-center border-t border-gray-200 bg-white px-4 dark:border-gray-800 dark:bg-gray-900"
+        className="workspace-bottom-dock chat-dock"
       >
-        <div className="mx-auto w-full max-w-4xl">
-          {(isPlanActive || isPlanPaused) && (
+        <div className="chat-frame">
+          {!knowledgeMode && !branchThread && (isPlanActive || isPlanPaused) && (
             <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
               <span>
                 {isPlanPaused ? "计划已挂起，可继续调整或结束计划。" : "当前处于计划调整中，可随时结束计划。"}
@@ -1456,7 +1480,7 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
                 <button
                   onClick={() => void handleResumePlan()}
                   disabled={isSending}
-                  className="px-2.5 py-1 rounded-full bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="px-2.5 py-1 rounded-full bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50"
                 >
                   继续调整
                 </button>
@@ -1470,69 +1494,121 @@ export function TutorSession({ readOnly = false }: { readOnly?: boolean }) {
               </button>
             </div>
           )}
-          <div className="relative rounded-2xl border border-indigo-200/80 dark:border-indigo-700/60 bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm px-3 py-2.5 shadow-[0_8px_24px_-12px_rgba(99,102,241,0.35)] dark:shadow-[0_8px_24px_-12px_rgba(99,102,241,0.5)] transition-all focus-within:border-indigo-400 dark:focus-within:border-indigo-400 focus-within:shadow-[0_8px_28px_-8px_rgba(99,102,241,0.5)]">
-            <div className="flex items-end gap-3">
-              <div className="w-9 h-9 shrink-0 mb-0.5 rounded-xl overflow-hidden bg-indigo-100/60 dark:bg-indigo-900/30 ring-1 ring-indigo-200/60 dark:ring-indigo-700/40 flex items-center justify-center">
-                <img src="/img/logo.svg" alt="" className="w-7 h-7" />
-              </div>
-              <textarea
-                ref={inputRef}
-                placeholder="输入你的问题或想法..."
-                rows={1}
-                value={inputText}
-                onChange={(event) => setInputText(event.target.value)}
-                onCompositionStart={() => {
-                  isComposingRef.current = true;
-                }}
-                onCompositionEnd={() => {
-                  isComposingRef.current = false;
-                  compositionEndedAtRef.current = Date.now();
-                }}
-                onKeyDown={(event) => {
-                  if (event.key !== "Enter" || event.shiftKey) return;
-                  const nativeEvent = event.nativeEvent;
-                  const isImeSelecting = isComposingRef.current
-                    || nativeEvent.isComposing
-                    || nativeEvent.keyCode === 229
-                    || Date.now() - compositionEndedAtRef.current < 150;
-                  if (isImeSelecting) return;
-                  event.preventDefault();
-                  void sendMessage();
-                }}
-                disabled={isSending}
-                className="h-10 min-h-10 max-h-10 flex-1 resize-none overflow-y-auto border-none bg-transparent px-1 py-2 leading-6 text-gray-900 outline-none placeholder:text-gray-400 dark:text-gray-100 dark:placeholder:text-gray-500"
-              />
-              {isSending ? (
-                <button
-                  onClick={handleStopGeneration}
-                  disabled={isStopping}
-                  className="p-2.5 bg-red-500 text-white rounded-xl hover:bg-red-600 transition-colors flex-shrink-0 shadow-md shadow-red-500/30 disabled:cursor-wait disabled:opacity-70"
-                  aria-label={isStopping ? "正在停止生成" : "停止生成"}
-                >
-                  {isStopping ? <Loader2 className="h-5 w-5 animate-spin" /> : <Square className="w-5 h-5" />}
-                </button>
-              ) : (
-                <button
-                  onClick={() => void sendMessage()}
-                  disabled={isSending || !inputText.trim()}
-                  className="p-2.5 rounded-xl text-white transition-all flex-shrink-0 bg-gradient-to-br from-indigo-500 to-violet-500 hover:from-indigo-600 hover:to-violet-600 shadow-md shadow-indigo-500/40 hover:shadow-lg hover:shadow-indigo-500/50 disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none"
-                  aria-label="发送消息"
-                >
-                  <Send className="w-5 h-5" />
-                </button>
+          {!knowledgeMode && !branchThread && <DictationControls voice={voice} />}
+          {branch?.archived && <p className="tutor-fork-muted">这个分支已归档。恢复后才能继续发送。</p>}
+          {searchAllowed && <label className="tutor-branch-composer-option">
+            <input type="checkbox" checked={searchPublic} disabled={isSending}
+              onChange={(event) => setSearchPublic(event.target.checked)} />
+            仅本条联网 · 只发送以「联网搜索：」开头的公开关键词，不发送分支正文
+          </label>}
+          {knowledgeMode && <div className="chat-knowledge-scope" aria-label="题库模式范围">
+            <p>只用题库原文和本次问题，不附带聊天历史、记忆或简历。讲解不写入导师历史。</p>
+            {knowledgeScope.question_id && <p className="font-medium text-slate-700 dark:text-slate-200">
+              {location.state?.knowledgeQuestionId === knowledgeScope.question_id && typeof location.state?.knowledgeTitle === "string"
+                ? `指定题目：${location.state.knowledgeTitle}` : "已锁定原题；不会换题。"}
+            </p>}
+            {!knowledgeScope.question_id && knowledge.catalog?.focused_evidence && (
+              <label className="chat-knowledge-depth">
+                <input type="checkbox" checked={knowledge.focused} disabled={knowledge.busy}
+                  onChange={(event) => knowledge.setFocused(event.target.checked)} />
+                深查题库 <small>有缺口才补查一次</small>
+              </label>
+            )}
+            {(knowledgeScope.question_id || knowledgeScope.source_file || knowledgeScope.dimension || knowledgeScope.snapshot_id) && (
+              <button type="button" className="secondary" disabled={knowledge.busy} onClick={() => editKnowledgeMode(true, true)}>
+                清除{knowledgeScope.question_id ? "指定题目" : "题库筛选"}
+              </button>
+            )}
+          </div>}
+          <div className="chat-composer" role="group" aria-label="导师输入区">
+            <textarea
+              ref={inputRef}
+              placeholder={knowledgeMode ? "问一个题库里的知识点…" : searchPublic ?
+                "联网搜索：公开关键词" : branchThread ? "只在这个分支提问…" : "输入你的问题或想法..."}
+              rows={3}
+              maxLength={knowledgeMode ? 4000 : branchThread ? 12000 : undefined}
+              readOnly={fixedRetryDraft}
+              value={knowledgeMode ? knowledge.draft : inputText}
+              onChange={(event) => knowledgeMode ? knowledge.setDraft(event.target.value) : updateInputDraft(event.target.value)}
+              onCompositionStart={() => {
+                isComposingRef.current = true;
+              }}
+              onCompositionEnd={() => {
+                isComposingRef.current = false;
+                compositionEndedAtRef.current = Date.now();
+              }}
+              onKeyDown={(event) => {
+                if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.metaKey || event.altKey) return;
+                const nativeEvent = event.nativeEvent;
+                const isImeSelecting = isComposingRef.current
+                  || nativeEvent.isComposing
+                  || nativeEvent.keyCode === 229
+                  || Date.now() - compositionEndedAtRef.current < 150;
+                if (isImeSelecting) return;
+                event.preventDefault();
+                if (!event.repeat) sendCurrent();
+              }}
+              disabled={knowledgeMode ? knowledge.busy : isSending || isGeneratingGoalPlan ||
+                (branchThread && (!branch || branch.archived || isLoadingHistory))}
+              aria-label={knowledgeMode ? "向面试题库提问" : "向 AI 导师提问"}
+              aria-describedby={composerHintId}
+            />
+            <span className="sr-only" id={composerHintId}>Enter 发送；Shift + Enter 换行。</span>
+            <div className="chat-compose-bar" role="group" aria-label="消息工具">
+              {!knowledgeMode && !branchThread && goalId && goal?.kind === "interview_goal" && (
+                <TutorPrepButton goalId={goalId} disabled={isSending || isGeneratingGoalPlan || voice.busy} />
               )}
+              {goalId && !branchThread && <button type="button" className="chat-knowledge-toggle"
+                aria-pressed={knowledgeMode} aria-label="只查题库"
+                disabled={isSending || knowledge.busy || isGeneratingGoalPlan || voice.busy}
+                title={knowledgeMode ? "关闭题库模式，返回普通导师" : "只查题库，不使用历史或材料"}
+                onClick={() => editKnowledgeMode(!knowledgeMode)}>
+                <BookOpen size={14} aria-hidden="true" />{knowledgeMode ? "只查题库 · 开" : "查题库"}
+              </button>}
+              <div className="chat-compose-actions">
+                {knowledgeMode ? <KnowledgeModelPicker knowledge={knowledge} /> : <>
+                <TutorTurnMenu usage={previousUsage} control={turnControl} disabled={isSending || isGeneratingGoalPlan || voice.busy} />
+                {!branchThread && !isSending && !voice.busy && (
+                  <button
+                    type="button"
+                    className="chat-mic"
+                    disabled={isLoadingHistory || isGeneratingGoalPlan}
+                    aria-label="开始语音输入"
+                    title="录音后可选择经 Magpie 发给 WorkBuddy 转文字"
+                    onClick={() => { speech.stop(); void voice.start(); }}
+                  >
+                    <Mic size={16} aria-hidden="true" />
+                  </button>
+                )}
+                </>}
+                {(knowledgeMode ? knowledge.busy : isSending) ? (
+                  <button
+                    type="button"
+                    onClick={knowledgeMode ? knowledge.stop : handleStopGeneration}
+                    disabled={!knowledgeMode && isStopping}
+                    className="chat-send chat-stop"
+                    aria-label={isStopping ? "正在停止生成" : "停止生成"}
+                    title="停止生成"
+                  >
+                    {isStopping ? <Loader2 size={16} className="animate-spin" aria-hidden="true" />
+                      : <Square size={13} fill="currentColor" aria-hidden="true" />}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="chat-send"
+                    onClick={sendCurrent}
+                    disabled={knowledgeMode ? knowledge.busy || !knowledge.draft.trim() :
+                      voice.busy || isSending || isLoadingHistory || isGeneratingGoalPlan || !inputText.trim() ||
+                      (branchThread && (!branch || branch.archived))}
+                    aria-label="发送消息"
+                    title="发送消息（Enter）"
+                  >
+                    <ArrowUp size={17} strokeWidth={2.5} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
-          <div className="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-xs text-gray-500 dark:text-gray-400">
-            <div className="flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-              <span>按 Enter 发送，</span>
-              <kbd className="px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-200/80 dark:border-indigo-700/60 text-indigo-600 dark:text-indigo-300 text-[10px] font-medium leading-none">
-                Shift + Enter
-              </kbd>
-              <span>换行</span>
-            </div>
-            <ModelSwitcher disabled={isSending} />
           </div>
         </div>
       </div>}

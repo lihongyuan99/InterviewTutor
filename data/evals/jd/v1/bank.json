@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "snapshot_id": "jd-quality-bank-v1",
+  "questions": [
+    {
+      "id": "python-test",
+      "question": "Python 测试夹具如何隔离文件状态和复现失败？",
+      "tags": [
+        "Python",
+        "评测"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "redis-stale",
+      "question": "如何验证 Redis 缓存失效不会让用户读回旧数据？",
+      "tags": [
+        "Redis",
+        "缓存"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "docker-rollback",
+      "question": "怎样证明 Docker 服务升级后可以安全回滚到旧镜像？",
+      "tags": [
+        "Docker",
+        "部署"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "pg-query",
+      "question": "如何分析 PostgreSQL 慢 SQL 的执行计划并验证索引收益？",
+      "tags": [
+        "PostgreSQL",
+        "SQL"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "rag-cite",
+      "question": "如何验证 RAG 回答的每条主张被原始证据支持？",
+      "tags": [
+        "RAG"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "rag-nohit",
+      "question": "检索不到对应证据时，RAG 怎样拒答而不是补写？",
+      "tags": [
+        "RAG",
+        "降级"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "react-render",
+      "question": "用哪些观察点确认 React 状态更新与渲染一致？",
+      "tags": [
+        "React"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "fastapi-sse",
+      "question": "FastAPI 的 SSE 客户端断开后怎样释放生产者资源？",
+      "tags": [
+        "FastAPI",
+        "SSE",
+        "流式"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "langgraph-state",
+      "question": "LangGraph 检查点和恢复如何避免重复执行有副作用的步骤？",
+      "tags": [
+        "LangGraph"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "cache-coherence",
+      "question": "本地缓存版本变动后怎样确认旧值不能回流？",
+      "tags": [
+        "缓存"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "agent-rights",
+      "question": "Agent 发起工具调用之前，应怎样确定权限和用户批准？",
+      "tags": [
+        "Agent",
+        "权限隔离"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "agent-retry",
+      "question": "Agent 调用工具超时后，如何区分可安全重试与需要核对？",
+      "tags": [
+        "Agent",
+        "降级"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "java-retry",
+      "question": "Java 服务怎样使用请求键保证提交操作幂等？",
+      "tags": [
+        "Java",
+        "微服务"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "ts-contract",
+      "question": "TypeScript 告警界面如何通过类型和契约测试防止数据形状漂移？",
+      "tags": [
+        "TypeScript"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "k8s-drain",
+      "question": "Kubernetes 版本更新时如何验证流量切换与失败回滚？",
+      "tags": [
+        "Kubernetes",
+        "部署"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "k8s-monitor",
+      "question": "Kubernetes 调度失败时，如何区分配额、探针与资源问题？",
+      "tags": [
+        "Kubernetes",
+        "监控"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "mysql-lock",
+      "question": "MySQL 并发更新时如何复现并检验锁冲突？",
+      "tags": [
+        "MySQL",
+        "SQL",
+        "并发"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "go-cancel",
+      "question": "Go 并发 worker 怎么传播取消信号、停止重试并释放资源？",
+      "tags": [
+        "Go",
+        "并发"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "vue-state",
+      "question": "Vue 页面状态应该如何拆分并验证变化传播？",
+      "tags": [
+        "Vue"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "embedding-normalize",
+      "question": "Embedding 归一化和维度变更如何影响检索结果？",
+      "tags": [
+        "Embedding"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "prompt-validation",
+      "question": "怎样判断 Prompt 的约束在引用、拒答和恶意文本中仍成立？",
+      "tags": [
+        "Prompt",
+        "评测"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "privacy-scope",
+      "question": "怎样验证访问控制会禁止读到其他目标的资料？",
+      "tags": [
+        "权限隔离"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "arch-recovery",
+      "question": "系统设计评审如何区分恢复目标、演练结果与故障假设？",
+      "tags": [
+        "系统设计"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "finetune-design",
+      "question": "怎样给 SFT 冻结数据切分并独立评估？",
+      "tags": [
+        "SFT",
+        "微调"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "observe-sli",
+      "question": "如何区分监控中的报警触发率和用户实际任务失败率？",
+      "tags": [
+        "监控"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "sqlite-transaction",
+      "question": "检查 SQLite 崩溃恢复时，应验证哪些状态和事务边界？",
+      "tags": [
+        "SQLite"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "sql-audit",
+      "question": "SQL 数据对账如何写出行数、约束与重复记录的验证？",
+      "tags": [
+        "SQL",
+        "数据分析"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "english-clarify",
+      "question": "英语面试如何澄清对方的问题后给出可复核的项目例子？",
+      "tags": [
+        "英语",
+        "沟通"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    },
+    {
+      "id": "unrelated-story",
+      "question": "怎样准备一次没有技术前提的团队复盘故事？",
+      "tags": [
+        "协作"
+      ],
+      "dimension": "fixture-interview",
+      "source_file": "synthetic-interview-bank.json"
+    }
+  ]
+}

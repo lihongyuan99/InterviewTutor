@@ -80,13 +80,6 @@ async def put_task_note(request: TaskNoteUpsertRequest):
 @router.put("/task/plan-checklist", response_model=PlanChecklistResponse)
 async def put_plan_checklist(request: PlanChecklistRequest):
     """保存学习计划的打勾状态"""
-    plan_data = memory._load_task_plan(request.task_id)
-    plan_data["planChecklist"] = request.checklist
-    plan_data["task_id"] = request.task_id
-
-    # 保存到文件
-    from app.utils import file_io
-    plan_path = memory._get_task_plan_path(request.task_id)
-    file_io.save_json(plan_data, plan_path)
+    memory.save_task_plan(request.task_id, {"planChecklist": request.checklist})
 
     return PlanChecklistResponse(task_id=request.task_id, checklist=request.checklist)

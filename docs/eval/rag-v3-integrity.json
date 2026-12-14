@@ -1,0 +1,76 @@
+{
+  "dev_cases": 18,
+  "holdout_cases": 18,
+  "dev_docs": 34,
+  "holdout_docs": 34,
+  "unique_case_families": 36,
+  "normalized_duplicate_queries": 0,
+  "source_exact_duplicates": 0,
+  "suspected_cross_split_trigram_jaccard_ge_0_80": 0,
+  "limit": "Surface leakage detection plus independently authored folds, not general duplicate meaning detection.",
+  "against_legacy_v2_surface_check": {
+    "dev_cases": 36,
+    "holdout_cases": 24,
+    "dev_docs": 68,
+    "holdout_docs": 47,
+    "unique_case_families": 60,
+    "normalized_duplicate_queries": 0,
+    "source_exact_duplicates": 0,
+    "suspected_cross_split_trigram_jaccard_ge_0_80": 0,
+    "limit": "Surface leakage detection plus independently authored folds, not general duplicate meaning detection."
+  },
+  "judging_qc": {
+    "matches": 8,
+    "count": 8,
+    "cases": [
+      {
+        "case": "valid_title_alias",
+        "expected": "pass",
+        "v2_state": "pass",
+        "v3_state": "pass"
+      },
+      {
+        "case": "valid_table",
+        "expected": "pass",
+        "v2_state": "pass",
+        "v3_state": "pass"
+      },
+      {
+        "case": "swapped_title_with_correct_id",
+        "expected": "invalid_evidence",
+        "v2_state": "pass",
+        "v3_state": "invalid_evidence"
+      },
+      {
+        "case": "older_version_text_for_current",
+        "expected": "invalid_evidence",
+        "v2_state": "invalid_evidence",
+        "v3_state": "invalid_evidence"
+      },
+      {
+        "case": "valid_scoped_refusal",
+        "expected": "pass",
+        "v2_state": "pass",
+        "v3_state": "pass"
+      },
+      {
+        "case": "unknown_claim_needs_audit",
+        "expected": "manual_review_needed",
+        "v2_state": "manual_review_needed",
+        "v3_state": "manual_review_needed"
+      },
+      {
+        "case": "refusal_plus_wrong_fact",
+        "expected": "manual_review_needed",
+        "v2_state": "manual_review_needed",
+        "v3_state": "manual_review_needed"
+      },
+      {
+        "case": "version_reference_swapped",
+        "expected": "invalid_evidence",
+        "v2_state": "invalid_evidence",
+        "v3_state": "invalid_evidence"
+      }
+    ]
+  }
+}

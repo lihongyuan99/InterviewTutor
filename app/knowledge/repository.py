@@ -119,6 +119,10 @@ class KnowledgeRepository:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.conn = sqlite3.connect(str(self.db_path))
         self.conn.row_factory = sqlite3.Row
+        self.file_identity = None
+        if str(self.db_path) != ":memory:":
+            stat = self.db_path.stat()
+            self.file_identity = stat.st_dev, stat.st_ino
         self._init_schema()
 
     def _init_schema(self) -> None:
@@ -205,6 +209,14 @@ class KnowledgeRepository:
             """
         ).fetchall()
         return [dict(r) for r in rows]
+
+    def catalog(self) -> List[dict]:
+        """Lightweight browser index. Fetch answer content only on demand."""
+        rows = self.conn.execute(
+            "SELECT id, dimension, dimension_label, question AS title, source, tags "
+            "FROM knowledge ORDER BY rowid"
+        )
+        return [{**dict(row), "tags": _from_json(row["tags"])} for row in rows]
 
     def list_all(self, dimension: Optional[str] = None) -> List[InterviewQuestion]:
         if dimension:

@@ -37,7 +37,7 @@ export function GrillPanel({ resumeId, goalId, question, sourceName, sourceType 
       setAnswer("");
       setPhase("asking");
     } catch (error) {
-      notifyError(error instanceof Error ? error.message : "开始拷打失败");
+      notifyError(error instanceof Error ? error.message : "开始作答失败");
     } finally {
       setLoading(false);
     }
@@ -81,27 +81,28 @@ export function GrillPanel({ resumeId, goalId, question, sourceName, sourceType 
       <button
         onClick={() => void start()}
         disabled={loading}
-        className="mt-3 flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+        className="mt-3 flex items-center gap-1.5 rounded-lg bg-[#3168f6] px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
       >
         {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Brain className="h-3.5 w-3.5" />}
-        拷打这道题
+        开始作答
       </button>
     );
   }
 
   return (
-    <div className="mt-3 rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+    <div className="mt-3 rounded-xl border border-blue-100 bg-blue-50/50 p-3 dark:border-blue-900/50 dark:bg-blue-950/20">
       {phase === "asking" && (
         <div>
           <textarea
             value={answer}
             onChange={(event) => setAnswer(event.target.value)}
             onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
+              if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
                 event.preventDefault();
                 void submit();
               }
             }}
+            aria-label="你的回答"
             placeholder="组织你的回答…（Enter 提交，Shift+Enter 换行）"
             className="min-h-24 w-full resize-y rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm leading-6 text-gray-900 outline-none placeholder:text-gray-400 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-100"
           />
@@ -109,7 +110,7 @@ export function GrillPanel({ resumeId, goalId, question, sourceName, sourceType 
             <button
               disabled={!answer.trim() || loading}
               onClick={() => void submit()}
-              className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-lg bg-[#3168f6] px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-40"
             >
               {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
               提交回答
@@ -121,8 +122,8 @@ export function GrillPanel({ resumeId, goalId, question, sourceName, sourceType 
       {(phase === "reviewing" || phase === "completed") && evaluation && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold text-gray-900 dark:text-white">拷打评分</span>
-            <span className="rounded-full bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white">
+            <span className="text-sm font-semibold text-gray-900 dark:text-white">作答评分</span>
+            <span className="rounded-full bg-[#3168f6] px-2.5 py-1 text-xs font-semibold text-white">
               L{evaluation.overall_level}
             </span>
           </div>
@@ -137,7 +138,7 @@ export function GrillPanel({ resumeId, goalId, question, sourceName, sourceType 
                     <span className="font-semibold text-gray-700 dark:text-gray-200">{value}/5</span>
                   </div>
                   <div className="h-1 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-800">
-                    <div className="h-full rounded-full bg-indigo-500" style={{ width: `${Math.max(0, Math.min(100, value * 20))}%` }} />
+                    <div className="h-full rounded-full bg-blue-500" style={{ width: `${Math.max(0, Math.min(100, value * 20))}%` }} />
                   </div>
                 </div>
               );
@@ -146,13 +147,13 @@ export function GrillPanel({ resumeId, goalId, question, sourceName, sourceType 
 
           {evaluation.strengths?.length > 0 && (
             <p className="text-sm text-gray-600 dark:text-gray-300">
-              <span className="font-medium text-gray-800 dark:text-gray-100">做得好：</span>
+              <span className="font-medium text-gray-800 dark:text-gray-100">回答亮点　</span>
               {evaluation.strengths.join("、")}
             </p>
           )}
           {evaluation.missing_points?.length > 0 && (
             <p className="text-sm text-gray-600 dark:text-gray-300">
-              <span className="font-medium text-amber-600 dark:text-amber-400">缺失点：</span>
+              <span className="font-medium text-amber-600 dark:text-amber-400">缺失要点　</span>
               {evaluation.missing_points.join("、")}
             </p>
           )}
@@ -161,7 +162,7 @@ export function GrillPanel({ resumeId, goalId, question, sourceName, sourceType 
             <button
               disabled={loading}
               onClick={() => void finishReview()}
-              className="flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
+              className="flex items-center gap-1.5 rounded-lg bg-[#3168f6] px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-50"
             >
               {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Brain className="h-3.5 w-3.5" />}
               查看教练复盘

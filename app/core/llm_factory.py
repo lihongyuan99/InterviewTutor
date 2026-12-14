@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ipaddress
+from functools import cached_property, lru_cache
 import threading
 from typing import Any, Literal
 from urllib.parse import urlparse
@@ -11,7 +12,9 @@ import httpx
 from langchain_core.messages import AIMessage
 
 from app.core.llm_settings import active_provider, load_llm_settings
+from app.core.magpie_gateway import APP_TAG_KEY, api_root, is_magpie, local_origin, verify_local
 from app.core.reply_metrics import get_active_reply_metrics_callback
+from app.core.tutor_options import visible_invocation, visible_output_budget
 
 
 class ModelConfigurationError(RuntimeError):
@@ -98,6 +101,26 @@ def _get_http_clients(
         return clients
 
 
+@lru_cache(maxsize=1)
+def _loopback_anthropic():
+    """Retain LangChain protocol handling but never proxy local gateway secrets."""
+    import anthropic
+    from langchain_anthropic import ChatAnthropic
+
+    class LoopbackAnthropic(ChatAnthropic):
+        @cached_property
+        def _client(self):
+            client, _ = _get_http_clients(str(self.anthropic_api_url), trust_env=False)
+            return anthropic.Anthropic(**self._client_params, http_client=client)
+
+        @cached_property
+        def _async_client(self):
+            _, client = _get_http_clients(str(self.anthropic_api_url), trust_env=False)
+            return anthropic.AsyncAnthropic(**self._client_params, http_client=client)
+
+    return LoopbackAnthropic
+
+
 async def close_http_clients() -> None:
     """Close all shared clients during application shutdown."""
 
@@ -124,27 +147,47 @@ def create_chat_model(
     role: ModelRole = "general",
     max_retries: int | None = None,
 ):
-    provider = active_provider(load_llm_settings())
-    if not provider.api_key:
+    override = visible_invocation(role) if streaming else None
+    provider = override.provider if override else active_provider(load_llm_settings())
+    magpie = is_magpie(provider.id)
+    api_key, base_url = provider.api_key, provider.api_base_url
+    if magpie:
+        try:
+            origin = local_origin(base_url)
+            verify_local(origin)
+        except ValueError as exc:
+            raise ModelConfigurationError(str(exc)) from exc
+        base_url = api_root(origin, provider.protocol)
+        api_key = api_key or APP_TAG_KEY
+    if not api_key:
         raise ModelConfigurationError(
             f"模型服务“{provider.name}”尚未配置 API 密钥，请在系统设置中补充"
         )
 
+    # Inheritance is not 0: a blank Magpie temperature must suppress even
+    # call-site sampling defaults rather than silently replacing them.
     selected_temperature = (
-        provider.temperature if temperature is None else temperature
+        None if magpie and provider.temperature is None
+        else provider.temperature if temperature is None else temperature
     )
-    token_limits = [provider.max_tokens]
+    token_limits = [provider.max_tokens] if provider.max_tokens is not None else []
     role_limit = _ROLE_MAX_TOKENS[role]
+    if override and override.effort in {"low", "high", "max"}:
+        role_limit = visible_output_budget(provider.max_tokens, override.effort)
     if role_limit is not None:
         token_limits.append(role_limit)
     if max_tokens is not None:
+        if max_tokens < 1:
+            raise ModelConfigurationError("任务输出上限必须大于 0。")
         token_limits.append(max_tokens)
-    selected_max_tokens = min(token_limits)
+    selected_max_tokens = min(token_limits) if token_limits else None
+    if provider.protocol == "anthropic" and selected_max_tokens is None:
+        # Messages generation expects a positive max_tokens. Do not depend
+        # on a LangChain-injected model default or send a zero-token request.
+        selected_max_tokens = visible_output_budget(None, None)
     metrics_callback = get_active_reply_metrics_callback()
     selected_max_retries = 2 if max_retries is None else max(0, max_retries)
-    is_local = bool(provider.api_base_url) and _is_loopback_url(
-        provider.api_base_url
-    )
+    is_local = bool(base_url) and _is_loopback_url(base_url)
 
     if provider.protocol in {"openai_compatible", "openai_responses"}:
         try:
@@ -156,12 +199,13 @@ def create_chat_model(
 
         kwargs: dict[str, Any] = {
             "model": provider.active_model,
-            "api_key": provider.api_key,
-            "temperature": selected_temperature,
+            "api_key": api_key,
             "streaming": streaming,
             "use_responses_api": provider.protocol == "openai_responses",
             "max_retries": selected_max_retries,
         }
+        if selected_temperature is not None:
+            kwargs["temperature"] = selected_temperature
         if metrics_callback is not None:
             kwargs["callbacks"] = [metrics_callback]
         if streaming:
@@ -169,21 +213,21 @@ def create_chat_model(
             # usage block so per-reply token accounting remains available.
             kwargs["stream_usage"] = True
         extra_body: dict[str, Any] = {}
-        if provider.protocol == "openai_responses":
-            # ChatOpenAI maps this alias to Responses API's max_output_tokens.
-            kwargs["max_tokens"] = selected_max_tokens
-        else:
-            # Keep Chat Completions compatibility for providers that implement
-            # max_tokens but do not yet accept max_completion_tokens.
-            extra_body["max_tokens"] = selected_max_tokens
+        if selected_max_tokens is not None:
+            if provider.protocol == "openai_responses":
+                # ChatOpenAI maps this alias to Responses API's max_output_tokens.
+                kwargs["max_tokens"] = selected_max_tokens
+            else:
+                # Keep Chat Completions compatibility where only max_tokens is supported.
+                extra_body["max_tokens"] = selected_max_tokens
         if is_local and role in _LOCAL_NON_THINKING_ROLES:
             extra_body["chat_template_kwargs"] = {"enable_thinking": False}
         if extra_body:
             kwargs["extra_body"] = extra_body
-        if provider.api_base_url:
-            kwargs["base_url"] = provider.api_base_url
+        if base_url:
+            kwargs["base_url"] = base_url
             sync_client, async_client = _get_http_clients(
-                provider.api_base_url,
+                base_url,
                 trust_env=not is_local,
             )
             kwargs["http_client"] = sync_client
@@ -200,17 +244,23 @@ def create_chat_model(
 
         kwargs = {
             "model": provider.active_model,
-            "api_key": provider.api_key,
-            "temperature": selected_temperature,
+            "api_key": api_key,
             "max_tokens": selected_max_tokens,
             "max_retries": selected_max_retries,
             "streaming": streaming,
         }
+        if selected_temperature is not None:
+            kwargs["temperature"] = selected_temperature
         if metrics_callback is not None:
             kwargs["callbacks"] = [metrics_callback]
-        if provider.api_base_url:
-            kwargs["base_url"] = provider.api_base_url
-        return ChatAnthropic(**kwargs)
+        if base_url:
+            kwargs["base_url"] = base_url
+        if override and override.effort == "none":
+            kwargs["thinking"] = {"type": "disabled"}
+        elif override and override.effort is not None:
+            kwargs["thinking"] = {"type": "adaptive"}
+            kwargs["output_config"] = {"effort": override.effort}
+        return (_loopback_anthropic() if magpie else ChatAnthropic)(**kwargs)
 
     raise ModelConfigurationError(f"不支持的模型协议：{provider.protocol}")
 

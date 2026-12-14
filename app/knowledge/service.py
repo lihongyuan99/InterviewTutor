@@ -65,15 +65,39 @@ def search(
     threshold: float = 0.0,
     db_path: Optional[str] = None,
     snapshot_id: Optional[str] = None,
+    embedding_timeout: float | None = None,
 ) -> List[SearchResult]:
-    """检索知识库。"""
+    """检索知识库；仅显式调用者可给嵌入请求指定较短超时。"""
     repo = KnowledgeRepository(db_path, snapshot_id=snapshot_id)
-    retriever = KnowledgeRetriever(repository=repo)
-    results = retriever.search(
-        query, dimension=dimension, limit=limit, threshold=threshold
-    )
-    repo.close()
-    return results
+    try:
+        if embedding_timeout is None:
+            retriever = KnowledgeRetriever(repository=repo)
+        else:
+            client = EmbeddingClient(timeout=embedding_timeout)
+            # The bounded controller uses loopback embedding only.
+            session = client._get_session()
+            session.trust_env = False
+            session.max_redirects = 0
+            retriever = KnowledgeRetriever(repository=repo, client=client)
+        return retriever.search(
+            query, dimension=dimension, limit=limit, threshold=threshold,
+        )
+    finally:
+        repo.close()
+
+
+def search_keywords(
+    query: str, dimension: Optional[str] = None, limit: int = 5, threshold: float = 0.0,
+    snapshot_id: Optional[str] = None,
+) -> List[SearchResult]:
+    """Search the current local snapshot without contacting the embedding service."""
+    repo = KnowledgeRepository(snapshot_id=snapshot_id)
+    try:
+        return KnowledgeRetriever(repository=repo).search_keywords(
+            query, dimension=dimension, limit=limit, threshold=threshold,
+        )
+    finally:
+        repo.close()
 
 
 def get_question(

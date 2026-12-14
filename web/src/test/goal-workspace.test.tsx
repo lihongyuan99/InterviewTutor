@@ -44,6 +44,15 @@ describe("goal workspace", () => {
       if (url.endsWith("/tasks") && init?.method === "POST") return jsonResponse(goal);
       if (url.includes("/tasks/task_old")) return jsonResponse({ ...goal, id: "task_old", title: "旧学习", kind: "legacy_learning", target_role: null, target_companies: [], interview_date: null, experience_level: null });
       if (url.includes("/history/tasks/task_old/sessions")) return jsonResponse({ task_id: "task_old", sessions: [] });
+      if (url.endsWith("/interview/ask/options")) return jsonResponse({
+        revision: "c".repeat(32), default_model: "default-model", exact_questions: true,
+        models: [{ id: "default-model", name: "默认模型" }, { id: "local-model", name: "本对话模型" }],
+      });
+      if (url.endsWith("/chat/options")) return jsonResponse({
+        revision: "b".repeat(32), provider_name: "DeepSeek", default_model: "Deepseek-v4-flash",
+        default_window: 8192, default_output_budget: 2000, thinking_output_budget: 4096,
+        models: [{ id: "Deepseek-v4-flash", name: "Deepseek-v4-flash", effort_levels: [], context_windows: [] }],
+      });
       if (url.includes("/settings/llm")) return jsonResponse({
         active_provider_id: "deepseek",
         providers: [{ id: "deepseek", name: "DeepSeek", active_model: "Deepseek-v4-flash" }],
@@ -107,6 +116,44 @@ describe("goal workspace", () => {
     expect(vi.mocked(fetch).mock.calls.some(([input]) => String(input).includes("/agent/task-plan/propose"))).toBe(false);
   });
 
+  it("follows visual keyboard order through the tutor composer", async () => {
+    const user = userEvent.setup();
+    const client = makeClient();
+    client.setQueryData(goalKeys.goal(goal.id), goal);
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[`/goals/${goal.id}/workspace`]}>
+          <Routes>
+            <Route element={<Outlet context={{ isPanelOpen: false, setIsPanelOpen: vi.fn() }} />}>
+              <Route path="/goals/:goalId/workspace" element={<TutorSession />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const input = await screen.findByRole("textbox", { name: "向 AI 导师提问" });
+    const send = screen.getByRole("button", { name: "发送消息" });
+    expect(send).toBeDisabled();
+    expect(input).toHaveAccessibleDescription(/Shift/);
+    await user.type(input, "这是未发送的测试草稿");
+    expect(send).toBeEnabled();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "添加或引用材料" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "只查题库" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "上下文用量" })).toHaveFocus();
+    await user.tab();
+    expect(await screen.findByRole("button", { name: /本轮模型选项/ })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "开始语音输入" })).toHaveFocus();
+    await user.tab();
+    expect(send).toHaveFocus();
+    expect(vi.mocked(fetch).mock.calls.some(([request, init]) =>
+      init?.method === "POST" && /\/chat(?:\/stream)?$/.test(String(request)),
+    )).toBe(false);
+  });
+
   it("does not send when Enter is confirming an IME composition", async () => {
     const client = makeClient();
     client.setQueryData(goalKeys.goal(goal.id), goal);
@@ -131,51 +178,116 @@ describe("goal workspace", () => {
     fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 13 });
 
     expect(input).toHaveValue("正在输入拼音");
-    expect(vi.mocked(fetch).mock.calls.some(([request]) => String(request).includes("/chat"))).toBe(false);
+    expect(vi.mocked(fetch).mock.calls.some(([request, init]) =>
+      init?.method === "POST" && /\/chat(?:\/stream)?$/.test(String(request)),
+    )).toBe(false);
   });
 
-  it("guards IME Enter in knowledge learning and still sends a normal Enter", async () => {
+  it("preserves the old learning URL in the tutor, guards IME and never sends the normal chat request", async () => {
     const client = makeClient();
     client.setQueryData(goalKeys.goal(goal.id), goal);
+    const fallback = vi.mocked(fetch).getMockImplementation();
+    const citation = { question_id: "exact-question", question: "精确题目", dimension_label: "架构", snapshot_id: "release-one", source_file: "rag/index.md" };
+    vi.mocked(fetch).mockImplementation((req, config) => {
+      if (String(req).includes("/interview/ask/stream")) {
+        return Promise.resolve(new Response(`data: ${JSON.stringify({
+          type: "done", answer: "仅根据题库 [1]", citations: [citation],
+        })}\n\n`, { headers: { "content-type": "text/event-stream" } }));
+      }
+      return fallback!(req, config);
+    });
     render(
       <QueryClientProvider client={client}>
-        <MemoryRouter initialEntries={[`/goals/${goal.id}/learn`]}>
+        <MemoryRouter initialEntries={[`/goals/${goal.id}/learn?q=问题&dimension=rag&source=rag%2Findex.md&question_id=exact-question&snapshot_id=release-one`]}>
           <Routes>
             <Route element={<Outlet context={{ isPanelOpen: false, setIsPanelOpen: vi.fn() }} />}>
               <Route path="/goals/:goalId/learn" element={<LearnPage />} />
+              <Route path="/goals/:goalId/tutor" element={<TutorSession />} />
             </Route>
           </Routes>
         </MemoryRouter>
       </QueryClientProvider>,
     );
-
-    const input = await screen.findByPlaceholderText(/向面试知识库提问/);
-    expect(screen.getByTestId("workspace-learn-footer")).toHaveClass("workspace-bottom-dock");
-    expect(screen.getByTestId("knowledge-input-icon")).toHaveClass("text-emerald-600");
-    const knowledgeModelSwitcher = await screen.findByRole("button", {
-      name: /当前模型：Deepseek-v4-flash.*点击切换模型/,
-    });
-    expect(knowledgeModelSwitcher).toHaveClass(
-      "border-emerald-200/80",
-      "bg-emerald-50/80",
-      "text-emerald-700",
-    );
+    const input = await screen.findByRole("textbox", { name: "向面试题库提问" });
+    expect(input).toHaveValue("问题");
+    expect(screen.getByTestId("workspace-chat-footer")).toHaveClass("workspace-bottom-dock");
+    expect(screen.getByRole("button", { name: "只查题库" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByRole("button", { name: "开始语音输入" })).not.toBeInTheDocument();
+    const model = await screen.findByRole("combobox", { name: /题库讲解模型/ });
+    fireEvent.change(model, { target: { value: "local-model" } });
     fireEvent.change(input, { target: { value: "正在输入拼音" } });
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 13, isComposing: true });
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 229, isComposing: false });
     fireEvent.compositionStart(input);
-    fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 229 });
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 229 });
     fireEvent.compositionEnd(input);
-    fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 13 });
-
-    const askWasCalled = () => vi.mocked(fetch).mock.calls.some(
-      ([request]) => String(request).includes("/interview/ask/stream"),
-    );
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 13 });
+    const asks = () => vi.mocked(fetch).mock.calls.filter(([request]) => String(request).includes("/interview/ask/stream"));
     expect(input).toHaveValue("正在输入拼音");
-    expect(askWasCalled()).toBe(false);
+    expect(asks()).toHaveLength(0);
 
     await new Promise((resolve) => window.setTimeout(resolve, 160));
-    fireEvent.keyDown(input, { key: "Enter", code: "Enter", keyCode: 13 });
-    await waitFor(() => expect(askWasCalled()).toBe(true));
+    const user = userEvent.setup();
+    await user.click(input);
+    await user.keyboard("{Shift>}{Enter}{/Shift}");
+    expect(input).toHaveValue("正在输入拼音\n");
+    expect(asks()).toHaveLength(0);
+
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 13 });
+    fireEvent.keyDown(input, { key: "Enter", keyCode: 13, repeat: true });
+    expect(await screen.findByText("仅根据题库 [1]")).toBeVisible();
+    expect(asks()).toHaveLength(1);
+    expect(JSON.parse(String(asks()[0][1]?.body))).toEqual({
+      query: "正在输入拼音", goal_id: goal.id, question_id: "exact-question", dimension: "rag",
+      source_file: "rag/index.md", snapshot_id: "release-one",
+      model_selection: { model_id: "local-model", revision: "c".repeat(32) },
+    });
+    expect(screen.getByRole("link", { name: "练这题" })).toHaveAttribute("href",
+      `/goals/${goal.id}/practice?question_id=exact-question&snapshot_id=release-one`);
+    expect(vi.mocked(fetch).mock.calls.some(([request, config]) =>
+      config?.method === "PUT" || /\/(chat|history)(\/|$)/.test(String(request)) && !String(request).endsWith("/chat/options"),
+    )).toBe(false);
   });
+
+  it("stops a knowledge reply locally and keeps ordinary draft, voice and attachments when switching back", async () => {
+    const client = makeClient();
+    client.setQueryData(goalKeys.goal(goal.id), goal);
+    let abort: AbortSignal | undefined;
+    const fallback = vi.mocked(fetch).getMockImplementation();
+    vi.mocked(fetch).mockImplementation((request, config) => {
+      if (String(request).endsWith("/interview/ask/stream")) {
+        abort = config?.signal as AbortSignal;
+        return new Promise((_ok, reject) => abort?.addEventListener("abort", () => reject(new DOMException("aborted", "AbortError"))));
+      }
+      return fallback!(request, config);
+    });
+    render(
+      <QueryClientProvider client={client}>
+        <MemoryRouter initialEntries={[`/goals/${goal.id}/tutor`]}>
+          <Routes>
+            <Route element={<Outlet context={{ isPanelOpen: false, setIsPanelOpen: vi.fn() }} />}>
+              <Route path="/goals/:goalId/tutor" element={<TutorSession />} />
+            </Route>
+          </Routes>
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    fireEvent.change(await screen.findByRole("textbox", { name: "向 AI 导师提问" }), { target: { value: "原来草稿" } });
+    fireEvent.click(screen.getByRole("button", { name: "只查题库" }));
+    expect(screen.queryByRole("button", { name: "添加或引用材料" })).not.toBeInTheDocument();
+    const knowledgeDraft = await screen.findByRole("textbox", { name: "向面试题库提问" });
+    fireEvent.change(knowledgeDraft, { target: { value: "仅查词语" } });
+    fireEvent.click(screen.getByRole("button", { name: "发送消息" }));
+    fireEvent.click(await screen.findByRole("button", { name: "停止生成" }));
+    expect(abort?.aborted).toBe(true);
+    expect(knowledgeDraft).toHaveValue("仅查词语");
+    fireEvent.click(screen.getByRole("button", { name: "只查题库" }));
+    expect(await screen.findByRole("textbox", { name: "向 AI 导师提问" })).toHaveValue("原来草稿");
+    expect(screen.getByRole("button", { name: "添加或引用材料" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "开始语音输入" })).toBeVisible();
+    expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).endsWith("/chat/interrupt"))).toBe(false);
+  });
+
 
   it("aborts the active request and notifies the server when stopping a reply", async () => {
     const client = makeClient();
@@ -220,7 +332,7 @@ describe("goal workspace", () => {
     await waitFor(() => expect(streamSignal?.aborted).toBe(true));
     await waitFor(() => expect(screen.getByRole("button", { name: "发送消息" })).toBeInTheDocument());
     expect(input).not.toBeDisabled();
-    expect(screen.getByText("[已停止生成]")).toBeInTheDocument();
+    expect(screen.getByText("已停止生成")).toBeInTheDocument();
 
     const streamCall = vi.mocked(fetch).mock.calls.find(([request]) => String(request).includes("/chat/stream"));
     const interruptCall = vi.mocked(fetch).mock.calls.find(([request]) => String(request).includes("/chat/interrupt"));

@@ -1,144 +1,84 @@
-"""
-Learning Profile (事实卡片) 模块
+"""User-authored learning facts. Storage is handled by profile_store."""
 
-作用：
-1) 把"长期学习画像"抽象为结构化 Fact Cards，避免长期保存原始对话。
-2) 提供加载/保存/去重/抽取等工具函数，供 Agent 在每轮对话结束后更新画像。
-
-调用链（后续如何被使用）：
-- app/core/agent_builder.py
-  - _inject_profile(...) 在构建 Prompt 时调用 profile_summary(...) 注入画像摘要
-  - aggregator_node(...) 在生成回复后调用 extract_learning_facts(...) -> upsert_cards(...) -> save_profile(...)
-"""
-import os
 import re
 import time
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
-from app.utils import file_io
+from app.core.profile_store import load_profile, save_profile  # legacy imports
 
-# 学习画像存储目录（每个 learner_id 一个 JSON）
-PROFILE_DIR = "memory/learner_profiles"
-
-
-def _profile_path(learner_id: str) -> str:
-    """计算画像文件路径：memory/learner_profiles/{learner_id}.json"""
-    safe_id = learner_id or "anonymous"
-    return os.path.join(PROFILE_DIR, f"{safe_id}.json")
-
-
-def load_profile(learner_id: str) -> Dict[str, Any]:
-    """
-    加载学习画像；不存在则返回空结构。
-    被 agent_builder 的 _inject_profile(...) 调用。
-    """
-    path = _profile_path(learner_id)
-    if not os.path.exists(path):
-        return {
-            "learner_id": learner_id,
-            "updated_at": None,
-            "cards": []
-        }
-    return file_io.load_json(path)
+# Match declarations at clause boundaries. Examples, questions, assistant text
+# and one-off instructions such as 请用 Python solve this are not preferences.
+_RULES = (
+    ("goal", "subject", r"(?:我的学习目标是|我的目标是|我想学习?|我要学习?|我打算学(?:习)?)"),
+    ("preference", "style", r"(?:我(?:更|比较)?喜欢|我偏好|以后请用|我希望你以后用)"),
+    ("skill_state", "topic", r"我(?:还是|仍然|还)?(?:不太理解|不理解|不懂|不太会|不会|没弄懂|不明白)"),
+    ("skill_state", "topic", r"我(?:现在|已经)?(?:掌握了|理解了|学会了|弄懂了|搞懂了)"),
+    ("misconception", "topic", r"我(?:总是|容易|经常)混淆"),
+    ("progress", "milestone", r"我(?:已经)?(?:学完了?|完成了)"),
+)
 
 
-def save_profile(profile: Dict[str, Any]) -> str:
-    """
-    保存学习画像（覆盖写）。
-    被 agent_builder 的 aggregator_node(...) 在每轮对话结束后调用。
-    """
-    profile["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%S")
-    return file_io.save_json(profile, _profile_path(profile.get("learner_id", "anonymous")))
-
-
-def _dedupe_cards(cards: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """按 fact_type + fields 去重，避免重复卡片膨胀。"""
-    seen = set()
-    out = []
-    for c in cards:
-        key = (c.get("fact_type"), str(c.get("fields", {})))
-        if key in seen:
+def extract_learning_facts(
+    user_text: str, assistant_text: str, source: str, *, task_id: Optional[str] = None
+) -> List[Dict[str, Any]]:
+    """Only explicit user evidence can change the portrait. Keep the old call signature."""
+    cards = []
+    text = re.sub(r"```[\s\S]*?(?:```|$)", "", user_text or "")
+    for clause in re.split(r"[，,。！!；;\n]", text):
+        clause = clause.strip()
+        if not clause or re.search(r"[?？]|(?:吗|么|呢)$", clause):
             continue
-        seen.add(key)
-        out.append(c)
-    return out
-
-
-def upsert_cards(profile: Dict[str, Any], new_cards: List[Dict[str, Any]]) -> Dict[str, Any]:
-    """
-    合并并去重卡片。
-    被 agent_builder 的 aggregator_node(...) 调用。
-    """
-    if not new_cards:
-        return profile
-    merged = profile.get("cards", []) + new_cards
-    profile["cards"] = _dedupe_cards(merged)
-    return profile
-
-
-def extract_learning_facts(user_text: str, assistant_text: str, source: str) -> List[Dict[str, Any]]:
-    """
-    从"本轮用户输入 + 本轮助手回复"中提取学习画像事实卡片（轻量规则版）。
-    被 agent_builder 的 aggregator_node(...) 调用。
-    """
-    text = f"{user_text}\n{assistant_text}"
-    cards: List[Dict[str, Any]] = []
-
-    def add_card(ftype: str, fields: Dict[str, Any]):
-        # 统一卡片结构，便于后续扩展/序列化
-        cards.append({
-            "type": "learning_fact",
-            "fact_type": ftype,
-            "fields": fields,
-            "source": source,
-            "ts": time.strftime("%Y-%m-%dT%H:%M:%S")
-        })
-
-    # goal
-    m = re.search(r"(?:我想学|我要学|学习目标|目标是|希望|打算)\s*([^\n，。,！!？?]{1,30})", text)
-    if m:
-        add_card("goal", {"subject": m.group(1)})
-
-    # preference (style/pace)
-    m = re.search(r"(?:我喜欢|我更喜欢|请用|能不能用)\s*([^\n，。,！!？?]{1,30})", text)
-    if m:
-        add_card("preference", {"style": m.group(1)})
-
-    # skill_state (weak/unclear)
-    m = re.search(r"(?:我不懂|不理解|不会|不太会|还不明白)\s*([^\n，。,！!？?]{1,30})", text)
-    if m:
-        add_card("skill_state", {"topic": m.group(1), "level": "weak"})
-
-    # misconception
-    m = re.search(r"(?:总是错|老是错|容易混淆)\s*([^\n，。,！!？?]{1,30})", text)
-    if m:
-        add_card("misconception", {"topic": m.group(1)})
-
-    # progress
-    m = re.search(r"(?:已经学完|完成了|学完了)\s*([^\n，。,！!？?]{1,30})", text)
-    if m:
-        add_card("progress", {"milestone": m.group(1)})
-
-    # assessment (score)
-    m = re.search(r"(?:得分|成绩|分数)[:：]?\s*(\d{1,3})", text)
-    if m:
-        add_card("assessment", {"score": int(m.group(1))})
-
+        for kind, key, prefix in _RULES:
+            match = re.fullmatch(prefix + r"\s*([^，,。！？\n]{1,42})", clause)
+            if not match:
+                continue
+            value = match.group(1).strip(" ：:。")
+            if not value or value.startswith(("自动", "再", "让", "去", "忘记", "把", "被", "影响")):
+                break
+            fields = {key: value}
+            if kind == "skill_state":
+                fields["level"] = "weak" if re.search("不|没", match.group(0)[:match.start(1)]) else "mastered"
+            cards.append({
+                "type": "learning_fact",
+                "fact_type": kind,
+                "fields": fields,
+                "task_id": None if kind == "preference" else task_id,
+                "source": source,
+                "ts": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            })
+            break
     return cards
 
 
-def profile_summary(profile: Dict[str, Any], max_items: int = 6) -> str:
-    """
-    把画像卡片压缩成可注入 Prompt 的摘要文本。
-    被 agent_builder 的 _inject_profile(...) 调用。
-    """
-    cards = profile.get("cards", [])
-    if not cards:
-        return ""
-    recent = cards[-max_items:]
+def _identity(card: dict) -> tuple:
+    """An explicit correction supersedes the old state for this topic and goal."""
+    kind = card.get("fact_type")
+    fields = card.get("fields") or {}
+    if kind == "skill_state":
+        key = str(fields.get("topic", "")).strip().casefold()
+    elif kind in {"goal", "preference"}:
+        key = kind
+    else:
+        key = str(sorted(fields.items()))
+    return card.get("task_id"), kind, key
+
+
+def upsert_cards(profile: Dict[str, Any], new_cards: List[Dict[str, Any]]) -> Dict[str, Any]:
+    cards = list(profile.get("cards") or [])
+    for new in new_cards:
+        identity = _identity(new)
+        cards = [card for card in cards if _identity(card) != identity]
+        cards.append(new)
+    profile["cards"] = cards
+    return profile
+
+
+def profile_summary(profile: Dict[str, Any], max_items: int = 6, *, task_id: Optional[str] = None) -> str:
+    """Unscoped legacy facts stay available for management, never guessed into a goal."""
     lines = []
-    for c in recent:
-        ftype = c.get("fact_type")
-        fields = c.get("fields", {})
-        lines.append(f"- {ftype}: {fields}")
-    return "\n".join(lines)
+    for card in profile.get("cards") or []:
+        kind = card.get("fact_type")
+        if card.get("task_id") != task_id and not (kind == "preference" and not card.get("task_id")):
+            continue
+        lines.append(f"- {kind}: {str(card.get('fields', {}))[:120]}")
+    return "\n".join(lines[-max_items:])

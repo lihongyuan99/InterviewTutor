@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import "katex/dist/katex.min.css";
 import "highlight.js/styles/github.css";
 import { CodeBlock } from "./CodeBlock";
+import { remarkTutorCitations } from "../../lib/remark-tutor-citations";
 
 interface MarkdownPreviewProps {
   content: string;
@@ -18,6 +19,10 @@ interface MarkdownPreviewProps {
   invert?: boolean;
   /** 启用内联 HTML 渲染（用于 <sup> 上角标引用等） */
   enableRawHtml?: boolean;
+  /** Never render remote media or unverified external links in source-only answers. */
+  sourceOnly?: boolean;
+  /** Application-owned source numbers for a verified Tutor reply, not model links. */
+  tutorCitations?: { titles: readonly string[]; onJump: (index: number) => void };
 }
 
 // 先解析原始 HTML，再用白名单净化。默认安全 schema 保留 Markdown
@@ -118,22 +123,37 @@ function repairInlineTable(text: string): string {
   return step2.join("\n");
 }
 
-export function MarkdownPreview({ content, className = "", invert = false, enableRawHtml = false }: MarkdownPreviewProps) {
+export function MarkdownPreview({ content, className = "", invert = false, enableRawHtml = false, sourceOnly = false, tutorCitations }: MarkdownPreviewProps) {
   const normalized = repairInlineTable(
     enableRawHtml ? allowCitationSupOnly(content) : content,
   );
+  // Tutor citations are never enabled for untrusted raw HTML or source-only passages.
+  const citations = !enableRawHtml && !sourceOnly && tutorCitations?.titles.length ? tutorCitations : undefined;
   return (
     <div
       className={`prose prose-sm max-w-none ${invert ? "prose-invert" : "dark:prose-invert"} ${className}`}
     >
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
+        disallowedElements={sourceOnly ? ["a", "img", "iframe", "audio", "video", "picture", "source"] : undefined}
+        unwrapDisallowed={sourceOnly}
+        remarkPlugins={citations
+          ? [remarkGfm, remarkMath, [remarkTutorCitations, { count: citations.titles.length }]]
+          : [remarkGfm, remarkMath]}
         rehypePlugins={
           enableRawHtml
             ? [rehypeRaw, [rehypeSanitize, SAFE_RAW_HTML_SCHEMA], rehypeKatex, rehypeHighlight]
             : [rehypeKatex, rehypeHighlight]
         }
         components={{
+          span: ({ node, children, ...props }) => {
+            const index = Number(node?.properties?.["data-tutor-source-index"] ?? node?.properties?.dataTutorSourceIndex);
+            const label = citations && Number.isInteger(index) && citations.titles[index - 1];
+            if (label) return (
+              <button type="button" className="chat-citation" aria-label={`查看来源 ${index}：${label}`}
+                title={label} onClick={() => citations.onJump(index)}>{index}</button>
+            );
+            return <span {...props}>{children}</span>;
+          },
           h1: ({ node, ...props }) => (
             <h1 className="text-2xl font-bold mt-6 mb-4" {...props} />
           ),

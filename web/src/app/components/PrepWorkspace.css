@@ -1,0 +1,47 @@
+.prep-workspace { display: grid; gap: 1rem; font-size: .875rem; }
+.prep-workspace h3 { font-weight: 650; font-size: .98rem; margin: 0 0 .55rem; }
+.prep-workspace h4 { font-weight: 650; margin: .7rem 0 .35rem; }
+.prep-workspace p, .prep-sidebar p { margin: 0 0 .5rem; }
+.prep-summary, .prep-workspace small, .prep-sidebar small { color: var(--muted, #64748b); }
+.prep-columns, .prep-selectors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; }
+.prep-columns section, .prep-card { min-width: 0; border: 1px solid var(--border, #ced6e1); padding: .8rem; border-radius: .85rem; }
+.prep-card header { display: flex; gap: .5rem; justify-content: space-between; align-items: flex-start; }
+.prep-workspace label { display: grid; align-items: center; gap: .3rem; margin: .45rem 0; }
+.prep-workspace select, .prep-workspace textarea { width: 100%; min-width: 0; border: 1px solid var(--border, #ced6e1); border-radius: .55rem; color: inherit; background: transparent; padding: .45rem; }
+.prep-workspace textarea { resize: vertical; }
+.prep-workspace button, .prep-sidebar button, .prep-upload { border-radius: .5rem; padding: .3rem .5rem; font-weight: 550; cursor: pointer; }
+.prep-workspace .prep-upload { display: inline-flex; gap: .4rem; border: 1px dashed var(--border, #ced6e1); position: relative; }
+.prep-upload input { opacity: 0; position: absolute; inset: 0; width: 100%; cursor: pointer; }
+.prep-upload:focus-within { outline: 2px solid #5371df; outline-offset: 2px; }
+.prep-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; min-width: 0; }
+.prep-actions button:hover, .prep-card header button:hover { background-color: rgba(90, 109, 176, .13); }
+.prep-workspace button:disabled { opacity: .55; cursor: not-allowed; }
+.prep-workspace button.prep-primary { background: #3458d8; color: white; }
+.prep-workspace button.prep-secondary { border: 1px solid var(--border, #ced6e1); }
+.prep-error { color: #b42318; padding: .5rem; border: 1px solid #f89a99; border-radius: .5rem; }
+.dark .prep-error, .dark .prep-delete { color: #ffaaaa; }
+.prep-delete { color: #ac221b; }
+.prep-list, .prep-sidebar ul { margin: 0; padding: 0; list-style: none; }
+.prep-list li { border-bottom: 1px solid var(--border, #ced6e1); padding: .45rem 0; }
+.prep-list strong, .prep-list small, .prep-sidebar li span, .prep-sidebar small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prep-sidebar { display: grid; gap: .55rem; font-size: .82rem; }
+.prep-sidebar button { display: flex; gap: .35rem; align-items: center; text-align: left; }
+.prep-sidebar li button { display: block; width: 100%; }
+.prep-scroll, .prep-disclosure pre { max-height: 14rem; overflow: auto; }
+.prep-disclosure { padding: .7rem; margin-top: .6rem; border-radius: .6rem; background-color: rgba(90, 109, 176, .1); }
+.prep-disclosure pre, .prep-evidence p, .prep-scroll p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.prep-workspace .prep-consent { display: flex; gap: .35rem; }
+.prep-artifact blockquote, .prep-scroll blockquote { border-left: 3px solid #8097ee; margin: .35rem 0; padding: .2rem .6rem; }
+.prep-workspace blockquote span { font-size: .75rem; color: var(--muted, #64748b); }
+.prep-evidence { margin-bottom: .65rem; }
+.prep-artifact a { text-decoration: underline; color: #3256d9; }
+.dark .prep-artifact a { color: #9eb2ff; }
+button.prep-composer-button { background: transparent; color: var(--muted, #5f6b86); border: 1px solid transparent; }
+.chat-composer button.prep-composer-button { width: 38px; background: var(--chat-quiet); color: var(--chat-accent); }
+.chat-composer button.prep-composer-button:enabled:hover { background: var(--chat-tint); }
+button.prep-composer-button:hover { border-color: var(--border, #d4dfef); }
+@media (max-width: 620px) { .prep-columns, .prep-selectors { grid-template-columns: minmax(0, 1fr); } }
+
+.prep-mode-tabs { display: flex; gap: .45rem; margin-bottom: .8rem; }
+.prep-mode-tabs button { padding: .35rem .65rem; border: 1px solid var(--border, #ced6e1); border-radius: .5rem; font-size: .85rem; }
+.prep-mode-tabs button[aria-pressed="true"] { background: #3458d8; color: white; border-color: #3458d8; }

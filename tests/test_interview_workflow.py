@@ -174,7 +174,10 @@ def test_start_and_answer_flow(monkeypatch, tmp_path):
         assert result["question"]
 
         result2 = await workflow.submit_answer(
-            AnswerRequest(session_id=session_id, answer="离线切片+向量召回")
+            AnswerRequest(
+                session_id=session_id, question_id=result["question_id"],
+                round=result["round"], attempt_id=result["attempt_id"], answer="离线切片+向量召回",
+            )
         )
         return result2
 
@@ -347,16 +350,28 @@ def test_aggregate_wrong_questions(tmp_path, monkeypatch):
 
 
 def test_aggregate_weak_dimensions():
-    """平均掌握度 < 0.6 的维度应被筛出。"""
+    """Use observed gaps rather than treating low sample count as weak."""
     from app.interview.workflow import _aggregate_weak_dimensions
 
     stats = [
-        {"dimension": "rag", "dimension_label": "RAG", "count": 1, "avg_mastery": 0.4, "avg_level": 2},
-        {"dimension": "arch", "dimension_label": "架构", "count": 1, "avg_mastery": 0.8, "avg_level": 4},
+        {"dimension": "rag", "dimension_label": "RAG", "count": 1, "avg_mastery": 0.4, "avg_level": 5, "evidence": "gap"},
+        {"dimension": "arch", "dimension_label": "架构", "count": 1, "avg_mastery": 0.5, "avg_level": 5, "evidence": "limited"},
     ]
     weak = _aggregate_weak_dimensions(stats)
     assert len(weak) == 1
     assert weak[0]["dimension"] == "rag"
+
+
+def test_latest_regression_remains_actionable_without_inventing_legacy_rank():
+    from app.interview.models import QuestionProgress
+    from app.interview.workflow import _needs_retest
+
+    high = QuestionProgress(question_id="q", best_level=5, last_level=5, attempts=1, mastery=.5)
+    assert not _needs_retest(high)
+    assert _needs_retest(high.model_copy(update={"last_level": 1, "attempts": 2}))
+    assert _needs_retest(high.model_copy(update={"last_level": 3, "missing_points": ["缺乏量化证据"]}))
+    old = QuestionProgress(question_id="old", best_level=2)
+    assert _needs_retest(old) and old.last_level is None
 
 
 def test_save_json_atomic_write(tmp_path):

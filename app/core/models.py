@@ -1,9 +1,22 @@
 from typing import Annotated, Literal, Optional, List, Dict, Any, TypedDict
 from pydantic import BaseModel, Field
+from typing_extensions import NotRequired
 from langgraph.graph.message import add_messages
 from langchain_core.messages import AnyMessage
 
 # --- 1. State Definition (Graph的状态) ---
+class WebSearchSource(TypedDict):
+    title: str
+    url: str
+
+
+class WebSearchReport(TypedDict):
+    provider: Literal["magpie"]
+    status: Literal["found", "empty", "failed"]
+    source_count: int
+    sources: NotRequired[list[WebSearchSource]]
+
+
 class ExecutionPlan(BaseModel):
     """
     Analyzer 节点生成的执行计划
@@ -59,6 +72,12 @@ class AgentState(TypedDict):
     # 仅本轮使用的路由诊断与快路标记（不持久化）
     _route_source: Optional[str]
     _requires_search: Optional[bool]
+    _web_search_query: Optional[str]
+    _web_search_report: Optional[WebSearchReport]
+    _explicit_summary: Optional[bool]
+    _allow_memory: Optional[bool]
+    _prepared_recall: Optional[str]
+    _training_context: Optional[str]
 
 
 # --- 2. Structured Output Models (LLM的结构化输出) ---

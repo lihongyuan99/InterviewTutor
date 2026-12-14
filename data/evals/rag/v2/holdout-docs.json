@@ -1,0 +1,152 @@
+[
+  {
+    "id": "h2-wincask-handbook",
+    "family": "h2-wincask",
+    "title": "鹤纹匣三态维护",
+    "text": "收到正常撤回指令后，未封板的载荷会保留7分钟供复挂。这个计时从撤回事件落地开始，不适用于已经封板的载荷。内部口头称呼是“空心抽屉”。"
+  },
+  {
+    "id": "h2-wincask-near",
+    "family": "h2-wincask",
+    "title": "狸格匣回收时限",
+    "text": "收到撤回指令后，狸格匣的未封板载荷保留17分钟。鹤纹匣不采用这个时限。"
+  },
+  {
+    "id": "h2-egrets-metric",
+    "family": "h2-egrets",
+    "title": "白鹭舱批次盘点",
+    "text": "白鹭舱的迟到投递计数以落地确认时间为准。首次写入时间只用于本地采样。内部口头称呼是“大白鸟”。"
+  },
+  {
+    "id": "h2-egrets-near",
+    "family": "h2-egrets",
+    "title": "红隼舱延时报表",
+    "text": "红隼舱的迟到投递计数以首次写入时间为准；这不是白鹭舱的规则。"
+  },
+  {
+    "id": "h2-lamella-resume",
+    "family": "h2-lamella",
+    "title": "紫桐帘覆盖类通知回补约定",
+    "text": "紫桐帘静音恢复时仅补送最后一条覆盖类通知。已关闭的历史通知不逐条补送。内部口头称呼是“帘后广播”。"
+  },
+  {
+    "id": "h2-lamella-near",
+    "family": "h2-lamella",
+    "title": "紫桐帘旁路通知回补",
+    "text": "旁路审计流恢复时逐条回补告警；覆盖类通知不属于旁路审计流。"
+  },
+  {
+    "id": "h2-glassgarden-public",
+    "family": "h2-glassgarden",
+    "title": "琉枝盘匿名视图边界",
+    "text": "琉枝盘的匿名来客可见成品轮廓。此页只描述访客浏览页。内部口头称呼是“样片箱”。"
+  },
+  {
+    "id": "h2-glassgarden-near",
+    "family": "h2-glassgarden",
+    "title": "琉枝盘内部详情页",
+    "text": "登录且获得制作者授予的内部权限后，详情页可以展示图层列表。本文不规定访客能否获取图层文件。"
+  },
+  {
+    "id": "h2-nacre-general",
+    "family": "h2-nacre",
+    "title": "珠垒盒通用区维护包2.4.1备份卡",
+    "text": "珠垒盒通用区维护包2.4.1允许保留最近6个恢复点。范围为通用区的正式实例。"
+  },
+  {
+    "id": "h2-nacre-restricted",
+    "family": "h2-nacre",
+    "title": "珠垒盒隔离区维护包2.4.1备份卡",
+    "text": "珠垒盒隔离区维护包2.4.1允许保留最近16个恢复点。"
+  },
+  {
+    "id": "h2-nacre-future",
+    "family": "h2-nacre",
+    "title": "珠垒盒通用区维护包2.4.2备份卡",
+    "text": "珠垒盒通用区维护包2.4.2允许保留最近10个恢复点。"
+  },
+  {
+    "id": "h2-saffron-archive",
+    "family": "h2-saffron",
+    "title": "藏红桥归档模式操作权限",
+    "text": "藏红桥归档模式不允许临时操作员直接执行解封。本卡只针对归档模式。"
+  },
+  {
+    "id": "h2-saffron-live",
+    "family": "h2-saffron",
+    "title": "藏红桥演练模式操作权限",
+    "text": "藏红桥演练模式允许临时操作员直接执行解封。"
+  },
+  {
+    "id": "h2-saffron-owner",
+    "family": "h2-saffron",
+    "title": "藏红桥归档模式审核权限",
+    "text": "藏红桥归档模式允许正式审核员直接执行解封；临时操作员不是正式审核员。"
+  },
+  {
+    "id": "h2-flint-intake",
+    "family": "h2-flint",
+    "title": "火绒塔受理时钟说明",
+    "text": "火绒塔会回传请求受理登记时间。登记时间不反映正式撤销的最长等待时间。"
+  },
+  {
+    "id": "h2-flint-neighbor",
+    "family": "h2-flint",
+    "title": "松针塔正式撤销时限",
+    "text": "松针塔正式撤销在8分钟内结束；此时限不覆盖火绒塔。"
+  },
+  {
+    "id": "h2-vermilion-r31",
+    "family": "h2-vermilion",
+    "title": "朱灯格3.1标准队列默认值",
+    "text": "朱灯格的3.1版标准队列默认等待9秒。规范用于3.1发行列车。"
+  },
+  {
+    "id": "h2-vermilion-r32",
+    "family": "h2-vermilion",
+    "title": "朱灯格3.2标准队列默认值",
+    "text": "朱灯格的3.2版标准队列默认等待14秒。规范用于3.2发行列车，不回溯修改3.1队列。"
+  },
+  {
+    "id": "h2-vermilion-bulk",
+    "family": "h2-vermilion",
+    "title": "朱灯格3.2批处理队列默认值",
+    "text": "朱灯格的3.2版批处理队列默认等待45秒，不能用来说明标准队列。"
+  },
+  {
+    "id": "h2-jade-r20",
+    "family": "h2-jade",
+    "title": "玉环栈2.0失败处理",
+    "text": "玉环栈2.0版在失败后会自动重试一次。这不妨碍操作者另外提交新请求。"
+  },
+  {
+    "id": "h2-jade-r21",
+    "family": "h2-jade",
+    "title": "玉环栈2.1失败处理",
+    "text": "玉环栈2.1版失败后不会自动重试。操作者仍可以手工提交新请求。"
+  },
+  {
+    "id": "h2-maple-south",
+    "family": "h2-maple",
+    "title": "枫纸柜南片区在线索引",
+    "text": "枫纸柜南片区在线索引最长保留36小时。文档不涉及冷档。"
+  },
+  {
+    "id": "h2-maple-north",
+    "family": "h2-maple",
+    "title": "枫纸柜北片区冷档",
+    "text": "枫纸柜北片区冷档最长保留16天。南片区需看另行发布的说明。"
+  },
+  {
+    "id": "h2-fir-demo",
+    "family": "h2-fir",
+    "title": "杉鹊台演示信箱草稿上限",
+    "text": "杉鹊台演示信箱同时允许最多3个草稿。此限制按信箱计算。"
+  },
+  {
+    "id": "h2-lantern-indicator",
+    "family": "h2-lantern",
+    "title": "铜萤窗工坊模式指示颜色",
+    "text": "铜萤窗工坊模式的启用指示为青色。铜萤窗工坊模式的停用指示为灰色。"
+  }
+]

@@ -6,20 +6,42 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import threading
+from weakref import WeakValueDictionary
 from pathlib import Path
 from typing import Dict, Optional
 
 from app.interview.models import InterviewSession
+from app.utils.file_io import save_json
 
 SESSION_DIR = "memory/interview_sessions"
 
 _lock = threading.Lock()
+_actions: WeakValueDictionary[tuple[asyncio.AbstractEventLoop, str], asyncio.Lock] = WeakValueDictionary()
+
+
+def session_action(session_id: str) -> asyncio.Lock:
+    """Serialize submit/review/end for one turn without blocking other goals."""
+    key = (asyncio.get_running_loop(), session_id)
+    with _lock:
+        lock = _actions.get(key)
+        if lock is None:
+            lock = asyncio.Lock()
+            _actions[key] = lock
+        return lock
 
 
 def _session_file(session_id: str) -> Path:
     return Path(SESSION_DIR) / f"{session_id}.json"
+
+
+def session_updated_at(session_id: str) -> str:
+    try:
+        return str(_session_file(session_id).stat().st_mtime_ns).zfill(20)
+    except OSError:
+        return ""
 
 
 def save_session(session: InterviewSession) -> None:
@@ -27,10 +49,7 @@ def save_session(session: InterviewSession) -> None:
     path = _session_file(session.session_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     with _lock:
-        path.write_text(
-            json.dumps(session.model_dump(), ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
+        save_json(session.model_dump(), str(path))
 
 
 def load_session(session_id: str) -> Optional[InterviewSession]:

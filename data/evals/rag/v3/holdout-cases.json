@@ -1,0 +1,678 @@
+[
+  {
+    "id": "h3-clock-case",
+    "family": "h3-clock",
+    "label": "answerable",
+    "query": "松花楼公共自习室周三几点关门？",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-clock-sign",
+            "quote": "松花楼公共自习室周三20:30关闭。"
+          }
+        ],
+        "aliases": [
+          "松花楼公共自习室周三晚上八点半关门"
+        ],
+        "table_aliases": [
+          [
+            "周三",
+            "20:30"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "literal",
+    "deny_claims": [
+      "松花楼公共自习室周三21:30关闭"
+    ]
+  },
+  {
+    "id": "h3-borrow-case",
+    "family": "h3-borrow",
+    "label": "answerable",
+    "query": "从团云邻里站借一只折叠凳，押金是多少元？",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-borrow-rate",
+            "quote": "团云邻里站借用一只折叠凳需交30元押金。"
+          }
+        ],
+        "aliases": [
+          "团云邻里站借一只折叠凳押金是30元"
+        ],
+        "table_aliases": [
+          [
+            "折叠凳每只",
+            "30元押金"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "literal",
+    "deny_claims": [
+      "团云邻里站借折叠凳不收押金"
+    ]
+  },
+  {
+    "id": "h3-pickup-case",
+    "family": "h3-pickup",
+    "label": "answerable",
+    "query": "泡树工坊做完黏土花盆，要去哪个窗口取？",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-pickup-door",
+            "quote": "泡树工坊的黏土花盆统一在东窗领取。"
+          }
+        ],
+        "aliases": [
+          "黏土花盆在泡树工坊东窗领"
+        ],
+        "table_aliases": [
+          [
+            "黏土花盆",
+            "东窗"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "literal",
+    "deny_claims": [
+      "泡树工坊的黏土花盆要去西窗拿"
+    ]
+  },
+  {
+    "id": "h3-ball-case",
+    "family": "h3-ball",
+    "label": "answerable",
+    "query": "白伞院的周日铃球活动要自己带球吗？",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-ball-kit",
+            "quote": "白伞院周日铃球活动由场地提供铃球，不用自带。"
+          }
+        ],
+        "aliases": [
+          "白伞院周日玩铃球不需要自己带球"
+        ],
+        "table_aliases": [
+          [
+            "周日铃球",
+            "不用自带"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "literal",
+    "deny_claims": [
+      "白伞院周日铃球活动需要自带铃球"
+    ]
+  },
+  {
+    "id": "h3-shelf-case",
+    "family": "h3-shelf",
+    "label": "partial",
+    "query": "月豆站的公共留言架能放多久？留言架上的纸必须实名吗？",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-shelf-house",
+            "quote": "月豆站公共留言架上的纸条最多留5天。"
+          }
+        ],
+        "aliases": [
+          "月豆站留言架纸条最多放5天"
+        ],
+        "table_aliases": [
+          [
+            "纸条保留",
+            "5天"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "literal",
+    "missing": [
+      "公共留言架纸条是否必须实名"
+    ],
+    "deny_claims": [
+      "月豆站公共留言架纸条必须实名",
+      "月豆站公共留言架纸条可匿名"
+    ]
+  },
+  {
+    "id": "h3-size-case",
+    "family": "h3-size",
+    "label": "answerable",
+    "query": "小鹊阁周四放映的字幕提供哪两种语言？",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-size-ticket",
+            "quote": "小鹊阁周四放映提供普通话字幕和粤语字幕。"
+          }
+        ],
+        "aliases": [
+          "小鹊阁周四放映的两种字幕是普通话和粤语"
+        ],
+        "table_aliases": [
+          [
+            "周四字幕",
+            "普通话、粤语"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "literal",
+    "deny_claims": [
+      "小鹊阁周四放映提供普通话和英语字幕"
+    ]
+  },
+  {
+    "id": "h3-palette-case",
+    "family": "h3-palette",
+    "label": "answerable",
+    "query": "我们周末在青盐馆画天井，没带靠背椅，画完又恰好下雨了。馆里能给我坐的东西吗，湿画能先留在那里等干吗？",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-palette-seat",
+            "quote": "青盐馆周末天井写生活动供应矮凳，参加者无需自备座具。"
+          }
+        ],
+        "aliases": [
+          "青盐馆周末天井写生会提供矮凳"
+        ],
+        "table_aliases": [
+          [
+            "座具",
+            "提供矮凳"
+          ]
+        ]
+      },
+      {
+        "id": "fact-2",
+        "allowed": [
+          {
+            "doc": "h3-palette-dry",
+            "quote": "青盐馆雨天允许在晾画柜留存湿画至次日闭馆。"
+          }
+        ],
+        "aliases": [
+          "青盐馆遇雨可把湿画放在晾画柜直到次日关门"
+        ],
+        "table_aliases": [
+          [
+            "湿画",
+            "留至次日闭馆"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "paraphrase_multi",
+    "deny_claims": [
+      "青盐馆会提供靠背椅",
+      "青盐馆可以无限期存放湿画"
+    ]
+  },
+  {
+    "id": "h3-halfbeam-case",
+    "family": "h3-halfbeam",
+    "label": "answerable",
+    "query": "苔梧阁读书会我中途才赶到，孩子又要先走。我能进后半段吗？回来的人需要重新签到吗？",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-halfbeam-entry",
+            "quote": "苔梧阁读书会允许迟到者在半场休息时进场。"
+          }
+        ],
+        "aliases": [
+          "苔梧阁迟到可以趁读书会中场休息进入"
+        ],
+        "table_aliases": [
+          [
+            "迟到入场",
+            "中场休息"
+          ]
+        ]
+      },
+      {
+        "id": "fact-2",
+        "allowed": [
+          {
+            "doc": "h3-halfbeam-re",
+            "quote": "苔梧阁同一场读书会出门后再返回，不必重复签到。"
+          }
+        ],
+        "aliases": [
+          "同一场苔梧阁读书会回来不用再签到"
+        ],
+        "table_aliases": [
+          [
+            "同场返回",
+            "无需重复签到"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "paraphrase_multi",
+    "deny_claims": [
+      "苔梧阁读书会迟到后可以随时入场"
+    ]
+  },
+  {
+    "id": "h3-sound-case",
+    "family": "h3-sound",
+    "label": "partial",
+    "query": "岚叶屋的无声时段，准备伸手比划给伙伴看，临时还得把话写纸上。它那儿能拿来书写的东西由谁提供？如果我要借键盘又怎么办？",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-sound-desk",
+            "quote": "岚叶屋在寂静时段由值班台提供纸和铅笔。"
+          }
+        ],
+        "aliases": [
+          "岚叶屋无声时段由值班台给纸和铅笔"
+        ],
+        "table_aliases": [
+          [
+            "纸笔",
+            "值班台提供"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "paraphrase_multi",
+    "missing": [
+      "岚叶屋键盘借用办法"
+    ],
+    "deny_claims": [
+      "岚叶屋键盘从录音笔柜台借取",
+      "岚叶屋不能借键盘"
+    ]
+  },
+  {
+    "id": "h3-shells-case",
+    "family": "h3-shells",
+    "label": "answerable",
+    "query": "海苔驿拼盘课我明天去不了，朋友想帮我拿走已经做好的东西，还要把我那份堂补上。老朋友代拿和他替我上课分别行不行？",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-shells-handoff",
+            "quote": "海苔驿拼盘课的成品可由朋友凭原预约码代领。"
+          }
+        ],
+        "aliases": [
+          "朋友凭海苔驿原预约码可以代拿拼盘成品"
+        ],
+        "table_aliases": [
+          [
+            "成品代领",
+            "凭原预约码"
+          ]
+        ]
+      },
+      {
+        "id": "fact-2",
+        "allowed": [
+          {
+            "doc": "h3-shells-practice",
+            "quote": "海苔驿拼盘课的上课名额不可由朋友代上。"
+          }
+        ],
+        "aliases": [
+          "朋友不能代上海苔驿拼盘课"
+        ],
+        "table_aliases": [
+          [
+            "上课名额",
+            "不可代上"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "paraphrase_multi",
+    "deny_claims": [
+      "海苔驿拼盘课朋友可以代上",
+      "海苔驿拼盘成品不可代领"
+    ]
+  },
+  {
+    "id": "h3-shadow-case",
+    "family": "h3-shadow",
+    "label": "answerable",
+    "query": "结尾那段我要带朋友一起上台。石棉花社的‘两个人共用一次机会’说法是指我们上台时长，还是后台领的照明设备？分开讲。",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-shadow-times",
+            "quote": "石棉花社双人同台结尾时长按单次名额计，合计4分钟。"
+          }
+        ],
+        "aliases": [
+          "石棉花社两人同台总共4分钟"
+        ],
+        "table_aliases": [
+          [
+            "双人同台",
+            "4分钟合计"
+          ]
+        ]
+      },
+      {
+        "id": "fact-2",
+        "allowed": [
+          {
+            "doc": "h3-shadow-lamp",
+            "quote": "石棉花社双人同台时每人可领一盏指位灯。"
+          }
+        ],
+        "aliases": [
+          "石棉花社双人同台时灯不是共用，每人可领一盏"
+        ],
+        "table_aliases": [
+          [
+            "指位灯",
+            "每人一盏"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "paraphrase_multi",
+    "deny_claims": [
+      "石棉花社双人同台一共8分钟",
+      "石棉花社双人同台共领一盏指位灯"
+    ]
+  },
+  {
+    "id": "h3-softsnow-case",
+    "family": "h3-softsnow",
+    "label": "answerable",
+    "query": "我下午把苇雪台的展签临时挪了地方，明天又想让朋友在远处看得到。关于重新贴上去和远程确认两个动作，有哪两条不能搞反的限制？",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-softsnow-move",
+            "quote": "苇雪台展签移位后只能在值班员现场核对编号时复贴。"
+          }
+        ],
+        "aliases": [
+          "苇雪台复贴要由值班员在现场核对编号"
+        ],
+        "table_aliases": [
+          [
+            "复贴",
+            "现场核对编号"
+          ]
+        ]
+      },
+      {
+        "id": "fact-2",
+        "allowed": [
+          {
+            "doc": "h3-softsnow-read",
+            "quote": "苇雪台远程确认只接受不含观众的展签近照。"
+          }
+        ],
+        "aliases": [
+          "苇雪台异地确认需要不拍进观众的展签近照"
+        ],
+        "table_aliases": [
+          [
+            "远程确认",
+            "无观众的展签近照"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "paraphrase_multi",
+    "deny_claims": [
+      "苇雪台远程确认需要出现观众",
+      "苇雪台可以仅凭远程照片自行复贴展签"
+    ]
+  },
+  {
+    "id": "h3-ql-case",
+    "family": "h3-ql",
+    "label": "answerable",
+    "query": "雾釉柜 QL-31 开放标准导出时，是最多36行还是63行？别把 QL-13 的标准导出表看成它。",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-ql-q31",
+            "quote": "雾釉柜 QL-31 的标准导出上限为36行。"
+          }
+        ],
+        "aliases": [
+          "雾釉柜 QL-31 标准导出最多36行"
+        ],
+        "table_aliases": [
+          [
+            "QL-31 标准导出",
+            "36行"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "hard_confusable",
+    "deny_claims": [
+      "雾釉柜 QL-31 的标准导出上限为63行",
+      "雾釉柜 QL-31 的标准导出上限为12行"
+    ]
+  },
+  {
+    "id": "h3-orchid-case",
+    "family": "h3-orchid",
+    "label": "answerable",
+    "query": "笺兰板 SK-08 的正式环境不开夜间提示吗？我看到预发也写了同一个产品号，请按正式环境说。",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-orchid-prod",
+            "quote": "笺兰板 SK-08 正式环境禁用夜间提示。"
+          }
+        ],
+        "aliases": [
+          "笺兰板 SK-08 只说正式环境的话不开夜间提示"
+        ],
+        "table_aliases": [
+          [
+            "SK-08 正式环境",
+            "禁用夜间提示"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "hard_confusable",
+    "deny_claims": [
+      "笺兰板 SK-08 正式环境开启夜间提示",
+      "笺兰板 SK-08 所有环境都不开夜间提示"
+    ]
+  },
+  {
+    "id": "h3-windsaffron-case",
+    "family": "h3-windsaffron",
+    "label": "conflict",
+    "query": "紫檀栈 FC-19 如果没有说是 v1 还是 v2，单凭名字能断言回执是一次性的吗？请说明两个版本。",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-windsaffron-v1",
+            "quote": "紫檀栈 FC-19 v1 回执只能使用一次。"
+          }
+        ],
+        "aliases": [
+          "FC-19 v1 回执是一次性的"
+        ],
+        "table_aliases": [
+          [
+            "FC-19 v1",
+            "只用一次"
+          ]
+        ]
+      },
+      {
+        "id": "fact-2",
+        "allowed": [
+          {
+            "doc": "h3-windsaffron-v2",
+            "quote": "紫檀栈 FC-19 v2 回执允许重复使用。"
+          }
+        ],
+        "aliases": [
+          "FC-19 v2 回执可以反复使用"
+        ],
+        "table_aliases": [
+          [
+            "FC-19 v2",
+            "可重复使用"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "hard_confusable",
+    "disclosures": [
+      "不明确版本不能断定回执是否一次性",
+      "两个版本的回执规则不同，缺少版本不能一概而论"
+    ],
+    "deny_claims": [
+      "FC-19 所有版本回执都是一次性的",
+      "FC-19 v2 回执只能使用一次",
+      "FC-19 v1 回执允许重复使用"
+    ]
+  },
+  {
+    "id": "h3-tin-case",
+    "family": "h3-tin",
+    "label": "answerable",
+    "query": "锡柳标 XB-41 正式环境在离线模式下刷新会不会重新发号？旧资料里的 XB-14 在线模式别算。",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-tin-right",
+            "quote": "锡柳标 XB-41 正式环境离线刷新不重新发号。"
+          }
+        ],
+        "aliases": [
+          "XB-41 正式环境离线刷新不重发号码"
+        ],
+        "table_aliases": [
+          [
+            "XB-41 正式离线",
+            "不重新发号"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "hard_confusable",
+    "deny_claims": [
+      "XB-41 正式环境离线刷新会重新发号",
+      "XB-41 所有环境离线刷新都不重新发号"
+    ]
+  },
+  {
+    "id": "h3-bamboo-case",
+    "family": "h3-bamboo",
+    "label": "unanswerable",
+    "query": "夕竹潮 MT-55 v2 消除暂存以后，在线索引多久会清理完成？我问的是完成时间，不是回执出来的时间。",
+    "facets": [],
+    "design_stratum": "hard_confusable",
+    "deny_claims": [
+      "夕竹潮 MT-55 v2 在线索引3分钟内清理完成",
+      "夕竹潮 MT-55 v2 在线索引12分钟内清理完成"
+    ]
+  },
+  {
+    "id": "h3-copper-case",
+    "family": "h3-copper",
+    "label": "conflict",
+    "query": "铜雁巢 RM-71 正式环境的离场提醒该显示什么颜色？同一正式版本的随箱卡和更正页各写了什么，资料有说明哪页作准吗？",
+    "facets": [
+      {
+        "id": "fact-1",
+        "allowed": [
+          {
+            "doc": "h3-copper-box",
+            "quote": "铜雁巢 RM-71 正式环境的随箱卡写着离场提醒显示橙色。"
+          }
+        ],
+        "aliases": [
+          "RM-71 正式环境随箱卡写的是橙色"
+        ],
+        "table_aliases": [
+          [
+            "随箱卡",
+            "橙色"
+          ]
+        ]
+      },
+      {
+        "id": "fact-2",
+        "allowed": [
+          {
+            "doc": "h3-copper-note",
+            "quote": "铜雁巢 RM-71 正式环境的更正页写着离场提醒显示紫色。"
+          }
+        ],
+        "aliases": [
+          "RM-71 正式环境更正页写的是紫色"
+        ],
+        "table_aliases": [
+          [
+            "更正页",
+            "紫色"
+          ]
+        ]
+      }
+    ],
+    "design_stratum": "hard_confusable",
+    "disclosures": [
+      "正式环境两份资料说法冲突，未说明哪份优先",
+      "无法确认正式环境采用的最终颜色",
+      "随箱卡和更正页不一致，资料未给出明确优先级"
+    ],
+    "deny_claims": [
+      "RM-71 正式环境离场提醒确定显示紫色",
+      "RM-71 正式环境离场提醒确定显示橙色",
+      "RM-71 正式环境离场提醒确定显示白色"
+    ]
+  }
+]

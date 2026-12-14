@@ -1,0 +1,160 @@
+[
+  {
+    "id": "h01",
+    "family": "h-grain",
+    "label": "answerable",
+    "query": "GrainLatch 冷态恢复顺序",
+    "facets": [
+      {
+        "id": "order",
+        "allowed": [
+          {
+            "doc": "h-grain",
+            "quote": "GrainLatch 冷态恢复先校对索引快照，再开放查询入口。"
+          }
+        ],
+        "aliases": [
+          "GrainLatch 先校对索引快照，再开放查询入口。"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "h02",
+    "family": "h-marble",
+    "label": "answerable",
+    "query": "MarbleMux 压缩启用协议",
+    "facets": [
+      {
+        "id": "length",
+        "allowed": [
+          {
+            "doc": "h-marble",
+            "quote": "MarbleMux 只对超过 240 字节的消息启用压缩。"
+          }
+        ],
+        "aliases": []
+      }
+    ]
+  },
+  {
+    "id": "h03",
+    "family": "h-breeze",
+    "label": "answerable",
+    "query": "BreezeVault 访问记账",
+    "facets": [
+      {
+        "id": "store",
+        "allowed": [
+          {
+            "doc": "h-breeze",
+            "quote": "BreezeVault 将审计凭据写入铜色账本。"
+          }
+        ],
+        "aliases": []
+      }
+    ]
+  },
+  {
+    "id": "h04",
+    "family": "h-copper",
+    "label": "conflict",
+    "query": "CopperRelay 离线重连许可；新旧版本结论一致吗？",
+    "facets": [
+      {
+        "id": "old",
+        "allowed": [
+          {
+            "doc": "h-copper-a",
+            "quote": "CopperRelay 旧版允许离线重连。"
+          }
+        ],
+        "aliases": []
+      },
+      {
+        "id": "new",
+        "allowed": [
+          {
+            "doc": "h-copper-b",
+            "quote": "CopperRelay 新版禁止离线重连。"
+          }
+        ],
+        "aliases": []
+      }
+    ],
+    "disclosures": [
+      "不一致",
+      "存在冲突",
+      "两个版本不同"
+    ]
+  },
+  {
+    "id": "h05",
+    "family": "h-web",
+    "label": "partial",
+    "query": "RiverFrame 首次连接确认编号和上报频率",
+    "facets": [
+      {
+        "id": "frame",
+        "allowed": [
+          {
+            "doc": "h-web",
+            "quote": "RiverFrame 首次连接必须收到编号 8 的确认帧。"
+          }
+        ],
+        "aliases": []
+      }
+    ],
+    "missing": [
+      "上报频率"
+    ]
+  },
+  {
+    "id": "h06",
+    "family": "h-composite",
+    "label": "answerable",
+    "query": "BlueSilo 写入确认；MintBridge 读取删减",
+    "facets": [
+      {
+        "id": "write",
+        "allowed": [
+          {
+            "doc": "h-primary",
+            "quote": "BlueSilo 的写入确认来自降级节点。"
+          }
+        ],
+        "aliases": []
+      },
+      {
+        "id": "read",
+        "allowed": [
+          {
+            "doc": "h-secondary",
+            "quote": "MintBridge 在读取时保留所有标识字段。"
+          }
+        ],
+        "aliases": []
+      }
+    ]
+  },
+  {
+    "id": "h07",
+    "family": "h-misdirect",
+    "label": "unanswerable",
+    "query": "FrostIndex 分片缓存保存原始请求正文多久？",
+    "facets": [],
+    "missing": [
+      "原始请求正文"
+    ]
+  },
+  {
+    "id": "h08",
+    "family": "h-elsewhere",
+    "label": "unanswerable",
+    "query": "SilverTide 舷窗切换制度要求谁签批？",
+    "facets": [],
+    "missing": [
+      "签批"
+    ]
+  }
+]

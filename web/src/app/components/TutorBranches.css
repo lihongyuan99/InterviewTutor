@@ -1,0 +1,35 @@
+.tutor-branch-bar {display:flex; flex-wrap:wrap; gap:.45rem .7rem; align-items:center; padding:.35rem 0 .8rem; color:var(--foreground)}
+.tutor-branch-bar button,.tutor-fork-actions-menu button,.tutor-branch-badge {display:inline-flex; align-items:center; gap:.35rem; font-size:.78rem; white-space:nowrap}
+.tutor-branch-bar button {border-radius:7px; color:var(--muted-foreground); padding:.2rem .35rem}
+.tutor-branch-bar button:hover,.tutor-fork-actions-menu button:hover,.tutor-fork-actions summary:hover {background:var(--muted); color:var(--foreground)}
+.tutor-branch-bar button:disabled,.tutor-fork-actions-menu button:disabled,.tutor-fork-footer button:disabled {opacity:.45; cursor:not-allowed}
+.tutor-branch-badge {padding:.25rem .52rem; border-radius:999px; background:var(--muted)}
+.tutor-fork-muted {font-size:.75rem; color:var(--muted-foreground)}
+.tutor-fork-actions {position:relative; display:inline-flex}
+.tutor-fork-actions summary {display:grid; place-items:center; list-style:none; cursor:pointer; padding:.13rem .25rem; border-radius:5px; color:var(--muted-foreground)}
+.tutor-fork-actions summary::-webkit-details-marker {display:none}
+.tutor-fork-actions summary[aria-disabled=true] {opacity:.4; cursor:not-allowed}
+.tutor-fork-actions-menu {position:absolute; z-index:15; inset-block-end:calc(100% + 4px); inset-inline-end:0; padding:.3rem; min-width:10rem; border:1px solid var(--border); border-radius:.6rem; background:var(--popover); box-shadow:0 8px 24px #0002}
+.chat-reply .tutor-fork-actions-menu {inset-inline-start:0; inset-inline-end:auto}
+.tutor-fork-actions-menu button {display:flex; width:100%; padding:.45rem .5rem; border-radius:.35rem; text-align:start}
+.tutor-fork-dialog {display:grid; gap:.85rem; font-size:.875rem; line-height:1.55}
+.tutor-fork-dialog [role=alert],.tutor-branch-bar [role=alert] {color:#bb3434}
+.dark .tutor-fork-dialog [role=alert],.dark .tutor-branch-bar [role=alert] {color:#fca5a5}
+.tutor-fork-field {display:grid; gap:.35rem; font-weight:600}
+.tutor-fork-field select,.tutor-fork-field textarea {border:1px solid var(--border); border-radius:.55rem; background:var(--background); padding:.5rem .65rem; color:var(--foreground); font-weight:400; width:100%}
+.tutor-fork-preview {display:grid; gap:.4rem; padding:.7rem; border:1px solid var(--border); border-radius:.65rem}
+.tutor-fork-preview ol,.tutor-branch-list {list-style:none; margin:0; padding:0}
+.tutor-fork-preview ol {max-height:28vh; overflow:auto; overscroll-behavior:contain}
+.tutor-fork-preview li {display:grid; gap:.12rem; padding:.5rem .18rem; border-top:1px solid var(--border)}
+.tutor-fork-preview li span,.tutor-fork-literal {white-space:pre-wrap; overflow-wrap:anywhere}
+.tutor-fork-footer {display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:.5rem}
+.tutor-fork-footer p {color:var(--muted-foreground); font-size:.75rem; margin-inline-end:auto}
+.tutor-fork-footer button {padding:.45rem .7rem; border:1px solid var(--border); border-radius:.6rem}
+.tutor-fork-footer button.tutor-fork-primary {color:var(--primary-foreground); background:var(--primary)}
+.tutor-branch-list button {display:flex; width:100%; align-items:center; flex-wrap:wrap; gap:.35rem .5rem; padding:.5rem; border-radius:.55rem; text-align:start}
+.tutor-branch-list button:hover,.tutor-branch-list button[aria-current=page] {background:var(--muted)}
+.tutor-branch-list time {color:var(--muted-foreground); margin-inline-start:auto; font-size:.75rem}
+.tutor-branch-composer-option {display:inline-flex; gap:.35rem; align-items:center; font-size:.75rem; color:var(--muted-foreground); margin:.2rem .35rem}
+
+.tutor-branch-empty,.tutor-branch-exit {font-size:.85rem; color:var(--muted-foreground); padding:.7rem .45rem}
+.tutor-branch-exit {text-decoration:underline}

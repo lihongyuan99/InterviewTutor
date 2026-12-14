@@ -2,7 +2,7 @@ import type { Resume } from "../../lib/api";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-xl border border-gray-200 bg-white p-4 dark:border-gray-800 dark:bg-gray-900">
+    <section className="border-t border-[var(--detail-line)] pt-4">
       <h3 className="mb-3 text-sm font-semibold text-gray-800 dark:text-gray-200">{title}</h3>
       {children}
     </section>
@@ -12,14 +12,14 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function Chip({ text }: { text: string }) {
   if (!text) return null;
   return (
-    <span className="inline-flex items-center rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+    <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs text-blue-700 dark:bg-blue-950 dark:text-blue-300">
       {text}
     </span>
   );
 }
 
 function Empty({ text }: { text: string }) {
-  return <p className="text-sm text-gray-400">{text}</p>;
+  return <p className="text-sm text-[var(--detail-muted)]">{text}</p>;
 }
 
 export function ResumePreview({ resume }: { resume: Resume }) {
@@ -35,11 +35,11 @@ export function ResumePreview({ resume }: { resume: Resume }) {
             {resume.name || "（未识别姓名）"}
           </span>
           {resume.target_role && (
-            <span className="text-gray-500">目标岗位：{resume.target_role}</span>
+            <span className="text-[var(--detail-muted)]">岗位 · {resume.target_role}</span>
           )}
           {resume.target_companies.length > 0 && (
-            <span className="text-gray-500">
-              目标公司：{resume.target_companies.join(" / ")}
+            <span className="text-[var(--detail-muted)]">
+              公司 · {resume.target_companies.join(" / ")}
             </span>
           )}
         </div>
@@ -53,10 +53,10 @@ export function ResumePreview({ resume }: { resume: Resume }) {
         {hasProjects ? (
           <div className="space-y-4">
             {resume.projects.map((project, index) => (
-              <div key={index} className="border-l-2 border-indigo-200 pl-3 dark:border-indigo-800">
+              <div key={index} className="border-l-2 border-blue-200 pl-3 dark:border-blue-800">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-gray-800 dark:text-gray-200">{project.name}</span>
-                  {project.period && <span className="text-xs text-gray-400">{project.period}</span>}
+                  {project.period && <span className="text-xs text-[var(--detail-muted)]">{project.period}</span>}
                 </div>
                 {project.description && (
                   <p className="mt-1 text-sm leading-6 text-gray-600 dark:text-gray-300">
@@ -96,7 +96,7 @@ export function ResumePreview({ resume }: { resume: Resume }) {
               >
                 {skill.name}
                 {skill.level && (
-                  <span className="text-gray-400">· {skill.level}</span>
+                  <span className="text-[var(--detail-muted)]">· {skill.level}</span>
                 )}
               </span>
             ))}
@@ -113,10 +113,10 @@ export function ResumePreview({ resume }: { resume: Resume }) {
             {resume.educations.map((edu, index) => (
               <div key={index} className="text-sm text-gray-700 dark:text-gray-300">
                 <span className="font-medium">{edu.school}</span>
-                {edu.degree && <span className="ml-2 text-gray-500">{edu.degree}</span>}
-                {edu.major && <span className="ml-2 text-gray-500">{edu.major}</span>}
+                {edu.degree && <span className="ml-2 text-[var(--detail-muted)]">{edu.degree}</span>}
+                {edu.major && <span className="ml-2 text-[var(--detail-muted)]">{edu.major}</span>}
                 {(edu.start || edu.end) && (
-                  <span className="ml-2 text-gray-400">
+                  <span className="ml-2 text-[var(--detail-muted)]">
                     {edu.start} - {edu.end}
                   </span>
                 )}
@@ -134,9 +134,9 @@ export function ResumePreview({ resume }: { resume: Resume }) {
               <div key={index} className="text-sm">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-medium text-gray-800 dark:text-gray-200">{work.company}</span>
-                  {work.role && <span className="text-gray-500">{work.role}</span>}
+                  {work.role && <span className="text-[var(--detail-muted)]">{work.role}</span>}
                   {(work.start || work.end) && (
-                    <span className="text-gray-400">
+                    <span className="text-[var(--detail-muted)]">
                       {work.start} - {work.end}
                     </span>
                   )}

@@ -135,6 +135,8 @@ def generate_task_plan_from_state(
     plan_state = {
         "messages": messages,
         "conversation_summary": state.get("conversation_summary") or "",
+        "summarized_msg_count": state.get("summarized_msg_count", 0),
+        "_allow_memory": state.get("_allow_memory"),
         "task_id": task_id,
         "session_id": state.get("session_id") or "",
     }

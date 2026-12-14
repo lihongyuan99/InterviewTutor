@@ -150,3 +150,50 @@ def test_reply_metrics_are_persisted_and_returned_with_history(tmp_path, monkeyp
     history = memory.get_session_messages(session_id)
     assert history is not None
     assert history["messages"][-1]["metrics"] == metrics
+
+
+def test_usage_unknown_partial_and_explicit_zero():
+    callback = ReplyMetricsCallback()
+    callback.record_llm_end({}, run_id="missing")
+    callback.record_llm_end({"input_tokens": 0, "output_tokens": 0}, run_id="known-zero")
+    metrics = callback.snapshot(time.perf_counter())
+    assert metrics.llm_calls == 2
+    assert metrics.usage_reported_calls == 1
+    assert metrics.total_tokens is None
+    callback.record_llm_end({"input_tokens": 0, "output_tokens": 0}, run_id="missing")
+    assert callback.snapshot(time.perf_counter()).total_tokens == 0
+
+
+def test_normalized_and_raw_cache_counts_do_not_double_count():
+    callback = ReplyMetricsCallback()
+    callback.record_llm_end({"input_tokens": 100, "output_tokens": 8,
+        "input_token_details": {"cache_read": 60, "cache_creation": 0}}, run_id="openai")
+    callback.record_llm_end({"usage": {"input_tokens": 15, "output_tokens": 2,
+        "cache_read_input_tokens": 70, "cache_creation_input_tokens": 15}}, run_id="anthropic")
+    metrics = callback.snapshot(time.perf_counter())
+    assert (metrics.input_tokens, metrics.total_tokens) == (200, 210)
+    assert (metrics.cache_read_input_tokens, metrics.cache_write_input_tokens, metrics.other_input_tokens) == (130, 15, 55)
+
+
+def test_visible_clock_ignores_blank_and_markdown_syntax():
+    from app.core.reply_metrics import FirstVisible
+
+    clock = FirstVisible()
+    clock.observe(" \n **", "model_stream")
+    assert clock.at is None
+    clock.observe("回答", "buffered")
+    first = clock.at
+    clock.observe("更多", "model_stream")
+    assert clock.at == first and clock.mode == "buffered"
+
+
+def test_leading_filter_keeps_literal_inline_and_fenced_examples():
+    from app.core.visible_reply import LeadingReasoningFilter, visible_reply
+    for raw in ('`<thinking>literal</thinking>`', '```xml\n<think>example</think>\n```',
+                '例如 <thinking>文字</thinking>', '    <think>indented example</think>'):
+        assert visible_reply(raw) == raw
+    filt = LeadingReasoningFilter()
+    assert filt.feed("<|begin_of_") == ""
+    assert filt.feed("thought|>private") == ""
+    assert filt.feed("<|end_of_thought|>公开") == "公开"
+    assert visible_reply("<think>unfinished hidden") == ""

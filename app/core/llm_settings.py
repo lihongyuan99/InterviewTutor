@@ -18,6 +18,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.core.config import settings as env_settings
+from app.core.magpie_gateway import is_magpie, local_origin
 
 
 LLMProtocol = Literal["openai_compatible", "anthropic", "openai_responses"]
@@ -54,8 +55,8 @@ class ProviderConfig(BaseModel):
     api_base_url: str = ""
     models: list[ModelEntry] = Field(default_factory=list)
     active_model: str = ""
-    temperature: float = Field(default=0.7, ge=0, le=2)
-    max_tokens: int = Field(default=2000, ge=1, le=200000)
+    temperature: float | None = Field(default=0.7, ge=0, le=2)
+    max_tokens: int | None = Field(default=2000, ge=1, le=200000)
 
 
 class TutorPreferences(BaseModel):
@@ -134,6 +135,11 @@ def validate_settings(value: LLMSettings) -> LLMSettings:
         if provider.id in provider_ids:
             raise ValueError(f"服务 ID 重复：{provider.id}")
         provider_ids.add(provider.id)
+        if is_magpie(provider.id):
+            if provider.api_base_url:
+                local_origin(provider.api_base_url)
+        elif provider.temperature is None or provider.max_tokens is None:
+            raise ValueError("仅本机 Magpie 服务的温度与输出上限可以留空。")
 
         if not provider.models:
             raise ValueError(f"{provider.name} 至少需要配置一个模型")
@@ -173,6 +179,7 @@ def _secret_hint(secret: str) -> str:
 def public_settings(value: LLMSettings | None = None) -> dict:
     current = value or load_llm_settings()
     result = current.model_dump()
+    result["magpie_defaults_supported"] = True
     for provider in result["providers"]:
         secret = provider.get("api_key", "")
         provider["api_key"] = ""
@@ -189,7 +196,7 @@ def save_llm_settings(incoming: LLMSettings) -> LLMSettings:
             current = load_llm_settings()
         except ValueError:
             current = _default_settings()
-        current_secrets = {provider.id: provider.api_key for provider in current.providers}
+        current_providers = {provider.id: provider for provider in current.providers}
 
         # Preserve the teaching preference when an older client saves only the
         # model-provider fields.
@@ -197,8 +204,15 @@ def save_llm_settings(incoming: LLMSettings) -> LLMSettings:
             incoming.tutor_preferences = current.tutor_preferences.model_copy()
 
         for provider in incoming.providers:
+            previous = current_providers.get(provider.id)
+            if previous and is_magpie(provider.id):
+                # Omission by an older client is not the same as an explicit
+                # null or blank: do not reintroduce defaults on a metadata edit.
+                for field in ("api_base_url", "temperature", "max_tokens"):
+                    if field not in provider.model_fields_set:
+                        setattr(provider, field, getattr(previous, field))
             if not provider.api_key.strip():
-                provider.api_key = current_secrets.get(provider.id, "")
+                provider.api_key = previous.api_key if previous else ""
 
         validated = validate_settings(incoming)
         SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)

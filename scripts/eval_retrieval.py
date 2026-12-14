@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sqlite3
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -26,7 +27,9 @@ from typing import Dict, List
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from app.knowledge import search  # noqa: E402
+from requests.exceptions import RequestException
+
+from app.knowledge import search, search_keywords  # noqa: E402
 
 
 def _load_golden(path: Path) -> List[dict]:
@@ -55,8 +58,20 @@ def _recall_at_k(ranked_ids: List[str], relevant_ids: List[str], k: int) -> floa
     return hit / len(relevant_ids)
 
 
-def evaluate(queries: List[dict], top_k: int = 5, threshold: float = 0.0) -> Dict:
-    """逐条评测，返回汇总指标与逐条明细。"""
+def _operational_status(exc: Exception) -> str:
+    if isinstance(exc, (RequestException, TimeoutError, ConnectionError)):
+        return "provider_error"
+    if isinstance(exc, (sqlite3.Error, FileNotFoundError, PermissionError, OSError)):
+        return "index_error"
+    return "unexpected_error"
+
+
+def evaluate(queries: List[dict], top_k: int = 5, threshold: float = 0.0, *,
+             mode: str = "hybrid", snapshot_id: str | None = None) -> Dict:
+    """Empty success can be a refusal; an unavailable service can never be one."""
+    if mode not in {"hybrid", "keywords"}:
+        raise ValueError("Unknown retrieval mode")
+    retrieve = search_keywords if mode == "keywords" else search
     rows = []
     for q in queries:
         query = q["query"]
@@ -65,7 +80,8 @@ def evaluate(queries: List[dict], top_k: int = 5, threshold: float = 0.0) -> Dic
         dimension = q.get("dimension", "")
 
         try:
-            results = search(query, limit=top_k, threshold=threshold)
+            kwargs = {"snapshot_id": snapshot_id} if snapshot_id is not None else {}
+            results = retrieve(query, limit=top_k, threshold=threshold, **kwargs)
         except Exception as e:  # noqa: BLE001 - 单条失败不中断整体
             rows.append(
                 {
@@ -75,7 +91,8 @@ def evaluate(queries: List[dict], top_k: int = 5, threshold: float = 0.0) -> Dic
                     "dimension": dimension,
                     "relevant_ids": relevant,
                     "returned_ids": [],
-                    "error": str(e),
+                    "status": _operational_status(e),
+                    "error": type(e).__name__,
                     "hit1": False,
                     "hit3": False,
                     "hit5": False,
@@ -96,6 +113,7 @@ def evaluate(queries: List[dict], top_k: int = 5, threshold: float = 0.0) -> Dic
                 "relevant_ids": relevant,
                 "returned_ids": ranked_ids,
                 "scores": [round(r.score, 4) for r in results],
+                "status": "retrieved" if ranked_ids else "empty",
                 "error": None,
                 "hit1": _hit_at_k(ranked_ids, relevant, 1),
                 "hit3": _hit_at_k(ranked_ids, relevant, 3),
@@ -111,7 +129,12 @@ def evaluate(queries: List[dict], top_k: int = 5, threshold: float = 0.0) -> Dic
     n = len(positive) or 1
 
     # 负样本拦截率：threshold 下负样本应返回空（拦截成功）
-    blocked = sum(1 for r in negatives if not r["returned_ids"])
+    negative_available = sum(r["status"] in {"retrieved", "empty"} for r in negatives)
+    blocked = sum(r["status"] == "empty" for r in negatives)
+    operational_errors = {
+        status: sum(row["status"] == status for row in rows)
+        for status in ("provider_error", "index_error", "unexpected_error")
+    }
     n_neg = len(negatives)
 
     summary = {
@@ -124,10 +147,15 @@ def evaluate(queries: List[dict], top_k: int = 5, threshold: float = 0.0) -> Dic
         "mrr": sum(r["mrr"] for r in positive) / n,
         "recall@5": sum(r["recall5"] for r in positive) / n,
         "negative_blocked": blocked,
-        "negative_block_rate": (blocked / n_neg) if n_neg else 1.0,
+        "negative_block_rate": (blocked / n_neg) if n_neg else None,
+        "negative_block_rate_on_available": (blocked / negative_available) if negative_available else None,
+        "negative_available": negative_available,
+        "negative_operational_errors": n_neg - negative_available,
+        "operational_errors": operational_errors,
+        "retrieval_available": len(rows) - sum(operational_errors.values()),
     }
 
-    return {"summary": summary, "rows": rows}
+    return {"mode": mode, "requested_snapshot": snapshot_id, "summary": summary, "rows": rows}
 
 
 def _group_stats(rows: List[dict], key: str) -> Dict[str, dict]:
@@ -165,6 +193,7 @@ def print_report(result: Dict) -> None:
     print(f"总查询数:   {summary['total_queries']}")
     print(f"  正样本:   {summary['positive_queries']}")
     print(f"  负样本:   {summary['negative_queries']}")
+    print(f"  成功响应: {summary['retrieval_available']}，运行错误: {summary['operational_errors']}")
     print("-" * 64)
     print(f"Hit@1 : {_pct(summary['hit@1'])}")
     print(f"Hit@3 : {_pct(summary['hit@3'])}")
@@ -209,8 +238,10 @@ def print_report(result: Dict) -> None:
     if negatives:
         print("\n负样本表现（期望无高相关结果）：")
         for r in negatives:
-            if not r["returned_ids"]:
+            if r["status"] == "empty":
                 print(f"  [{r['id']}] {r['query']} -> 已拦截 ✓")
+            elif r["status"] != "retrieved":
+                print(f"  [{r['id']}] {r['query']} -> {r['status']}（未检索，不能记作拦截）")
             else:
                 top = r["returned_ids"][:1]
                 top_score = r["scores"][0] if r["scores"] else 0.0
@@ -231,6 +262,9 @@ def main() -> None:
     parser.add_argument("--dimension", default="", help="只评测指定维度")
     parser.add_argument("--type", default="", help="只评测指定查询类型")
     parser.add_argument("--json", action="store_true", help="输出 JSON（便于归档）")
+    parser.add_argument("--mode", choices=("hybrid", "keywords"), default="hybrid",
+                        help="keywords 不访问 Embedding 服务；hybrid 保持原行为")
+    parser.add_argument("--snapshot", default=None, help="固定题库版本（例如 bundled）")
     args = parser.parse_args()
 
     golden_path = Path(args.golden)
@@ -248,12 +282,15 @@ def main() -> None:
         print("没有符合条件的查询")
         sys.exit(1)
 
-    result = evaluate(queries, top_k=args.top_k, threshold=args.threshold)
+    result = evaluate(queries, top_k=args.top_k, threshold=args.threshold,
+                      mode=args.mode, snapshot_id=args.snapshot)
 
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
         print_report(result)
+    if sum(result["summary"]["operational_errors"].values()):
+        sys.exit(2)
 
 
 if __name__ == "__main__":

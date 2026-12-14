@@ -10,6 +10,7 @@ from app.knowledge.service import (
     get_question,
     parse_knowledge,
     search,
+    search_keywords,
 )
 from app.knowledge.snapshot import get_active_snapshot, snapshot_manager
 
@@ -29,4 +30,5 @@ __all__ = [
     "snapshot_manager",
     "get_question",
     "search",
+    "search_keywords",
 ]

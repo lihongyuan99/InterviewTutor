@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "synthetic": true,
+  "dataset_id": "interviewtutor-rag-zh-v2",
+  "sha256": {
+    "dev-cases.json": "724ade4cf88a67debbc8365d2ad4200504e834ca1b5e9c0e222355c1c663469b",
+    "dev-docs.json": "11dfabb3cb03df452f5adc9c5abc5278fe9c85723729807bbf0b81e88fffb856",
+    "holdout-cases.json": "95677ea65d4ed9d6fd82de96440aa17dceb346b7fccce0e4cc72df673cd04f84",
+    "holdout-docs.json": "c90698694ddca539f34b16679071b1428c71cba202920ac4dcf6a0cf03af7d02"
+  }
+}

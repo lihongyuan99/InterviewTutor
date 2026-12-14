@@ -12,8 +12,12 @@
 
 from __future__ import annotations
 
+import asyncio
+import hashlib
 import json
+import logging
 import uuid
+from collections import Counter
 from datetime import datetime
 from typing import List, Optional
 
@@ -30,8 +34,23 @@ from app.interview.models import (
 from app.core import memory
 from app.interview.progress import GoalProgressStore, ProgressStore, list_all_goal_progress
 from app.interview.report_store import get_report, list_reports, save_report
-from app.interview.session_store import delete_session, load_session, save_session
+from app.interview.session_store import delete_session, load_session, save_session, session_action, session_updated_at
 from app.interview.models import InterviewQuestionResult, InterviewReport
+
+logger = logging.getLogger(__name__)
+SCORE_KEYS = ["correctness", "depth", "tradeoff_reasoning", "engineering_evidence", "clarity"]
+
+
+class SubmissionConflict(ValueError):
+    pass
+
+
+class GradingUnavailable(RuntimeError):
+    pass
+
+
+class QuestionUnavailableError(LookupError):
+    """The requested practice question is absent from the active snapshot."""
 
 
 def _pick_question(
@@ -250,7 +269,7 @@ def _select_question(session: InterviewSession, *, done_ids: set) -> Optional[di
     return question
 
 
-async def _activate_question(session: InterviewSession, question: dict) -> str:
+async def _activate_question(session: InterviewSession, question: dict, *, verbatim: bool = False) -> str:
     from app.knowledge.schema import InterviewQuestion
 
     session.current_question_id = question["id"]
@@ -259,16 +278,24 @@ async def _activate_question(session: InterviewSession, question: dict) -> str:
     # 将当前题的完整结构化内容存入会话。即使后台切换并清理了
     # 对应 release，当前题仍能完成评分和复盘。
     session.retrieved_knowledge = InterviewQuestion.model_validate(question).model_dump()
+    if verbatim:
+        session.current_question = question["question"]
+        session.question_round = len(session.question_ids)
+        session.phase = "awaiting_answer"
+        return session.current_question
     ask_prompt = prompts.INTERVIEWER_ASK_PROMPT.format(question=question["question"])
     role_context = f"\n目标岗位：{session.target_role}" if session.target_role else ""
-    question_text = await _call_llm(
-        prompts.INTERVIEWER_SYSTEM_PROMPT.format(
-            question=question["question"],
-            dimension_label=question["dimension_label"],
-            difficulty=session.difficulty,
-        ) + role_context,
-        ask_prompt,
-    )
+    try:
+        question_text = await asyncio.wait_for(_call_llm(
+            prompts.INTERVIEWER_SYSTEM_PROMPT.format(
+                question=question["question"],
+                dimension_label=question["dimension_label"],
+                difficulty=session.difficulty,
+            ) + role_context,
+            ask_prompt,
+        ), timeout=12)
+    except Exception:
+        question_text = ""  # The bundled question is valid even if paraphrasing fails.
     session.current_question = question_text or question["question"]
     session.question_round = len(session.question_ids)
     session.phase = "awaiting_answer"
@@ -308,7 +335,7 @@ def _unique_strings(values: List[str], limit: int = 8) -> List[str]:
 
 
 def _build_report(session: InterviewSession, *, completed: bool) -> InterviewReport:
-    score_keys = ["correctness", "depth", "tradeoff_reasoning", "engineering_evidence", "clarity"]
+    score_keys = SCORE_KEYS
     evaluations = session.evaluations
     scores = {
         key: round(sum(float(item.get(key, 0)) for item in evaluations) / len(evaluations), 1)
@@ -336,7 +363,7 @@ def _build_report(session: InterviewSession, *, completed: bool) -> InterviewRep
             missing_points=evaluation.get("missing_points", []),
         ))
     report = InterviewReport(
-        report_id=uuid.uuid4().hex,
+        report_id=session.report_id or session.session_id,
         session_id=session.session_id,
         user_id=session.user_id,
         goal_id=session.goal_id,
@@ -356,7 +383,6 @@ def _build_report(session: InterviewSession, *, completed: bool) -> InterviewRep
     save_report(report)
     session.report_id = report.report_id
     session.phase = "completed"
-    save_session(session)
     return report
 
 
@@ -364,7 +390,7 @@ async def start_session(req: StartRequest) -> dict:
     """开始一次刷题训练，返回题目（不含答案）。
 
     支持四种模式：
-    - practice：普通刷题，随机选题（排除已做过的题）。
+    - practice：可指定复练题目，默认优先随机选取未做过的题。
     - review：复习模式，从复习队列（到期待复习的题）中选题。
     - diagnostic：固定三题、不同维度，逐题简评并生成能力基线。
     - mock：连续 3/5/8 题，过程中隐藏评分，最后统一生成报告。
@@ -372,8 +398,16 @@ async def start_session(req: StartRequest) -> dict:
     from app.knowledge.snapshot import snapshot_manager
 
     session_id = uuid.uuid4().hex
-    knowledge_snapshot_id = snapshot_manager.resolve().snapshot_id
+    try:
+        knowledge_snapshot_id = snapshot_manager.resolve(req.snapshot_id).snapshot_id
+    except FileNotFoundError as exc:
+        raise QuestionUnavailableError("引用的题库版本已不可用，请返回题库重新选题。") from exc
     dimensions, companies = _resolve_goal_filters(req)
+    quick = req.quick_start and req.mode == "practice" and not req.question_id
+    if quick:
+        goal = memory.get_task(req.goal_id) if req.goal_id else None
+        dimensions = _role_dimension_hints((goal or {}).get("target_role") or "")
+        companies = []
     session = InterviewSession(
         session_id=session_id,
         user_id=req.user_id,
@@ -394,7 +428,19 @@ async def start_session(req: StartRequest) -> dict:
     done_ids = {p.question_id for p in store.all()}
 
     question = None
-    if req.mode == "review":
+    if req.mode == "practice" and req.question_id:
+        # Explicit practice can revisit a favorite, but must never substitute
+        # a random question if a knowledge update removed the selected one.
+        from app.knowledge import get_question
+
+        try:
+            selected = get_question(req.question_id, snapshot_id=knowledge_snapshot_id)
+        except FileNotFoundError as exc:
+            raise QuestionUnavailableError("引用的题库版本已不可用，请返回题库重新选题。") from exc
+        if not selected:
+            raise QuestionUnavailableError("当前题库中没有这道题，请刷新题库后重选。")
+        question = selected.model_dump()
+    elif req.mode == "review":
         question = _pick_review_question(
             req.user_id,
             done_ids,
@@ -410,6 +456,9 @@ async def start_session(req: StartRequest) -> dict:
             }
     else:
         question = _select_question(session, done_ids=done_ids)
+        if not question and quick:
+            session.dimensions = []
+            question = _select_question(session, done_ids=done_ids)
         if not question:
             return {
                 "session_id": session_id,
@@ -418,15 +467,17 @@ async def start_session(req: StartRequest) -> dict:
                 "message": "知识库中没有符合条件的题目，请调整维度或公司筛选。",
             }
 
-    question_text = await _activate_question(session, question)
+    question_text = await _activate_question(session, question, verbatim=quick or bool(req.question_id))
     save_session(session)
 
     return {
         "session_id": session_id,
+        **_round_identity(session),
         "phase": session.phase,
         "round": session.question_round,
         "question_count": session.question_count,
         "question": question_text or question["question"],
+        "question_id": session.current_question_id,
         "dimension": question["dimension"],
         "mode": session.mode,
         "goal_id": session.goal_id,
@@ -434,149 +485,145 @@ async def start_session(req: StartRequest) -> dict:
     }
 
 
+def _round_identity(session: InterviewSession) -> dict:
+    question_id = session.current_question_id
+    if not question_id:
+        return {}
+    raw = json.dumps([session.session_id, session.question_round, question_id], ensure_ascii=False)
+    return {
+        "question_id": question_id,
+        "round": session.question_round,
+        "attempt_id": uuid.uuid5(uuid.NAMESPACE_URL, raw).hex,
+    }
+
+
+def _settled_response(session: InterviewSession, req: AnswerRequest, result: dict) -> dict:
+    identity = req.model_dump(exclude={"session_id", "answer"})
+    session.submission_receipts[req.attempt_id] = {
+        **identity, "digest": hashlib.sha256(req.answer.encode()).hexdigest(), "result": result,
+    }
+    session.pending_submission = None
+    save_session(session)
+    return result
+
+
 async def submit_answer(req: AnswerRequest) -> dict:
-    """用户提交作答：结构化评分 + 生成追问。"""
+    async with session_action(req.session_id):
+        return await _submit_locked(req)
+
+
+async def _submit_locked(req: AnswerRequest) -> dict:
     session = load_session(req.session_id)
     if not session:
-        return {"error": "会话不存在或已过期", "phase": "completed"}
+        raise SubmissionConflict("会话已结束或不存在，请重新打开训练。")
+    identity = req.model_dump(exclude={"session_id", "answer"})
+    receipt = session.submission_receipts.get(req.attempt_id)
+    if receipt:
+        digest = hashlib.sha256(req.answer.encode()).hexdigest()
+        if any(receipt.get(key) != val for key, val in identity.items()) or receipt.get("digest") != digest:
+            raise SubmissionConflict("这轮已提交了不同作答，请刷新查看保存结果。")
+        return receipt["result"]
 
-    if session.phase != "awaiting_answer":
-        return {"error": f"当前阶段为 {session.phase}，无法提交作答", "phase": session.phase}
-
-    question_id = session.current_question_id
-    session.last_answer = req.answer
-
-    # 从会话内的快照题目补齐标准答案（此阶段才接触专家答案）。
+    if session.phase != "awaiting_answer" or identity != _round_identity(session):
+        raise SubmissionConflict("题目已更新，请刷新后再提交。")
+    if not req.answer.strip():
+        raise SubmissionConflict("请先填写回答。")
     full = _session_question(session)
     if not full:
-        return {"error": "题目信息缺失", "phase": "completed"}
+        raise SubmissionConflict("题目信息缺失，请重新打开训练。")
 
-    session.phase = "evaluating"
+    pending = session.pending_submission
+    if pending and (pending["attempt_id"] != req.attempt_id or pending["answer"] != req.answer):
+        raise SubmissionConflict("这轮已有待评分的回答，请刷新后重试原回答。")
+    if pending is None:
+        pending = {**identity, "answer": req.answer}
+        session.pending_submission = pending
+        save_session(session)  # A closed tab or interrupted service will not lose the answer.
 
-    # 结构化评分
-    eval_prompt = prompts.EVALUATOR_SYSTEM_PROMPT.format(
-        question=full.question,
-        answer=req.answer,
-        expert_answer=full.expert_answer,
-        gap_analysis=full.gap_analysis,
-        key_points="、".join(full.key_points) if full.key_points else "（未提供）",
-    )
-    try:
-        evaluation = await _call_structured(eval_prompt, "")
-    except Exception as e:
-        print(f"[Interview] 结构化评分失败，回退默认：{e}")
-        evaluation = EvaluationResult(
-            overall_level=3,
-            correctness=3,
-            depth=3,
-            tradeoff_reasoning=3,
-            engineering_evidence=3,
-            clarity=3,
+    question_text = session.current_question or full.question
+    if pending.get("evaluation") is None:
+        eval_prompt = prompts.EVALUATOR_SYSTEM_PROMPT.format(
+            question=question_text, answer=req.answer, expert_answer=full.expert_answer,
+            gap_analysis=full.gap_analysis, key_points="、".join(full.key_points) or "（未提供）",
         )
+        try:
+            evaluation = await asyncio.wait_for(_call_structured(eval_prompt, ""), timeout=45)
+            grades = [evaluation.overall_level, *(getattr(evaluation, key) for key in SCORE_KEYS)]
+            if any(not 1 <= value <= 5 for value in grades):
+                raise ValueError("Invalid rating")
+        except Exception as exc:
+            logger.warning("面试评分未完成（%s）", type(exc).__name__)
+            raise GradingUnavailable("回答已保留，暂未评分。请重试评分，练习进度不会提前变化。") from None
+        pending["evaluation"] = evaluation.model_dump()
+        save_session(session)
+    else:
+        evaluation = EvaluationResult.model_validate(pending["evaluation"])
 
+    session.last_answer = req.answer
     session.evaluation_result = evaluation.model_dump()
-
-    # 更新学习进度
     store = _progress_store(session.user_id, session.goal_id)
     progress = store.record_attempt(
-        question_id=question_id,
-        overall_level=evaluation.overall_level,
-        scores={
-            "correctness": evaluation.correctness,
-            "depth": evaluation.depth,
-            "tradeoff_reasoning": evaluation.tradeoff_reasoning,
-            "engineering_evidence": evaluation.engineering_evidence,
-            "clarity": evaluation.clarity,
-        },
-        missing_points=evaluation.missing_points,
-        mastery_delta=evaluation.mastery_delta,
+        question_id=req.question_id, overall_level=evaluation.overall_level,
+        scores={key: getattr(evaluation, key) for key in SCORE_KEYS},
+        missing_points=evaluation.missing_points, mastery_delta=evaluation.mastery_delta,
+        attempt_id=req.attempt_id,
     )
-
-    answer_record = {
-        "question_id": question_id,
-        "question": full.question,
-        "answer": req.answer,
-        "dimension": full.dimension,
-    }
-    session.answers.append(answer_record)
+    session.answers.append({
+        "question_id": req.question_id, "question": question_text,
+        "answer": req.answer, "dimension": full.dimension,
+    })
     session.evaluations.append(evaluation.model_dump())
-
+    response = {"session_id": session.session_id, "question_count": session.question_count}
     if session.mode in {"diagnostic", "mock"}:
-        if len(session.answers) >= session.question_count:
-            report = _build_report(session, completed=True)
-            response = {
-                "session_id": session.session_id,
-                "phase": "completed",
-                "round": len(session.answers),
-                "question_count": session.question_count,
-                "report": report.model_dump(),
-            }
-            if session.mode == "diagnostic":
-                response["evaluation"] = evaluation.model_dump()
-                response["progress"] = progress.model_dump()
-            return response
-
-        done_ids = {p.question_id for p in store.all()}
-        question = _select_question(session, done_ids=done_ids)
-        if not question:
-            report = _build_report(session, completed=False)
-            return {
-                "session_id": session.session_id,
-                "phase": "completed",
-                "round": len(session.answers),
-                "question_count": session.question_count,
-                "report": report.model_dump(),
-                "message": "符合条件的题目不足，已根据完成部分生成报告。",
-            }
-        next_question = await _activate_question(session, question)
-        save_session(session)
-        response = {
-            "session_id": session.session_id,
-            "phase": "awaiting_answer",
-            "round": session.question_round,
-            "question_count": session.question_count,
-            "question": next_question,
-            "dimension": question.get("dimension"),
-        }
+        question = None
+        all_answered = len(session.answers) >= session.question_count
+        if not all_answered:
+            question = _select_question(session, done_ids={p.question_id for p in store.all()})
+        if question:
+            await _activate_question(session, question)
+            response.update(_round_identity(session), phase=session.phase,
+                            question=session.current_question, dimension=question["dimension"])
+        else:
+            report = _build_report(session, completed=all_answered)
+            response.update(phase="completed", round=len(session.answers), report=report.model_dump())
+            if not all_answered:
+                response["message"] = "符合条件的题目不足，已根据完成部分生成报告。"
         if session.mode == "diagnostic":
-            response["evaluation"] = evaluation.model_dump()
-            response["progress"] = progress.model_dump()
-        return response
-
-    # 生成追问（针对缺失点）
-    followup = ""
-    if evaluation.missing_points:
-        followup_prompt = prompts.INTERVIEWER_FOLLOWUP_PROMPT.format(
-            missing_points="、".join(evaluation.missing_points)
-        )
-        followup = await _call_llm(
-            prompts.INTERVIEWER_SYSTEM_PROMPT.format(
-                question=full.question,
-                dimension_label=full.dimension_label,
-                difficulty=session.difficulty,
-            ),
-            followup_prompt,
-        )
-
-    session.phase = "reviewing"
-    save_session(session)
-
-    return {
-        "session_id": session.session_id,
-        "phase": session.phase,
-        "evaluation": evaluation.model_dump(),
-        "progress": progress.model_dump(),
-        "followup": followup or None,
-        "mastery": progress.mastery,
-        "next_review_at": progress.next_review_at,
-    }
+            response.update(evaluation=evaluation.model_dump(), progress=progress.model_dump())
+    else:
+        followup = evaluation.next_followup
+        if not followup and evaluation.missing_points:
+            try:
+                followup = await asyncio.wait_for(_call_llm(
+                    prompts.INTERVIEWER_SYSTEM_PROMPT.format(
+                        question=question_text, dimension_label=full.dimension_label,
+                        difficulty=session.difficulty,
+                    ),
+                    prompts.INTERVIEWER_FOLLOWUP_PROMPT.format(missing_points="、".join(evaluation.missing_points)),
+                ), timeout=12)
+            except Exception:
+                followup = ""
+        session.followup = followup or None
+        session.phase = "reviewing"
+        response.update(phase="reviewing", evaluation=evaluation.model_dump(), progress=progress.model_dump(),
+                        followup=session.followup, mastery=progress.mastery, next_review_at=progress.next_review_at)
+    return _settled_response(session, req, response)
 
 
 async def review(session_id: str) -> dict:
     """展示高手答与复盘反馈，结束本轮训练。"""
+    async with session_action(session_id):
+        return await _review_locked(session_id)
+
+
+async def _review_locked(session_id: str) -> dict:
     session = load_session(session_id)
     if not session:
         return {"error": "会话不存在或已过期", "phase": "completed"}
+    if session.review_result:
+        return session.review_result
+    if session.phase != "reviewing" or not session.evaluation_result:
+        return {"error": "请先完成评分后再查看专家答案。", "phase": session.phase}
 
     question_id = session.current_question_id
     full = _session_question(session)
@@ -595,15 +642,15 @@ async def review(session_id: str) -> dict:
     feedback = await _call_llm(coach_prompt)
 
     session.phase = "completed"
-    save_session(session)
-
-    return {
+    session.review_result = {
         "session_id": session_id,
         "phase": "completed",
         "feedback": feedback,
         "expert_answer": full.expert_answer,
         "gap_analysis": full.gap_analysis,
     }
+    save_session(session)
+    return session.review_result
 
 
 def get_session(session_id: str) -> Optional[InterviewSession]:
@@ -616,19 +663,33 @@ def get_session_view(session_id: str) -> Optional[dict]:
         return None
     result = {
         "session_id": session.session_id,
+        "updated_at": session_updated_at(session_id),
+        **_round_identity(session),
         "goal_id": session.goal_id,
         "mode": session.mode,
         "phase": session.phase,
         "round": session.question_round,
         "question_count": session.question_count,
         "question": session.current_question if session.phase == "awaiting_answer" else None,
+        "question_id": session.current_question_id,
         "answered_count": len(session.answers),
         "report_id": session.report_id,
         "knowledge_snapshot_id": session.knowledge_snapshot_id,
     }
+    if session.pending_submission:
+        result["pending_answer"] = session.pending_submission["answer"]
+    if session.phase == "reviewing" and session.mode in {"practice", "review"}:
+        result.update(
+            question=session.current_question,
+            evaluation=session.evaluation_result,
+            last_answer=session.last_answer,
+            followup=session.followup,
+        )
     if session.phase == "completed" and session.report_id:
         report = get_report(session.report_id)
         result["report"] = report.model_dump() if report else None
+    if session.review_result:
+        result["review_result"] = session.review_result
     return result
 
 
@@ -638,10 +699,17 @@ def end_session(session_id: str) -> dict:
         return {"error": "会话不存在或已过期", "phase": "completed"}
     if session.mode not in {"diagnostic", "mock"}:
         return {"error": "当前会话不支持提前结束", "phase": session.phase}
+    if session.phase == "completed" and session.report_id:
+        old = get_report(session.report_id)
+        if old:
+            return {"session_id": session_id, "phase": "completed", "report": old.model_dump()}
+    if session.pending_submission:
+        return {"error": "这题回答已保留但尚未评分。请重试后再结束。", "phase": session.phase}
     if not session.answers:
         delete_session(session_id)
         return {"session_id": session_id, "phase": "cancelled", "report": None}
     report = _build_report(session, completed=False)
+    save_session(session)
     return {"session_id": session_id, "phase": "completed", "report": report.model_dump()}
 
 
@@ -653,23 +721,30 @@ def get_progress(
     if goal_id:
         store = GoalProgressStore(user_id, goal_id)
         all_progress = store.all()
-        due = store.review_queue(limit=limit)
+        due = store.review_queue(limit=len(all_progress))
     else:
         all_progress = ProgressStore(user_id).all() + list_all_goal_progress(user_id)
         now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         due = [item for item in all_progress if item.next_review_at and item.next_review_at <= now]
         due.sort(key=lambda item: (item.next_review_at, item.mastery))
-        due = due[:limit]
 
     # 按维度聚合掌握度（通过知识库反查 question_id -> dimension）
     dimension_stats = _aggregate_dimension_stats(all_progress)
     wrong_questions = _aggregate_wrong_questions(all_progress)
     weak_dimensions = _aggregate_weak_dimensions(dimension_stats)
+    daily_questions = Counter(
+        day for item in all_progress
+        for day in (item.study_days or [item.last_reviewed_at[:10]]) if day
+    )
 
     return {
         "goal_id": goal_id,
-        "review_queue": [p.model_dump() for p in due],
+        "review_queue": [p.model_dump() for p in due[:limit]],
+        "review_due_count": len(due),
+        "evidence_count": sum(p.last_level is not None and p.attempts >= 2 for p in all_progress),
         "total_attempted": len(all_progress),
+        "study_days": sorted(daily_questions),
+        "daily_questions": dict(daily_questions),
         "average_mastery": round(
             sum(p.mastery for p in all_progress) / len(all_progress), 3
         ) if all_progress else 0.0,
@@ -710,10 +785,19 @@ def _aggregate_dimension_stats(progress_list: list) -> list:
             "count": 0,
             "mastery_sum": 0.0,
             "level_sum": 0,
+            "latest_sum": 0,
+            "latest_count": 0,
+            "repeat_count": 0,
+            "gaps": 0,
         })
         entry["count"] += 1
         entry["mastery_sum"] += p.mastery
         entry["level_sum"] += p.best_level
+        if p.last_level is not None:
+            entry["latest_sum"] += p.last_level
+            entry["latest_count"] += 1
+            entry["repeat_count"] += int(p.attempts >= 2)
+        entry["gaps"] += int(_needs_retest(p))
 
     result = []
     for dim, e in agg.items():
@@ -723,19 +807,24 @@ def _aggregate_dimension_stats(progress_list: list) -> list:
             "count": e["count"],
             "avg_mastery": round(e["mastery_sum"] / e["count"], 3),
             "avg_level": round(e["level_sum"] / e["count"], 1),
+            "avg_latest_level": round(e["latest_sum"] / e["latest_count"], 1) if e["latest_count"] else None,
+            "evidence": "gap" if e["gaps"] else "rated" if e["repeat_count"] else "limited",
         })
     result.sort(key=lambda x: -x["avg_mastery"])
     return result
 
 
-def _aggregate_wrong_questions(progress_list: list) -> list:
-    """聚合错题本：best_level <= 2 的题，按掌握度升序（最弱优先）。
+def _needs_retest(progress) -> bool:
+    if progress.last_level is None:
+        return progress.best_level <= 2
+    return progress.last_level <= 2 or bool(progress.missing_points)
 
-    返回 [{question_id, question, dimension, dimension_label, best_level, mastery, attempts, missing_points}]。
-    """
+
+def _aggregate_wrong_questions(progress_list: list) -> list:
+    """Use the most recent evidence, never infer a recent grade from old scores."""
     from app.knowledge import KnowledgeRepository
 
-    wrong = [p for p in progress_list if p.best_level <= 2]
+    wrong = [p for p in progress_list if _needs_retest(p)]
     if not wrong:
         return []
 
@@ -762,16 +851,18 @@ def _aggregate_wrong_questions(progress_list: list) -> list:
             "dimension": q["dimension"],
             "dimension_label": q["dimension_label"],
             "best_level": p.best_level,
+            "last_level": p.last_level,
+            "last_reviewed_at": p.last_reviewed_at,
             "mastery": p.mastery,
             "attempts": p.attempts,
             "missing_points": p.missing_points,
         })
-    result.sort(key=lambda x: x["mastery"])
+    result.sort(key=lambda x: (x["last_reviewed_at"], -x["mastery"]), reverse=True)
     return result
 
 
 def _aggregate_weak_dimensions(dimension_stats: list) -> list:
-    """从维度统计中筛出薄弱维度（平均掌握度 < 0.6，且练过题）。"""
-    weak = [d for d in dimension_stats if d["avg_mastery"] < 0.6]
+    """Flag observed gaps, not lack of observations."""
+    weak = [d for d in dimension_stats if d.get("evidence") == "gap"]
     weak.sort(key=lambda x: x["avg_mastery"])
     return weak

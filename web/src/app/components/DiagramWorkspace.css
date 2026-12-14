@@ -1,0 +1,9 @@
+.prep-diagram-preview { display: block; width: auto; max-width: 100%; max-height: min(39dvh, 360px); margin: .5rem auto; object-fit: contain; border: 1px solid var(--border, #ced6e1); border-radius: .75rem; }
+.prep-diagram-row { display: grid; grid-template-columns: minmax(7rem, 1fr) minmax(8rem, 1.6fr) auto; align-items: end; gap: .45rem; }
+.prep-diagram-row input { min-width: 0; width: 100%; background: transparent; color: inherit; border: 1px solid var(--border, #ced6e1); border-radius: .5rem; padding: .45rem; }
+.prep-diagram-row button { margin-bottom: .5rem; }
+.prep-diagram-practice { border: 1px solid var(--border, #ced6e1); border-radius: .5rem; padding: .45rem; margin: .4rem 0; }
+.prep-diagram-practice summary { cursor: pointer; }
+@media (max-width: 540px) { .prep-diagram-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .prep-diagram-row label:first-child { grid-column: 1 / -1; }
+}

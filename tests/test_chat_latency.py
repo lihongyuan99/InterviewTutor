@@ -298,7 +298,84 @@ def test_direct_tutor_streams_with_one_tutor_model_and_saves_raw_reply(
     assert saves[0][0]["messages"][-1].content == "直接回答"
 
 
+@pytest.mark.parametrize("buffered", [False, True])
 def test_stream_endpoint_forwards_direct_tutor_deltas_without_fallback_duplicates(
+    monkeypatch, buffered,
+):
+    from app.api import chat
+
+    plan = _execution_plan()
+
+    class FakeGraph:
+        async def astream_events(self, _state, **_kwargs):
+            yield {
+                "event": "on_chain_end",
+                "metadata": {"langgraph_node": "analyzer"},
+                "data": {
+                    "output": {
+                        "plan": plan,
+                        "_route_source": "rule",
+                        "_requires_search": False,
+                    }
+                },
+            }
+            yield {
+                "event": "on_chain_start",
+                "metadata": {"langgraph_node": "direct_tutor"},
+                "data": {},
+            }
+            if not buffered:
+                yield {
+                    "event": "on_chat_model_stream",
+                    "metadata": {"langgraph_node": "direct_tutor"},
+                    "data": {"chunk": AIMessage(content="第一段")},
+                }
+                yield {
+                    "event": "on_chat_model_stream",
+                    "metadata": {"langgraph_node": "direct_tutor"},
+                    "data": {"chunk": AIMessage(content="第二段")},
+                }
+            yield {
+                "event": "on_chain_end",
+                "metadata": {"langgraph_node": "direct_tutor"},
+                "data": {"output": {"messages": [AIMessage(content="第一段第二段")]}},
+            }
+
+    async def no_maintenance(**_kwargs):
+        return None
+
+    monkeypatch.setattr(chat, "agent_graph", FakeGraph())
+    monkeypatch.setattr(chat.memory, "load_session", lambda _session_id: None)
+    monkeypatch.setattr(chat.memory, "get_task_plan_data", lambda _task_id: {})
+    monkeypatch.setattr(chat.memory, "has_task_plan", lambda _task_id: False)
+    monkeypatch.setattr(chat.memory, "attach_reply_metrics", lambda *_args: True)
+    monkeypatch.setattr(chat, "_dispatch_reply_maintenance", no_maintenance)
+
+    async def collect_events():
+        response = await chat.chat_stream_endpoint(
+            chat.ChatRequest(
+                task_id="task-test",
+                message="什么是 RAG？",
+                topic="RAG",
+            )
+        )
+        payload = ""
+        async for chunk in response.body_iterator:
+            payload += chunk.decode() if isinstance(chunk, bytes) else chunk
+        return [json.loads(line) for line in payload.splitlines() if line]
+
+    events = asyncio.run(collect_events())
+    deltas = [event["data"]["text"] for event in events if event["event"] == "delta"]
+
+    assert deltas == (["第一段第二段"] if buffered else ["第一段", "第二段"])
+    metrics = events[-1]["data"]["metrics"]
+    assert metrics["first_visible_mode"] == ("buffered" if buffered else "model_stream")
+    assert 0 <= metrics["first_visible_ms"] <= metrics["elapsed_ms"]
+    assert [event["event"] for event in events].count("done") == 1
+    assert not any(event["event"] == "error" for event in events)
+
+
+def test_stream_first_visible_does_not_include_split_reasoning(
     monkeypatch,
 ):
     from app.api import chat
@@ -326,12 +403,12 @@ def test_stream_endpoint_forwards_direct_tutor_deltas_without_fallback_duplicate
             yield {
                 "event": "on_chat_model_stream",
                 "metadata": {"langgraph_node": "direct_tutor"},
-                "data": {"chunk": AIMessage(content="第一段")},
+                "data": {"chunk": AIMessage(content="<think")},
             }
             yield {
                 "event": "on_chat_model_stream",
                 "metadata": {"langgraph_node": "direct_tutor"},
-                "data": {"chunk": AIMessage(content="第二段")},
+                "data": {"chunk": AIMessage(content="ing>private reasoning</thinking>第一段第二段")},
             }
             yield {
                 "event": "on_chain_end",
@@ -365,7 +442,10 @@ def test_stream_endpoint_forwards_direct_tutor_deltas_without_fallback_duplicate
     events = asyncio.run(collect_events())
     deltas = [event["data"]["text"] for event in events if event["event"] == "delta"]
 
-    assert deltas == ["第一段", "第二段"]
+    assert deltas == ["第一段第二段"]
+    metrics = events[-1]["data"]["metrics"]
+    assert metrics["first_visible_ms"] is not None
+    assert metrics["first_visible_mode"] == "model_stream"
     assert [event["event"] for event in events].count("done") == 1
     assert not any(event["event"] == "error" for event in events)
 

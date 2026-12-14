@@ -1,31 +1,33 @@
 import hashlib
 import json
-import time
-from typing import Any, Dict, Optional, Set
+from threading import RLock
+from time import monotonic
+from typing import Any, Optional
+
+from cachetools import TTLCache as BoundedTTLCache
 
 
 class TTLCache:
-    def __init__(self, ttl: int = 300):
-        self.ttl = ttl
-        self._data: Dict[str, Any] = {}
+    """Bounded, process-local TTL/LRU storage. cachetools needs external locking."""
 
-    def _expired(self, ts: float) -> bool:
-        return (time.time() - ts) >= self.ttl
+    def __init__(self, ttl: int = 300, *, maxsize: int = 512, timer=monotonic):
+        self.ttl = ttl
+        self._data = BoundedTTLCache(maxsize=maxsize, ttl=ttl, timer=timer)
+        self._lock = RLock()
 
     def get(self, key: str):
-        if key not in self._data:
-            return None
-        value, ts = self._data[key]
-        if self._expired(ts):
-            self._data.pop(key, None)
-            return None
-        return value
+        with self._lock:
+            entry = self._data.get(key)
+            return entry[0] if entry is not None else None
 
-    def set(self, key: str, value: Any):
-        self._data[key] = (value, time.time())
+    def set(self, key: str, value: Any, session_id: Optional[str] = None):
+        # Store ownership with the value, so expiry/eviction can't leak session keys.
+        with self._lock:
+            self._data[key] = (value, session_id)
 
     def clear(self):
-        self._data.clear()
+        with self._lock:
+            self._data.clear()
 
 
 class RetrievalCache(TTLCache):
@@ -34,10 +36,6 @@ class RetrievalCache(TTLCache):
 
 
 class GenerationCache(TTLCache):
-    def __init__(self, ttl: int = 300):
-        super().__init__(ttl=ttl)
-        self._session_index: Dict[str, Set[str]] = {}
-
     def make_key(
         self,
         session_id: str,
@@ -55,20 +53,16 @@ class GenerationCache(TTLCache):
         }
         return hashlib.md5(json.dumps(payload, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
-    def set(self, key: str, value: Any, session_id: Optional[str] = None):
-        super().set(key, value)
-        if session_id:
-            self._session_index.setdefault(session_id, set()).add(key)
-
     def clear_session(self, session_id: str):
-        keys = self._session_index.get(session_id, set())
-        for k in keys:
-            self._data.pop(k, None)
-        self._session_index.pop(session_id, None)
-
-    def clear(self):
-        super().clear()
-        self._session_index.clear()
+        if not session_id:
+            return
+        # Session resets are rare; scan the bounded cache rather than keeping
+        # a second, potentially unbounded index in sync with TTL and LRU.
+        with self._lock:
+            for key in list(self._data):
+                entry = self._data.get(key)
+                if entry is not None and entry[1] == session_id:
+                    self._data.pop(key, None)
 
 
 retrieval_cache = RetrievalCache(ttl=180)

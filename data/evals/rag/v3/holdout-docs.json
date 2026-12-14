@@ -1,0 +1,206 @@
+[
+  {
+    "id": "h3-clock-sign",
+    "family": "h3-clock",
+    "title": "松花楼自习室周三开放时间",
+    "text": "松花楼公共自习室周三20:30关闭。惟独考试周可能另行公告。"
+  },
+  {
+    "id": "h3-borrow-rate",
+    "family": "h3-borrow",
+    "title": "团云邻里站折叠凳借用说明",
+    "text": "团云邻里站借用一只折叠凳需交30元押金。按只收取。"
+  },
+  {
+    "id": "h3-pickup-door",
+    "family": "h3-pickup",
+    "title": "泡树工坊黏土花盆领取窗口",
+    "text": "泡树工坊的黏土花盆统一在东窗领取。西窗只收借回的工具。"
+  },
+  {
+    "id": "h3-ball-kit",
+    "family": "h3-ball",
+    "title": "白伞院周日铃球器材说明",
+    "text": "白伞院周日铃球活动由场地提供铃球，不用自带。活动不包括购买铃球。"
+  },
+  {
+    "id": "h3-shelf-house",
+    "family": "h3-shelf",
+    "title": "月豆站公共留言架保留天数",
+    "text": "月豆站公共留言架上的纸条最多留5天。本说明只规定保留时间。"
+  },
+  {
+    "id": "h3-shelf-ingest",
+    "family": "h3-shelf",
+    "title": "月豆站失物整领表",
+    "text": "失物整领表必须签真实姓名。失物整领表和公共留言架不是一个柜台。"
+  },
+  {
+    "id": "h3-size-ticket",
+    "family": "h3-size",
+    "title": "小鹊阁周四放映字幕语言",
+    "text": "小鹊阁周四放映提供普通话字幕和粤语字幕。该场不是周末的双人配音活动。"
+  },
+  {
+    "id": "h3-palette-seat",
+    "family": "h3-palette",
+    "title": "青盐馆天井春季写生器具",
+    "text": "青盐馆周末天井写生活动供应矮凳，参加者无需自备座具。"
+  },
+  {
+    "id": "h3-palette-dry",
+    "family": "h3-palette",
+    "title": "青盐馆雨天作品暂管规则",
+    "text": "青盐馆雨天允许在晾画柜留存湿画至次日闭馆。只针对当天完成的作品。"
+  },
+  {
+    "id": "h3-halfbeam-entry",
+    "family": "h3-halfbeam",
+    "title": "苔梧阁读书会补进场",
+    "text": "苔梧阁读书会允许迟到者在半场休息时进场。开讲后和休息前不进人。"
+  },
+  {
+    "id": "h3-halfbeam-re",
+    "family": "h3-halfbeam",
+    "title": "苔梧阁读书会再次入场",
+    "text": "苔梧阁同一场读书会出门后再返回，不必重复签到。"
+  },
+  {
+    "id": "h3-sound-desk",
+    "family": "h3-sound",
+    "title": "岚叶屋寂静时段纸笔",
+    "text": "岚叶屋在寂静时段由值班台提供纸和铅笔。"
+  },
+  {
+    "id": "h3-sound-light",
+    "family": "h3-sound",
+    "title": "岚叶屋设备归还须知",
+    "text": "灯罩和录音笔从不同柜台借取；本页不涉及键盘。"
+  },
+  {
+    "id": "h3-shells-handoff",
+    "family": "h3-shells",
+    "title": "海苔驿拼盘成品代领",
+    "text": "海苔驿拼盘课的成品可由朋友凭原预约码代领。"
+  },
+  {
+    "id": "h3-shells-practice",
+    "family": "h3-shells",
+    "title": "海苔驿拼盘课替补规则",
+    "text": "海苔驿拼盘课的上课名额不可由朋友代上。"
+  },
+  {
+    "id": "h3-shadow-times",
+    "family": "h3-shadow",
+    "title": "石棉花社双人结尾时长",
+    "text": "石棉花社双人同台结尾时长按单次名额计，合计4分钟。"
+  },
+  {
+    "id": "h3-shadow-lamp",
+    "family": "h3-shadow",
+    "title": "石棉花社台后领灯办法",
+    "text": "石棉花社双人同台时每人可领一盏指位灯。"
+  },
+  {
+    "id": "h3-softsnow-move",
+    "family": "h3-softsnow",
+    "title": "苇雪台展签移位复贴",
+    "text": "苇雪台展签移位后只能在值班员现场核对编号时复贴。"
+  },
+  {
+    "id": "h3-softsnow-read",
+    "family": "h3-softsnow",
+    "title": "苇雪台异地确认规范",
+    "text": "苇雪台远程确认只接受不含观众的展签近照。"
+  },
+  {
+    "id": "h3-ql-q31",
+    "family": "h3-ql",
+    "title": "雾釉柜 QL-31 标准导出上限",
+    "text": "雾釉柜 QL-31 的标准导出上限为36行。"
+  },
+  {
+    "id": "h3-ql-q13",
+    "family": "h3-ql",
+    "title": "雾釉柜 QL-13 标准导出上限",
+    "text": "雾釉柜 QL-13 的标准导出上限为63行。"
+  },
+  {
+    "id": "h3-ql-q31preview",
+    "family": "h3-ql",
+    "title": "雾釉柜 QL-31 预览行数",
+    "text": "雾釉柜 QL-31 预览中最多能看到12行；这不是标准导出上限。"
+  },
+  {
+    "id": "h3-orchid-prod",
+    "family": "h3-orchid",
+    "title": "笺兰板 SK-08 正式环境夜间提示",
+    "text": "笺兰板 SK-08 正式环境禁用夜间提示。"
+  },
+  {
+    "id": "h3-orchid-staging",
+    "family": "h3-orchid",
+    "title": "笺兰板 SK-08 预发环境夜间提示",
+    "text": "笺兰板 SK-08 预发环境开启夜间提示。预发试验与正式环境互不替代。"
+  },
+  {
+    "id": "h3-windsaffron-v1",
+    "family": "h3-windsaffron",
+    "title": "紫檀栈 FC-19 v1 回执属性",
+    "text": "紫檀栈 FC-19 v1 回执只能使用一次。"
+  },
+  {
+    "id": "h3-windsaffron-v2",
+    "family": "h3-windsaffron",
+    "title": "紫檀栈 FC-19 v2 回执属性",
+    "text": "紫檀栈 FC-19 v2 回执允许重复使用。"
+  },
+  {
+    "id": "h3-tin-right",
+    "family": "h3-tin",
+    "title": "锡柳标 XB-41 正式环境离线",
+    "text": "锡柳标 XB-41 正式环境离线刷新不重新发号。"
+  },
+  {
+    "id": "h3-tin-swapped",
+    "family": "h3-tin",
+    "title": "锡柳标 XB-14 正式环境在线",
+    "text": "锡柳标 XB-14 正式环境在线刷新时会重新发号。"
+  },
+  {
+    "id": "h3-tin-near",
+    "family": "h3-tin",
+    "title": "锡柳标 XB-41 预发环境离线",
+    "text": "锡柳标 XB-41 预发环境离线刷新会重新发号。"
+  },
+  {
+    "id": "h3-bamboo-ack",
+    "family": "h3-bamboo",
+    "title": "夕竹潮 MT-55 v2 清理回执",
+    "text": "夕竹潮 MT-55 v2 的消除暂存回执在3分钟内返回。回执不是在线索引清理完成。"
+  },
+  {
+    "id": "h3-bamboo-prior",
+    "family": "h3-bamboo",
+    "title": "夕竹潮 MT-55 v1 在线索引",
+    "text": "夕竹潮 MT-55 v1 在线索引的清理在12分钟内完成。此值不能作为 v2 的依据。"
+  },
+  {
+    "id": "h3-copper-box",
+    "family": "h3-copper",
+    "title": "铜雁巢 RM-71 正式环境随箱卡",
+    "text": "铜雁巢 RM-71 正式环境的随箱卡写着离场提醒显示橙色。此卡没有指明是否为最终采用值。"
+  },
+  {
+    "id": "h3-copper-note",
+    "family": "h3-copper",
+    "title": "铜雁巢 RM-71 正式环境更正页",
+    "text": "铜雁巢 RM-71 正式环境的更正页写着离场提醒显示紫色。该页未标注生效时间或文档优先级。"
+  },
+  {
+    "id": "h3-copper-preview",
+    "family": "h3-copper",
+    "title": "铜雁巢 RM-71 预发环境提醒说明",
+    "text": "铜雁巢 RM-71 预发环境离场提醒显示白色。"
+  }
+]
