@@ -8,8 +8,6 @@
 <p align="center">
   <a href="#项目简介"><strong>项目简介</strong></a>
   ·
-  <a href="https://lihongyuan-interviewtutor-ebux.zai.site"><strong>在线演示</strong></a>
-  ·
   <a href="docs/demo.md"><strong>静态演示与部署</strong></a>
   ·
   <a href="#核心技术实现">核心实现</a>
@@ -47,13 +45,11 @@
 
 ## 静态演示
 
-**在线体验：https://lihongyuan-interviewtutor-ebux.zai.site**（无需安装，进度只保存在你自己的浏览器里）
+**在线演示：https://lihongyuan-interviewtutor-ebux.zai.site**
 
-打开「AI 导师」可以连续提问、从历史消息新建分支，或切到「多轮面试 Demo」自由作答，比较不同答法带来的追问和总结。也可以从工作台开始三题模拟面试，完成后看报告、复习错题。
+面试官可以直接在浏览器里体验三题模拟面试、逐题反馈、错题复习与题库检索。演示版使用本地评分规则和示例数据，无需配置模型或启动 Python 后端。
 
-侧栏还可以体验按 JD 备战、证据检索，查看合成 RAG 评测结果和完整版能力预览。演示使用虚构样例、随包题库和本地规则，无需配置模型或启动 Python 后端。
-
-想在本地运行或自行部署，在仓库根目录执行：
+在仓库根目录运行：
 
 ~~~bash
 npm --prefix web ci
@@ -76,21 +72,9 @@ npm --prefix web run dev:demo
 完整版需要先按[快速开始](#快速开始)安装依赖并配置模型。已有桌面版用户重新构建 `web/dist/` 后即可使用新界面。
 
 <details>
-<summary>查看静态演示的导师对话、多轮面试、学习报告、题库与模拟面试截图</summary>
+<summary>查看静态演示的学习报告、题库与模拟面试截图</summary>
 
 以下截图来自独立静态演示，使用随包题库和虚构训练记录。
-
-### 导师对话
-
-试着问「ReAct 和 Plan-and-Execute 怎么选？」，再让导师举例或扮演面试官追问。点击「考考我」可在对话里自测，点击「练这题」则进入正式计分的练习。切换到「只查题库」时，讲解与导师历史分开。
-
-![静态演示导师对话](docs/assets/screenshots/app-tutor.png)
-
-### 多轮面试 Demo
-
-在「AI 导师」顶部切换到「多轮面试 Demo」。围绕同一个 RAG 客服案例，面试官会根据初答追问，再结合补答给出总结。本地规则无法判断答法时，会请你说得更具体。点「改答并开分支」可以保留原练习，换一种思路再试。
-
-![静态演示多轮面试](docs/assets/screenshots/app-interview.png)
 
 ### 目标工作台与学习报告
 
@@ -106,7 +90,7 @@ npm --prefix web run dev:demo
 
 ### 模拟面试
 
-完整版和演示版均可选 3、5 或 8 道题，连续作答后统一查看报告和逐题反馈。演示工作台可直接开始三题面试，每道题都提供可改写的示例回答。
+完整版可选 3、5 或 8 道题，结束后查看整体报告和逐题反馈。演示提供固定三题及可改写的示例回答，无需模型。
 
 ![静态演示模拟面试](docs/assets/screenshots/app-mock.png)
 
